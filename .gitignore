@@ -1,0 +1,53 @@
+.env
+*.env
+!.env.example
+
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+.venv313/
+*.egg-info/
+.py_pkgs/
+node_modules/
+package-lock.json
+
+.DS_Store
+.idea/
+.vscode/
+.cursor/
+.devin/
+.mplconfig/
+.netlify/
+
+*.log
+logs/
+data/
+saved_model*/
+*.h5
+*.keras
+*.npy
+
+images/
+# study runners are published with the paper package
+# studies/   (tracked on purpose)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+!assets/ui/*.jpg
+# keep manuscript figures and appendix charts
+!papers/**/*.png
+!papers/**/*.jpg
+!studies/
+
+# Local terrain package stays off the public repo
+terra/
+
+build/
+kaggle/
+dist/
+coverage/
+*.docx

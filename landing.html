@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Luka Takki">
+  <meta name="copyright" content="© 2026 LIPAS Research">
+  <title>LIPAS · Forecast ops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/ops-console.css?v=11">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; font-family: var(--font-ui); color: var(--text); }
+    .loading-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #07080c; transition: opacity 0.45s ease, visibility 0.45s;
+    }
+    .loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .load-ring {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 2px solid rgba(228, 194, 122, 0.2); border-top-color: #e4c27a;
+      animation: spin 0.85s linear infinite; margin-bottom: 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .load-label { letter-spacing: 0.2em; font-size: 11px; color: #e4c27a; text-transform: uppercase; }
+  </style>
+</head>
+<body class="lipas-landing">
+  <div class="loading-screen" id="loadingScreen">
+    <div class="load-label">LIPAS OPS</div>
+  </div>
+  <div id="lipas-topnav" data-active=""></div>
+  <section class="cine" aria-label="Introduction">
+    <div class="cine-copy">
+      <div class="eyebrow"><b>LIPAS</b> Research · surface forecast</div>
+      <h1>Forecast before<br>you fly.</h1>
+      <p class="lede">Radiation, dust, solar wind, and the quiet windows between them. One console for the Moon, Mercury, and Earth.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="doctype.html">Start your forecast</a>
+        <a class="btn btn-ghost" href="cesium_map.html">View the globe</a>
+      </div>
+      <nav class="wordmarks" aria-label="Worlds">
+        <a href="doctype.html"><img src="assets/ui/moon.jpg" alt="">Moon</a>
+        <a href="index.html"><img src="assets/ui/mercury.jpg" alt="">Mercury</a>
+        <a href="earth.html"><img src="assets/ui/earth.jpg" alt="">Earth</a>
+        <a href="sun_globe.html"><img src="assets/ui/sun.jpg" alt="">Sun</a>
+      </nav>
+    </div>
+    <div class="orb" aria-hidden="true">
+      <div class="orb-glow"></div>
+      <img src="assets/ui/moon.jpg" alt="">
+      <div class="glass-stat a">
+        <div class="k">Worlds</div>
+        <div class="n">3</div>
+        <div class="s">Moon, Mercury, Earth</div>
+      </div>
+      <div class="glass-stat b">
+        <div class="k">Calls</div>
+        <div class="n">GO</div>
+        <div class="s">Plus caution and no-go</div>
+      </div>
+    </div>
+  </section>
+  <div class="sheet">
+    <div class="status-strip" id="statusStrip">
+      <span><span class="status-dot"></span><strong>Ready</strong></span>
+      <span><strong id="utcClock">Now</strong></span>
+      <span><strong>The Moon</strong></span>
+      <span><strong>38 sites</strong></span>
+    </div>
+    <div class="section-head">
+      <div><h2>Right now</h2></div>
+      <div class="section-meta">
+        <strong id="condStamp">Now</strong>
+        <span id="condSite">Equator</span>
+      </div>
+    </div>
+    <div class="pill-row" role="tablist" aria-label="Forecast horizon">
+      <button type="button" class="pill active" data-horizon="now">Now</button>
+      <button type="button" class="pill" data-horizon="24h">Tomorrow</button>
+      <button type="button" class="pill" data-horizon="7d">This week</button>
+      <a class="pill" href="doctype.html#slider-section">Full forecast</a>
+    </div>
+    <div class="weather-grid" id="weatherGrid" role="list"></div>
+    <div class="wx-detail" id="wxDetail" hidden></div>
+    <div class="section-head">
+      <div><h2>Choose a world</h2></div>
+    </div>
+    <div class="world-grid">
+      <a class="world moon" href="doctype.html" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url('assets/ui/moon.jpg')">
+        <div class="k">Surface</div>
+        <h3>Moon</h3>
+        <p>EVA windows, dust, thermal swing, and base zones.</p>
+      </a>
+      <a class="world mercury" href="index.html" style="background-image:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.72)),url('assets/ui/mercury.jpg')">
+        <div class="k">Magnetosphere</div>
+        <h3>Mercury</h3>
+        <p>Solar wind, IMF clock, and magnetopause standoff.</p>
+      </a>
+      <a class="world earth" href="earth.html" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.68)),url('assets/ui/earth.jpg')">
+        <div class="k">Launch &amp; orbit</div>
+        <h3>Earth</h3>
+        <p>Aurora, HF, GNSS, and the satellites you can actually follow.</p>
+      </a>
+      <a class="world sun" href="sun_globe.html" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55)),url('assets/ui/sun.jpg')">
+        <div class="k">Photosphere</div>
+        <h3>Sun</h3>
+        <p>Active regions, flares, and the spots driving the forecast.</p>
+      </a>
+    </div>
+    <footer class="footer">
+      <div>
+        <a href="doctype.html">Moon</a>
+        <a href="mission_planning.html">Mission planner</a>
+        <a href="cesium_map.html">Globe</a>
+        <a href="index.html">Mercury</a>
+        <a href="earth.html">Earth</a>
+        <a href="sources.html">Sources</a>
+      </div>
+      <div class="lipas-copyright">© 2026 LIPAS Research</div>
+    </footer>
+  </div>
+  <script src="js/navbar.js?v=30" defer></script>
+  <script>
+    (function () {
+      const HAZARDS = [
+        { id: "radiation", label: "Radiation", value: "0.06", unit: "dose", status: "go", statusText: "Quiet", spark: [0.05, 0.052, 0.055, 0.058, 0.057, 0.06, 0.059, 0.061, 0.06, 0.058, 0.057, 0.056], detail: "Radiation at the surface.", dash: "doctype.html#slider-section" },
+        { id: "solar", label: "Solar activity", value: "B1.2", unit: "class", status: "go", statusText: "Calm", spark: [2, 2.2, 1.8, 2.5, 3, 2.8, 2.4, 2.1, 1.9, 2.3, 2.6, 2.2], detail: "The Sun is quiet.", dash: "doctype.html#slider-section" },
+        { id: "temperature", label: "Surface temp", value: "214", unit: "degrees", status: "caution", statusText: "Warming up", spark: [190, 198, 205, 212, 218, 222, 220, 216, 210, 206, 202, 214], detail: "Sunlight heats the ground.", dash: "doctype.html#metricsPanel" },
+        { id: "dust", label: "Dust", value: "1.4", unit: "level", status: "go", statusText: "Low", spark: [1.1, 1.2, 1.3, 1.5, 1.6, 1.4, 1.3, 1.2, 1.4, 1.5, 1.3, 1.4], detail: "Dust stays low.", dash: "doctype.html#warningsContainer" },
+        { id: "micrometeorites", label: "Impacts", value: "1.8", unit: "per day", status: "caution", statusText: "A bit high", spark: [1.5, 1.6, 1.7, 1.9, 2.0, 1.8, 1.7, 1.8, 1.9, 1.8, 1.7, 1.8], detail: "Small rocks are hitting more often.", dash: "doctype.html#forecastContainer" },
+        { id: "moonquakes", label: "Quakes", value: "1.2", unit: "strength", status: "go", statusText: "Quiet", spark: [0.8, 1.0, 0.9, 1.1, 1.3, 1.2, 1.0, 0.9, 1.1, 1.2, 1.0, 1.2], detail: "The ground is quiet.", dash: "doctype.html#warningsContainer" },
+      ];
+      const horizonMult = { now: 1, "24h": 1.08, "7d": 1.15 };
+      let horizon = "now";
+      let activeId = null;
+      function sparkPath(values) {
+        const w = 120, h = 36, pad = 2;
+        const min = Math.min(...values), max = Math.max(...values);
+        const span = max - min || 1;
+        return "M" + values.map((v, i) => {
+          const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+          const y = h - pad - ((v - min) / span) * (h - pad * 2);
+          return x.toFixed(1) + "," + y.toFixed(1);
+        }).join(" L");
+      }
+      function scaleValue(h, raw) {
+        if (typeof raw === "string" && /[A-Za-z]/.test(raw) && /\d/.test(raw)) {
+          if (h === "24h") return "C1.0";
+          if (h === "7d") return "C2";
+          return raw;
+        }
+        const n = parseFloat(raw);
+        if (Number.isNaN(n)) return raw;
+        const v = n * (horizonMult[h] || 1);
+        return Number.isInteger(n) ? String(Math.round(v)) : v.toFixed(n < 10 ? 2 : 0).replace(/\.00$/, "");
+      }
+      function renderGrid() {
+        const grid = document.getElementById("weatherGrid");
+        grid.innerHTML = HAZARDS.map((h) => {
+          const val = scaleValue(horizon, h.value);
+          const spark = h.spark.map((v, i) => v * (1 + i * (horizon === "7d" ? 0.01 : 0.004)));
+          const stroke = h.status === "caution" ? "#e0b14a" : "#6eb6ff";
+          return `<button type="button" class="wx-card${activeId === h.id ? " active" : ""}" data-id="${h.id}" role="listitem" aria-pressed="${activeId === h.id}">
+              <div class="wx-label">${h.label}</div>
+              <div class="wx-value">${val}<span class="wx-unit">${h.unit}</span></div>
+              <div class="wx-status ${h.status}">${h.statusText}</div>
+              <svg class="wx-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
+                <path d="${sparkPath(spark)}" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>`;
+        }).join("");
+      }
+      function showDetail(id) {
+        const h = HAZARDS.find((x) => x.id === id);
+        const box = document.getElementById("wxDetail");
+        if (!h) { box.classList.remove("open"); box.hidden = true; return; }
+        activeId = id;
+        box.hidden = false;
+        box.classList.add("open");
+        box.innerHTML = `<h3>${h.label}</h3><p style="color:var(--muted);margin-bottom:12px">${h.detail}</p>
+          <div class="wx-actions">
+            <a class="btn btn-primary" href="${h.dash}">Open dashboard</a>
+            <a class="btn btn-ghost" href="mission_planning.html">Walk plan</a>
+          </div>`;
+        renderGrid();
+      }
+      document.getElementById("weatherGrid").addEventListener("click", (e) => {
+        const card = e.target.closest(".wx-card");
+        if (!card) return;
+        const id = card.dataset.id;
+        if (activeId === id) {
+          activeId = null;
+          document.getElementById("wxDetail").classList.remove("open");
+          document.getElementById("wxDetail").hidden = true;
+          renderGrid();
+        } else showDetail(id);
+      });
+      document.querySelectorAll(".pill[data-horizon]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".pill[data-horizon]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          horizon = btn.dataset.horizon;
+          document.getElementById("condStamp").textContent = horizon === "now" ? "Now" : horizon === "24h" ? "Tomorrow" : "This week";
+          renderGrid();
+          if (activeId) showDetail(activeId);
+        });
+      });
+      function tick() {
+        const el = document.getElementById("utcClock");
+        if (!el) return;
+        const d = new Date();
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        el.textContent = d.getUTCDate() + " " + months[d.getUTCMonth()] + " " + d.getUTCFullYear() + " " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0") + " UTC";
+      }
+      tick();
+      setInterval(tick, 1000);
+      renderGrid();
+      const hideLoad = () => {
+        const el = document.getElementById("loadingScreen");
+        if (el) el.classList.add("hidden");
+      };
+      if (document.readyState === "complete") setTimeout(hideLoad, 280);
+      else window.addEventListener("load", () => setTimeout(hideLoad, 280));
+    })();
+  </script>
+</body>
+</html>

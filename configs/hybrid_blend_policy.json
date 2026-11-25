@@ -1,0 +1,14 @@
+{
+  "title": "LIPAS hybrid blend policy (placeholder)",
+  "convention": "Each hazard has a private ml_blend_weight in [0, 1]; physics is the complement.",
+  "order": [
+    "solar_activity",
+    "radiation_mSv",
+    "temperature_C",
+    "moonquakes_per_day",
+    "meteor_flux_1e15",
+    "dust_g_cm3"
+  ],
+  "ml_weights": ["redacted", "redacted", "redacted", "redacted", "redacted", "redacted"],
+  "note": "Real weights, gates, and storm overrides are not published."
+}
