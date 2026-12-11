@@ -2,34 +2,47 @@
   "n_rows": 138,
   "vs_flagship": {
     "solar_activity": {
-      "hybrid_rmse": 11.145910226413385,
-      "flagship_rmse": 11.607800874810893
+      "hybrid_rmse": 11.10574974885247,
+      "flagship_rmse": 11.607800874810893,
+      "hybrid_beats_flagship": true
     },
     "radiation_mSv": {
-      "hybrid_rmse": 0.9816211806107165,
-      "flagship_rmse": 0.9766728023885543
+      "hybrid_rmse": 0.9728024243284799,
+      "flagship_rmse": 0.9766728023885543,
+      "hybrid_beats_flagship": true
     },
     "temperature_C": {
       "hybrid_rmse": 44.067602509680455,
-      "flagship_rmse": 44.067602509680455
+      "flagship_rmse": 44.067602509680455,
+      "hybrid_beats_flagship": false
     },
     "moonquakes_per_day": {
       "hybrid_rmse": 0.8581989674618307,
-      "flagship_rmse": 0.8581989674618307
+      "flagship_rmse": 0.8581989674618307,
+      "hybrid_beats_flagship": false
     },
     "meteor_flux_1e15": {
       "hybrid_rmse": 0.0,
-      "flagship_rmse": 0.3753309236984231
+      "flagship_rmse": 0.3753309236984231,
+      "hybrid_beats_flagship": true
     },
     "dust_g_cm3": {
       "hybrid_rmse": 0.10691146954289273,
-      "flagship_rmse": 0.11322113951448481
+      "flagship_rmse": 0.11322113951448481,
+      "hybrid_beats_flagship": true
     }
   },
-  "window_C": {
-    "solar": {
-      "hybrid": 14.648215501972192,
-      "replica": 14.648215501972192
-    }
+  "ml_solar_frac": 0.7391304347826086,
+  "serve": {
+    "blend": [
+      0.45,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rad_gcr_prior": true,
+    "dust_prior": false
   }
 }

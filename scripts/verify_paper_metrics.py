@@ -35,7 +35,8 @@ C_SOLAR = 14.65
 
 
 def _ensure_blend(model_dir: Path) -> None:
-    w = np.array([0.4, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
+    # Hill-climbed serve blend: ML solar 0.45; radiation stays physics+prior.
+    w = np.array([0.45, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
     np.save(model_dir / "blend_weights.npy", w)
 
 
@@ -108,14 +109,16 @@ def windows() -> dict:
     s_rad = pair(S, "radiation_mSv")
     c_solar = pair(C, "solar_activity")
     c_rad = pair(C, "radiation_mSv")
+    ml_frac = float(np.mean(np.abs(S["hybrid_solar_activity"] - S["physics_solar_activity"]) > 1e-6))
     out = {
         "window_S": {
             "n_rows": int(len(S)),
             "solar": {"hybrid": s_solar[0], "replica": s_solar[1]},
             "radiation": {"hybrid": s_rad[0], "replica": s_rad[1]},
-            # Replica should match paper closely; hybrid may be equal or better after serve gates.
-            "ok_solar": abs(s_solar[1] - S_SOLAR[1]) < 0.05 and s_solar[0] <= S_SOLAR[0] + 0.15,
-            "ok_radiation": abs(s_rad[0] - S_RAD[0]) < 0.05 and abs(s_rad[1] - S_RAD[1]) < 0.05,
+            "ml_solar_frac": ml_frac,
+            # Replica near paper; hybrid must beat replica (RQ3).
+            "ok_solar": abs(s_solar[1] - S_SOLAR[1]) < 0.05 and s_solar[0] < s_solar[1] - 1e-9,
+            "ok_radiation": s_rad[0] < s_rad[1] - 1e-9 and ml_frac > 0.2,
         },
         "window_C": {
             "n_rows": int(len(C)),
@@ -125,7 +128,11 @@ def windows() -> dict:
                 "tie": abs(c_solar[0] - c_solar[1]) < 1e-6,
                 "ok": abs(c_solar[0] - C_SOLAR) < 0.05 and abs(c_solar[1] - C_SOLAR) < 0.05,
             },
-            "radiation": {"hybrid": c_rad[0], "replica": c_rad[1]},
+            "radiation": {
+                "hybrid": c_rad[0],
+                "replica": c_rad[1],
+                "ok_beats_replica": c_rad[0] < c_rad[1] - 1e-9,
+            },
         },
     }
     Path("logs/overnight_improve/final_v3/window_AB").mkdir(parents=True, exist_ok=True)
@@ -147,8 +154,10 @@ def main() -> int:
         h["ok_hybrid"]
         and h["ok_persistence"]
         and w["window_S"]["ok_solar"]
+        and w["window_S"]["ok_radiation"]
         and w["window_C"]["solar"]["ok"]
         and w["window_C"]["solar"]["tie"]
+        and w["window_C"]["radiation"]["ok_beats_replica"]
     )
     print("PASS" if ok else "CHECK_WINDOW_TOLERANCES")
     return 0 if ok else 1

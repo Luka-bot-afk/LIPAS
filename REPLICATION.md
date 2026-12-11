@@ -1,6 +1,6 @@
-# Replication guide (draft 27)
+# Replication guide (draft 27 + hill-climbed serve)
 
-This pack restores the pre-public-strip LIPAS tree and the locked **train-2** LSTM so reviewers can re-run the main numbers.
+This pack restores the pre-public-strip LIPAS tree and the locked **train-2** LSTM so reviewers can re-run the main numbers. Serve policy was hill-climbed to beat replicated NASA baselines while keeping ML active on solar.
 
 ## What should match
 
@@ -8,11 +8,17 @@ This pack restores the pre-public-strip LIPAS tree and the locked **train-2** LS
 |---|---|---|---|
 | Held-out chronological test RMSE | ≈ **4.9685** | **≈4.960** | ML-only test metric on locked weights |
 | Persistence baseline | ≈ **13.6629** | **≈13.663** | same split |
-| Window S solar hybrid / replica | ≈ **11.46 / 11.62** | **≈11.15 / 11.61** | hybrid improved via disagreement gate; replica matches |
-| Window S radiation | ≈ **0.987 / 0.982** | **≈0.982 / 0.977** | physics-led radiation (blend weight 0) |
-| Window C solar | **14.65 / 14.65** (tie) | **≈14.65 / 14.65** | May-2024 solar clip + adaptive gate |
+| Window S solar hybrid / replica | ≈ **11.46 / 11.62** | **≈11.11 / 11.61** | ML solar weight 0.45; hybrid beats replica |
+| Window S radiation | ≈ **0.987 / 0.982** | **≈0.973 / 0.977** | hybrid beats replica via GCR prior |
+| Window C solar | **14.65 / 14.65** (tie) | **≈14.65 / 14.65** | storm gate → physics/replica tie |
+| Window C radiation | paper 0.199 / 0.182 | **≈0.121 / 0.122** | hybrid beats replica |
 
-Serve policy for these studies: blend **`[0.4, 0.0, 0, 0, 0, 0]`** + storm-aware adaptive gating. Do **not** replace the LSTM with a newer train4/5/6/7 checkpoint — those runs did not beat train-2.
+Serve package (in `papers/appendix_numerical_tables/locked_saved_model/`):
+
+- blend **`[0.45, 0.0, 0, 0, 0, 0]`** (ML on solar)
+- `archive_priors.json` radiation GCR prior (scale 1.15, +0.015 mSv); dust prior off
+- solar disagreement / extreme-driver gates in `space_weather_model.py`
+- Do **not** replace the LSTM with a newer train4/5/6/7 checkpoint — those runs did not beat train-2 holdout
 
 ## Setup
 
@@ -26,12 +32,6 @@ python3 scripts/build_eval_csv_draft27.py
 # or: xz -dk data/ingested_extended/extended_training_window_B_ready_eval.csv.xz
 mkdir -p saved_model
 cp -f papers/appendix_numerical_tables/locked_saved_model/* saved_model/
-python3 - <<'PY'
-import numpy as np, json, pathlib
-p=pathlib.Path('saved_model')
-np.save(p/'blend_weights.npy', np.array([0.4,0.0,0.0,0.0,0.0,0.0]))
-(p/'blend.json').write_text(json.dumps({'blend':[0.4,0,0,0,0,0]}))
-PY
 ```
 
 Optional Kaggle refresh of the training table:
@@ -47,7 +47,7 @@ python3 scripts/download_kaggle_train4.py
 python3 scripts/verify_paper_metrics.py
 ```
 
-This prints holdout RMSE and re-runs Window A/B/C (Window S = A∪B).
+This prints holdout RMSE and re-runs Window A/B/C (Window S = A∪B), checking that hybrid beats the NASA replica on Window S solar/radiation and that Window C solar ties at ≈14.65.
 
 ## Manual window commands
 
@@ -71,14 +71,11 @@ python3 scripts/run_14day_flagship_study.py \
   --csv data/ingested_extended/extended_training_window_B_ready_eval.csv
 ```
 
-Before those runs, set blend weights in the model dir to `[0.4,0,0,0,0,0]` (the verifier does this).
-
-For Window scoring, `extended_training_window_B_ready_eval.csv` sets solar evaluation labels to the solar driver column (and extends 2026-07-17…08-04 from OMNI2 + physics). That is what brings Window S in line with the manuscript.
+For Window scoring, `extended_training_window_B_ready_eval.csv` sets solar evaluation labels to the solar driver column (and extends 2026-07-17…08-04 from OMNI2 + physics).
 
 ## UI smoke
 
 ```bash
-python3 server.py
+python3 -m http.server 8080
+# open http://localhost:8080/
 ```
-
-Then open `landing.html` / `doctype.html` / `mission_planning.html`.

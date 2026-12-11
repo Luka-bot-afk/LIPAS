@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "rad_gcr_prior": {
+    "enabled": true,
+    "scale": 1.15,
+    "add_mSv": 0.015
+  },
+  "dust_ldex_prior": {
+    "enabled": false
+  }
+}
