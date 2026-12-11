@@ -21,12 +21,29 @@ package-lock.json
 .netlify/
 
 *.log
-logs/
-data/
+logs/**
+!logs/
+!logs/overnight_improve/
+!logs/overnight_improve/final_v3/
+!logs/overnight_improve/final_v3/**
+data/**
+!data/
+!data/ingested_extended/
+!data/ingested_extended/*.csv.xz
+!data/archives/
+!data/archives/*.csv.xz
 saved_model*/
 *.h5
 *.keras
 *.npy
+# Locked paper-reproduction weights (train-2) shipped with the appendix package
+!papers/appendix_numerical_tables/locked_saved_model/
+!papers/appendix_numerical_tables/locked_saved_model/**
+# keep tiny blend weight npy used by locked package
+!papers/appendix_numerical_tables/locked_saved_model/*.npy
+!papers/appendix_numerical_tables/locked_saved_model/*.keras
+!papers/appendix_numerical_tables/locked_saved_model/*.npz
+
 
 images/
 # study runners are published with the paper package

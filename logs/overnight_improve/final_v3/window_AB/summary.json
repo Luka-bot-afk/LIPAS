@@ -1,0 +1,29 @@
+{
+  "n_rows": 138,
+  "vs_flagship": {
+    "solar_activity": {
+      "hybrid_rmse": 11.55284598427861,
+      "flagship_rmse": 11.607800874810893
+    },
+    "radiation_mSv": {
+      "hybrid_rmse": 0.9816246423969046,
+      "flagship_rmse": 0.9766728023885543
+    },
+    "temperature_C": {
+      "hybrid_rmse": 44.067602509680455,
+      "flagship_rmse": 44.067602509680455
+    },
+    "moonquakes_per_day": {
+      "hybrid_rmse": 0.8581989674618307,
+      "flagship_rmse": 0.8581989674618307
+    },
+    "meteor_flux_1e15": {
+      "hybrid_rmse": 0.0,
+      "flagship_rmse": 0.3753309236984231
+    },
+    "dust_g_cm3": {
+      "hybrid_rmse": 0.10691146954289273,
+      "flagship_rmse": 0.11322113951448481
+    }
+  }
+}
