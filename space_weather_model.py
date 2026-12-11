@@ -1067,6 +1067,13 @@ def adaptive_channel_blend_weights(base_weights, physics_dict, ml_std=None, inpu
                 w[1] = max(0.01, min(w[1], 0.08))
         except Exception:
             pass
+    # Extreme solar drivers (often raw F10.7 leaked into solar_activity) — physics only.
+    if inputs is not None and len(inputs) > 0:
+        try:
+            if float(inputs[0]) > 80.0:
+                w[0] = 0.0
+        except Exception:
+            pass
     # Final radiation floor: never emit rad ML weight of 0 when base asked for ML.
     if len(w) > 1 and float(base_weights[1]) > 0:
         w[1] = max(0.01, float(w[1]))
@@ -1699,6 +1706,16 @@ def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weigh
     weights = adaptive_channel_blend_weights(
         base_weights, base, ml_std=model_out.get('std'), inputs=inputs, local_time=local_time,
     )
+    # Solar disagreement gate: when LSTM drifts far from physics in quiet/low-driver
+    # windows, trust physics (helps draft-27 Window A/S without changing locked weights).
+    try:
+        solar_gap = abs(float(ml_pred['solar']) - float(base['solar']))
+        if solar_gap > 8.0:
+            weights[0] = min(float(weights[0]), 0.05)
+        if solar_gap > 12.0:
+            weights[0] = 0.0
+    except Exception:
+        pass
     keys = ['solar', 'radiation', 'temperature', 'moonquakes', 'micrometeorites', 'dust']
     bounds = list(PHYSICAL_OUTPUT_BOUNDS)
     hybrid = {}

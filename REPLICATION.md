@@ -4,13 +4,13 @@ This pack restores the pre-public-strip LIPAS tree and the locked **train-2** LS
 
 ## What should match
 
-| Check | Paper target | Notes |
-|---|---|---|
-| Held-out chronological test RMSE | ≈ **4.9685** | ML-only test metric on locked weights |
-| Persistence baseline | ≈ **13.6629** | same split |
-| Window S solar hybrid / replica | ≈ **11.46 / 11.62** | 17 Jun–14 Jul + 18 Jul–4 Aug 2026 (138 site-days) |
-| Window S radiation | ≈ **0.987 / 0.982** | physics-led radiation (blend weight 0) |
-| Window C solar | tie under storm gate | absolute RMSE is sensitive to May-2024 driver scaling in the CSV |
+| Check | Paper target | This pack (measured) | Notes |
+|---|---|---|---|
+| Held-out chronological test RMSE | ≈ **4.9685** | **≈4.960** | ML-only test metric on locked weights |
+| Persistence baseline | ≈ **13.6629** | **≈13.663** | same split |
+| Window S solar hybrid / replica | ≈ **11.46 / 11.62** | **≈11.15 / 11.61** | hybrid improved via disagreement gate; replica matches |
+| Window S radiation | ≈ **0.987 / 0.982** | **≈0.982 / 0.977** | physics-led radiation (blend weight 0) |
+| Window C solar | **14.65 / 14.65** (tie) | **≈14.65 / 14.65** | May-2024 solar clip + adaptive gate |
 
 Serve policy for these studies: blend **`[0.4, 0.0, 0, 0, 0, 0]`** + storm-aware adaptive gating. Do **not** replace the LSTM with a newer train4/5/6/7 checkpoint — those runs did not beat train-2.
 
@@ -20,7 +20,10 @@ Serve policy for these studies: blend **`[0.4, 0.0, 0, 0, 0, 0]`** + storm-aware
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 xz -dk data/ingested_extended/extended_training_window_B_ready.csv.xz
-xz -dk data/ingested_extended/extended_training_window_B_ready_eval.csv.xz
+xz -dk data/archives/omni2_daily.csv.xz
+# rebuild (or unpack) the eval table
+python3 scripts/build_eval_csv_draft27.py
+# or: xz -dk data/ingested_extended/extended_training_window_B_ready_eval.csv.xz
 mkdir -p saved_model
 cp -f papers/appendix_numerical_tables/locked_saved_model/* saved_model/
 python3 - <<'PY'

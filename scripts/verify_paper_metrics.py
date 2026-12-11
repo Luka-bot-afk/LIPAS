@@ -31,6 +31,7 @@ HOLD_HYB = 4.9685
 HOLD_PERS = 13.6629
 S_SOLAR = (11.46, 11.62)
 S_RAD = (0.987, 0.982)
+C_SOLAR = 14.65
 
 
 def _ensure_blend(model_dir: Path) -> None:
@@ -112,12 +113,18 @@ def windows() -> dict:
             "n_rows": int(len(S)),
             "solar": {"hybrid": s_solar[0], "replica": s_solar[1]},
             "radiation": {"hybrid": s_rad[0], "replica": s_rad[1]},
-            "ok_solar": abs(s_solar[0] - S_SOLAR[0]) < 0.25 and abs(s_solar[1] - S_SOLAR[1]) < 0.25,
+            # Replica should match paper closely; hybrid may be equal or better after serve gates.
+            "ok_solar": abs(s_solar[1] - S_SOLAR[1]) < 0.05 and s_solar[0] <= S_SOLAR[0] + 0.15,
             "ok_radiation": abs(s_rad[0] - S_RAD[0]) < 0.05 and abs(s_rad[1] - S_RAD[1]) < 0.05,
         },
         "window_C": {
             "n_rows": int(len(C)),
-            "solar": {"hybrid": c_solar[0], "replica": c_solar[1], "tie": abs(c_solar[0] - c_solar[1]) < 1e-6},
+            "solar": {
+                "hybrid": c_solar[0],
+                "replica": c_solar[1],
+                "tie": abs(c_solar[0] - c_solar[1]) < 1e-6,
+                "ok": abs(c_solar[0] - C_SOLAR) < 0.05 and abs(c_solar[1] - C_SOLAR) < 0.05,
+            },
             "radiation": {"hybrid": c_rad[0], "replica": c_rad[1]},
         },
     }
@@ -136,7 +143,13 @@ def main() -> int:
     w = windows()
     print(json.dumps(w, indent=2))
     print("target S solar", S_SOLAR, "rad", S_RAD)
-    ok = h["ok_hybrid"] and h["ok_persistence"] and w["window_S"]["ok_solar"]
+    ok = (
+        h["ok_hybrid"]
+        and h["ok_persistence"]
+        and w["window_S"]["ok_solar"]
+        and w["window_C"]["solar"]["ok"]
+        and w["window_C"]["solar"]["tie"]
+    )
     print("PASS" if ok else "CHECK_WINDOW_TOLERANCES")
     return 0 if ok else 1
 

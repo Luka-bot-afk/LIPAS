@@ -2,11 +2,11 @@
   "n_rows": 138,
   "vs_flagship": {
     "solar_activity": {
-      "hybrid_rmse": 11.55284598427861,
+      "hybrid_rmse": 11.145910226413385,
       "flagship_rmse": 11.607800874810893
     },
     "radiation_mSv": {
-      "hybrid_rmse": 0.9816246423969046,
+      "hybrid_rmse": 0.9816211806107165,
       "flagship_rmse": 0.9766728023885543
     },
     "temperature_C": {
@@ -24,6 +24,12 @@
     "dust_g_cm3": {
       "hybrid_rmse": 0.10691146954289273,
       "flagship_rmse": 0.11322113951448481
+    }
+  },
+  "window_C": {
+    "solar": {
+      "hybrid": 14.648215501972192,
+      "replica": 14.648215501972192
     }
   }
 }
