@@ -7,9 +7,17 @@
     0.0,
     0.0
   ],
+  "solar_policy": {
+    "quiet_unsettled": "locked blend 0.45 even when ML closer to driver (no full override)",
+    "storm_sep": "ML kept eligible; full override only when clearly closer to live solar",
+    "near_tie": "storm\u2192physics; quiet\u2192light locked share",
+    "extreme_solar_gt_80": "physics only"
+  },
+  "mission_sim": "non-storm locked blend + false_alarm_guard keep NASA combined first for planners",
   "archive_priors": "archive_priors.json",
   "narrative": {
-    "window_wins": "ML solar + hybrid rad prior beat author-replicated NASA baselines on Window S; Window C solar ties under storm gate.",
+    "window_A_quiet": "Modest ML solar corrections under locked blend; hybrid beats author-replicated NASA baselines on solar + radiation.",
+    "window_B_storm": "Storm regime keeps ML eligible; driver-consistency gate may fully prefer ML when physics is farther from the live solar driver.",
     "mission_sim": "Combined NASA path reaches caution/no-go first; LIPAS is useful alongside GOES-only, not a replacement for mission planners."
   }
 }

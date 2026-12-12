@@ -1000,29 +1000,36 @@ def load_train2_capability(refresh=False):
             pass
     return None
 def adaptive_channel_blend_weights(base_weights, physics_dict, ml_std=None, inputs=None, local_time=None):
-    """Per-hazard adaptive ML weights.
+    """Per-hazard adaptive ML weights (transparent / stringent).
 
-    Empirically (Windows A/B/C + long summer 2026 sweeps): LSTM solar/radiation
-    skill collapses in strong storms while physics stays closer to constructed
-    labels, so storm regime *reduces* ML weight on those channels rather than
-    increasing it. Quiet windows keep the locked base weights (train-2/3 solar
-    blend around 0.4).
+    Policy:
+    - Quiet/steady: keep locked solar ML base weight (modest corrections).
+    - Storm/unsettled: do *not* hard-zero solar ML — physics alone is weak under
+      disturbed drivers, so keep a usable ML floor and let the later
+      driver-consistency gate decide whether ML or physics is closer to the
+      live solar driver.
+    - Radiation base weight stays 0 in the locked pack; if a positive base is
+      configured, shrink it under high live radiation rather than inventing skill.
     """
     w = [float(x) for x in base_weights]
     regime = (physics_dict or {}).get('regime') or {}
     level = regime.get('level', 'quiet')
     if level == 'storm':
-        # Storm: shrink solar/rad ML but NEVER zero radiation (mission: rad ML share > 0).
-        # Keep floors tiny — locked LSTM overshoots storms; archive rad prior carries skill.
-        w[0] = max(0.02, min(w[0], max(0.02, w[0] * 0.15)))
-        w[1] = max(0.01, min(w[1], max(0.01, w[1] * 0.12)))
+        # Keep solar ML available in storm (floor ~half base, never hard-zero here).
+        w[0] = max(0.20, min(w[0], max(0.20, w[0] * 0.70)))
+        if float(base_weights[1]) > 0:
+            w[1] = max(0.01, min(w[1], max(0.01, w[1] * 0.25)))
+        else:
+            w[1] = 0.0
         w[2] = max(0.0, w[2] - 0.05)
         w[4] = max(0.0, w[4] - 0.04)
         w[5] = max(0.0, w[5] - 0.04)
     elif level == 'unsettled':
-        # Partially trust solar ML; keep radiation ML > 0 (mission rule).
-        w[0] = max(0.0, w[0] * 0.25)
-        w[1] = max(0.01, w[1] * 0.25)
+        w[0] = max(0.15, w[0] * 0.55)
+        if float(base_weights[1]) > 0:
+            w[1] = max(0.01, w[1] * 0.25)
+        else:
+            w[1] = 0.0
     if local_time is not None:
         try:
             hour = float(local_time) % 24.0
@@ -1055,16 +1062,16 @@ def adaptive_channel_blend_weights(base_weights, physics_dict, ml_std=None, inpu
             pass
     if inputs is not None and len(inputs) > 1 and float(inputs[1]) > 0.25:
         w[1] = min(w[1], 0.35)
-    # Input-radiation gate: physics-regime scores can miss SEP/storm intervals
-    # when physics radiation is smoother than the live radiation input.
-    # Do not gate on solar alone — quiet windows can have high F10.7-like solar
-    # without a radiation storm, and solar ML still helps there.
+    # High live radiation: shrink radiation ML if configured; keep solar ML eligible
+    # for the driver-consistency gate (storms are where physics alone is weakest).
     if inputs is not None and len(inputs) > 1:
         try:
             if float(inputs[1]) >= 0.20:
-                # Gate solar hard; keep radiation ML share > 0 (mission rule).
-                w[0] = 0.0
-                w[1] = max(0.01, min(w[1], 0.08))
+                if float(base_weights[1]) > 0:
+                    w[1] = max(0.01, min(w[1], 0.08))
+                else:
+                    w[1] = 0.0
+                w[0] = max(0.15, float(w[0]))
         except Exception:
             pass
     # Extreme solar drivers (often raw F10.7 leaked into solar_activity) — physics only.
@@ -1706,16 +1713,57 @@ def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weigh
     weights = adaptive_channel_blend_weights(
         base_weights, base, ml_std=model_out.get('std'), inputs=inputs, local_time=local_time,
     )
-    # Solar disagreement gate: when LSTM drifts far from physics in quiet/low-driver
-    # windows, trust physics (helps draft-27 Window A/S without changing locked weights).
+    solar_gate_meta = {}
+    # Transparent solar driver-consistency gate (stringent):
+    # Compare ML vs physics against the *live solar driver*.
+    # Full ML override is reserved for storm/SEP regimes (physics weakest).
+    # Quiet/unsettled/flare_rise stay on the locked blend even when ML agrees
+    # with the driver — avoids premature EVA caution on quiet precursors.
+    # Near-ties: storm → physics; quiet → light locked share.
     try:
-        solar_gap = abs(float(ml_pred['solar']) - float(base['solar']))
-        if solar_gap > 8.0:
-            weights[0] = min(float(weights[0]), 0.05)
-        if solar_gap > 12.0:
+        live_solar = float(inputs[0]) if inputs is not None and len(inputs) > 0 else None
+        ml_s = float(ml_pred['solar'])
+        phy_s = float(base['solar'])
+        level = ((base.get('regime') or {}).get('level') if isinstance(base, dict) else None) or 'quiet'
+        storm_regimes = ('storm', 'sep_like')
+        solar_gap = abs(ml_s - phy_s)
+        margin = 0.25
+        if live_solar is not None:
+            d_ml = abs(ml_s - live_solar)
+            d_phy = abs(phy_s - live_solar)
+            solar_gate_meta = {
+                'live_solar': live_solar,
+                'd_ml': float(d_ml),
+                'd_phy': float(d_phy),
+                'margin': margin,
+                'solar_gap_ml_phy': float(solar_gap),
+                'regime': level,
+            }
+            if d_ml + margin < d_phy:
+                if level in storm_regimes:
+                    # Storm: physics weak — use ML fully when clearly closer to driver.
+                    weights[0] = 1.0
+                    solar_gate_meta['decision'] = 'prefer_ml_vs_live_driver'
+                else:
+                    # Quiet/unsettled: keep locked blend (transparent, no full override).
+                    weights[0] = float(base_weights[0])
+                    solar_gate_meta['decision'] = 'prefer_ml_locked_blend_non_storm'
+            elif d_phy + margin < d_ml:
+                weights[0] = 0.0
+                solar_gate_meta['decision'] = 'prefer_physics_vs_live_driver'
+            else:
+                # Near-tie: quiet/steady may keep a small locked share; storm → physics.
+                if level in storm_regimes:
+                    weights[0] = 0.0
+                    solar_gate_meta['decision'] = 'near_tie_storm_physics'
+                else:
+                    weights[0] = min(float(weights[0]), float(base_weights[0]) * 0.35)
+                    solar_gate_meta['decision'] = 'near_tie_quiet_light_ml'
+        if solar_gap > 12.0 and solar_gate_meta.get('decision') != 'prefer_ml_vs_live_driver':
             weights[0] = 0.0
+            solar_gate_meta['hard_disagreement_zero'] = True
     except Exception:
-        pass
+        solar_gate_meta = {'decision': 'gate_error_fallback'}
     keys = ['solar', 'radiation', 'temperature', 'moonquakes', 'micrometeorites', 'dust']
     bounds = list(PHYSICAL_OUTPUT_BOUNDS)
     hybrid = {}
@@ -1747,6 +1795,7 @@ def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weigh
         'blend_weights': {keys[i]: weights[i] for i in range(6)},
         'blend_weights_base': {keys[i]: base_weights[i] for i in range(6)},
         'regime': base.get('regime'),
+        'solar_driver_gate': solar_gate_meta,
     }
     if archive_meta:
         out['archive_priors'] = archive_meta

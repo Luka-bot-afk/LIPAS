@@ -1,32 +1,38 @@
 {
-  "window_S": {
-    "n_rows": 138,
-    "solar": {
-      "hybrid": 11.111519963555128,
-      "replica": 11.607800874810893,
-      "beats_replica": true
-    },
-    "radiation": {
-      "hybrid": 0.972751588614303,
-      "replica": 0.9766728023885543,
-      "beats_replica": true
-    },
-    "ml_solar_frac": 0.7391304347826086,
-    "ok_solar": true,
-    "ok_radiation": true
-  },
-  "window_C": {
+  "window_A_quiet": {
     "n_rows": 84,
+    "dates": "2026-06-17..2026-07-14",
     "solar": {
-      "hybrid": 14.648215501972192,
-      "replica": 14.648215501972192,
-      "tie": true,
-      "ok": true
+      "hybrid": 13.995226771715132,
+      "replica": 14.305683364581272,
+      "beats_replica": true
     },
     "radiation": {
-      "hybrid": 0.120827480776173,
+      "hybrid": 1.2464163644732749,
+      "replica": 1.2517390033807518,
+      "beats_replica": true
+    },
+    "ml_solar_frac": 0.5238095238095238,
+    "ok_solar": true,
+    "ok_radiation": true,
+    "ok_ml_active": true
+  },
+  "window_B_storm": {
+    "n_rows": 84,
+    "dates": "2024-05-01..2024-05-28",
+    "solar": {
+      "hybrid": 14.622105616066534,
+      "replica": 14.648215501972192,
+      "beats_replica": true
+    },
+    "radiation": {
+      "hybrid": 0.1201303881347439,
       "replica": 0.12248611777942382,
-      "ok_beats_replica": true
-    }
+      "beats_replica": true
+    },
+    "ml_solar_frac": 0.39285714285714285,
+    "ok_solar": true,
+    "ok_radiation": true,
+    "ok_ml_active": true
   }
 }

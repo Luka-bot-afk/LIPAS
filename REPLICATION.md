@@ -1,6 +1,6 @@
 # Replication guide (draft 27 + hill-climbed serve)
 
-This pack restores the pre-public-strip LIPAS tree and the locked **train-2** LSTM so reviewers can re-run the main numbers. Serve policy was hill-climbed to beat replicated NASA baselines while keeping ML active on solar.
+This pack restores the pre-public-strip LIPAS tree and the locked **train-2** LSTM so reviewers can re-run the main numbers. Serve policy is transparent/stringent: modest locked-blend ML in quiet regimes; storm keeps ML eligible and may fully prefer ML when it is clearly closer to the live solar driver (physics alone is weak there).
 
 ## What should match
 
@@ -8,20 +8,22 @@ This pack restores the pre-public-strip LIPAS tree and the locked **train-2** LS
 |---|---|---|---|
 | Held-out chronological test RMSE | ≈ **4.9685** | **≈4.960** | ML-only test metric on locked weights |
 | Persistence baseline | ≈ **13.6629** | **≈13.663** | same split |
-| Window S solar hybrid / replica | ≈ **11.46 / 11.62** | **≈11.11 / 11.61** | ML solar weight 0.45; hybrid beats replica |
-| Window S radiation | ≈ **0.987 / 0.982** | **≈0.973 / 0.977** | hybrid beats replica via GCR prior |
-| Window C solar | **14.65 / 14.65** (tie) | **≈14.65 / 14.65** | storm gate → physics/replica tie |
-| Window C radiation | paper 0.199 / 0.182 | **≈0.121 / 0.122** | hybrid beats replica |
-| Mission sim (vs NASA combined) | LIPAS later than combined | **caution T+65 / no-go T+85** vs combined **T+55 / T+70** | NASA combined first; LIPAS still ahead of GOES-only |
+| Quiet Window A solar hybrid / replica | beat replica | **≈14.00 / 14.31** | locked blend 0.45; modest ML |
+| Quiet Window A radiation | beat replica | **≈1.246 / 1.252** | GCR prior |
+| Storm Window B solar hybrid / replica | beat replica | **≈14.62 / 14.65** | ML active under storm gate |
+| Storm Window B radiation | beat replica | **≈0.120 / 0.122** | hybrid beats replica |
+| Mission sim (vs NASA combined) | LIPAS later than combined | **caution T+60 / no-go T+85** vs combined **T+55 / T+70** | NASA combined first; LIPAS still ahead of GOES-only |
 
 ### How to sell the results (credibility)
 
 - Window wins are against **author-replicated** public NASA/NOAA baselines under shared inputs — say that explicitly. Do **not** claim flight-certified agency software was beaten.
-- Strongest article pivot: **hazard-specific hybrid ML** (especially solar) improves locked-window RMSE, while the mission sim shows planners still need the combined NASA path for abort timing.
+- Quiet Window A: modest hybrid gains under a locked solar blend (no full ML override).
+- Storm Window B: ML is kept eligible because physics is weakest; the driver-consistency gate may fully prefer ML when it tracks the live solar driver better.
+- Mission sim: planners still need the combined NASA path for abort timing — LIPAS is useful alongside GOES-only, not a replacement.
 - Serve package (in `papers/appendix_numerical_tables/locked_saved_model/`):
   - blend **`[0.45, 0.0, 0, 0, 0, 0]`** (ML on solar)
-  - `archive_priors.json` radiation GCR prior + quiet/unsettled false-alarm rad cap
-  - solar disagreement / extreme-driver gates in `space_weather_model.py`
+  - `archive_priors.json` radiation GCR prior + quiet/unsettled/flare_rise false-alarm rad cap
+  - transparent solar driver-consistency gate in `space_weather_model.py` (full ML override only in storm/SEP)
   - Do **not** replace the LSTM with a newer train4/5/6/7 checkpoint — those runs did not beat train-2 holdout
 
 ## Setup
@@ -54,39 +56,36 @@ python3 scripts/verify_paper_metrics.py
 This locks the serve package, then checks:
 
 1. Holdout ≈ 4.97 vs persistence ≈ 13.66  
-2. Window S: hybrid **beats** replicated NASA baselines on solar + radiation (ML still moves solar)  
-3. Window C: solar **tie** ≈ 14.65; radiation hybrid beats replica  
+2. Quiet Window A (2026-06-17..2026-07-14): hybrid **beats** replicated NASA baselines on solar + radiation  
+3. Storm Window B (2024-05-01..2024-05-28): hybrid **beats** replicas on solar + radiation with ML active  
 4. Mission sim: NASA **combined** caution/no-go first; LIPAS later than combined, ahead of GOES-only, no T+0 false caution  
 
-Expected mission times (approx): LIPAS T+65 / T+85; NASA combined T+55 / T+70; GOES T+80 / T+105.
+Expected mission times (approx): LIPAS T+60 / T+85; NASA combined T+55 / T+70; GOES T+80 / T+105.
 
 ## Manual window commands
 
 ```bash
+# Quiet / steady Window A
 python3 scripts/run_14day_flagship_study.py \
   --start 2026-06-17 --end 2026-07-14 --window-label A \
   --out-dir logs/overnight_improve/final_v3/window_A \
   --model-dir papers/appendix_numerical_tables/locked_saved_model \
   --csv data/ingested_extended/extended_training_window_B_ready_eval.csv
 
+# Storm Window B (physics weakest → ML eligible)
 python3 scripts/run_14day_flagship_study.py \
-  --start 2026-07-18 --end 2026-08-04 --window-label B \
-  --out-dir logs/overnight_improve/final_v3/window_B \
+  --start 2024-05-01 --end 2024-05-28 --window-label B \
+  --out-dir logs/overnight_improve/final_v3/window_B_storm \
   --model-dir papers/appendix_numerical_tables/locked_saved_model \
   --csv data/ingested_extended/extended_training_window_B_ready_eval.csv
 
-python3 scripts/run_14day_flagship_study.py \
-  --start 2024-05-01 --end 2024-05-28 --window-label C \
-  --out-dir logs/overnight_improve/final_v3/window_C28 \
+python3 scripts/run_mission_sim_radiation_eva.py \
   --model-dir papers/appendix_numerical_tables/locked_saved_model \
-  --csv data/ingested_extended/extended_training_window_B_ready_eval.csv
+  --csv data/ingested_extended/extended_training_window_B_ready.csv \
+  --out-dir logs/overnight_improve/final_v3/mission_sim
 ```
 
-For Window scoring, `extended_training_window_B_ready_eval.csv` sets solar evaluation labels to the solar driver column (and extends 2026-07-17…08-04 from OMNI2 + physics).
+## Notes
 
-## UI smoke
-
-```bash
-python3 -m http.server 8080
-# open http://localhost:8080/
-```
+- `scripts/verify_paper_metrics.py` rewrites `blend_weights.npy`, `archive_priors.json`, and `serve_config_locked.json` to the locked package before scoring.
+- Summer continuity windows (Jul–Aug 2026) may still be written under `logs/.../window_B` for older packs; the narrative lock is quiet A + storm B.

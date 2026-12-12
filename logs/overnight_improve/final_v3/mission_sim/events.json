@@ -24,7 +24,7 @@
   },
   "storm_onset_t_min": 40,
   "goes_proton_surge_t_min": 70,
-  "lipas_first_caution_t_min": 65,
+  "lipas_first_caution_t_min": 60,
   "lipas_first_nogo_t_min": 85,
   "nasa_physics_first_caution_t_min": 55,
   "nasa_physics_first_nogo_t_min": 70,
@@ -33,8 +33,8 @@
   "nasa_combined_first_caution_t_min": 55,
   "nasa_combined_first_nogo_t_min": 70,
   "lead_time_analysis": {
-    "lipas_caution_minus_storm_onset_min": 25,
-    "lipas_caution_minus_goes_surge_min": -5,
+    "lipas_caution_minus_storm_onset_min": 20,
+    "lipas_caution_minus_goes_surge_min": -10,
     "nasa_goes_caution_minus_goes_surge_min": 10,
     "lipas_nogo_minus_nasa_goes_nogo_min": 20,
     "recommended_return_call": "LIPAS NO-GO at T+85 min"
