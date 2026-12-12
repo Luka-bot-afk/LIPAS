@@ -15,7 +15,7 @@
     "regime": "lunar-night dominant",
     "rule": "lunar day if local_solar_time in [6, 18]"
   },
-  "model_dir": "papers/appendix_numerical_tables/locked_saved_model",
+  "model_dir": "/agent/repos/LIPAS/papers/appendix_numerical_tables/locked_saved_model",
   "blend_weights": [
     0.45,
     0.0,

@@ -45,13 +45,20 @@ export KAGGLE_API_TOKEN=...   # from kaggle.com/settings
 python3 scripts/download_kaggle_train4.py
 ```
 
-## One-shot verifier
+## One-shot verifier (windows + mission sim)
 
 ```bash
 python3 scripts/verify_paper_metrics.py
 ```
 
-This prints holdout RMSE and re-runs Window A/B/C (Window S = A∪B), checking that hybrid beats the NASA replica on Window S solar/radiation and that Window C solar ties at ≈14.65.
+This locks the serve package, then checks:
+
+1. Holdout ≈ 4.97 vs persistence ≈ 13.66  
+2. Window S: hybrid **beats** replicated NASA baselines on solar + radiation (ML still moves solar)  
+3. Window C: solar **tie** ≈ 14.65; radiation hybrid beats replica  
+4. Mission sim: NASA **combined** caution/no-go first; LIPAS later than combined, ahead of GOES-only, no T+0 false caution  
+
+Expected mission times (approx): LIPAS T+65 / T+85; NASA combined T+55 / T+70; GOES T+80 / T+105.
 
 ## Manual window commands
 

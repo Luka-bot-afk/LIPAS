@@ -1,15 +1,15 @@
 {
   "blend_weights": [
     0.45,
-    0,
-    0,
-    0,
-    0,
-    0
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
   ],
+  "archive_priors": "archive_priors.json",
   "narrative": {
-    "window_wins": "ML solar + hybrid rad prior beat replicated NASA baselines on Window S",
-    "mission_sim": "Combined NASA path reaches caution/no-go first; LIPAS is useful alongside, not a replacement"
-  },
-  "archive_priors": "archive_priors.json"
+    "window_wins": "ML solar + hybrid rad prior beat author-replicated NASA baselines on Window S; Window C solar ties under storm gate.",
+    "mission_sim": "Combined NASA path reaches caution/no-go first; LIPAS is useful alongside GOES-only, not a replacement for mission planners."
+  }
 }

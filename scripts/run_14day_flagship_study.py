@@ -245,7 +245,11 @@ def predict_hybrid(row, day_of_year: int, model_dir: str | None = None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--csv', default='data/ingested_extended/extended_training_window_B_ready.csv')
-    ap.add_argument('--model-dir', default='saved_model')
+    ap.add_argument(
+        '--model-dir',
+        default='papers/appendix_numerical_tables/locked_saved_model',
+        help='Locked train-2 package (blend 0.45 + archive_priors) used for draft-27 studies',
+    )
     ap.add_argument('--start', default='2026-07-05')
     ap.add_argument('--end', default='2026-07-18')
     ap.add_argument('--window-label', default='A')

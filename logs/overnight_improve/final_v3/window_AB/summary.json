@@ -1,29 +1,32 @@
 {
-  "n_rows": 138,
-  "vs_flagship": {
-    "solar_activity": {
-      "hybrid_rmse": 11.111519963555128,
-      "flagship_rmse": 11.607800874810893
+  "window_S": {
+    "n_rows": 138,
+    "solar": {
+      "hybrid": 11.111519963555128,
+      "replica": 11.607800874810893,
+      "beats_replica": true
     },
-    "radiation_mSv": {
-      "hybrid_rmse": 0.972751588614303,
-      "flagship_rmse": 0.9766728023885543
+    "radiation": {
+      "hybrid": 0.972751588614303,
+      "replica": 0.9766728023885543,
+      "beats_replica": true
     },
-    "dust_g_cm3": {
-      "hybrid_rmse": 0.10691146954289273,
-      "flagship_rmse": 0.11322113951448481
-    },
-    "meteor_flux_1e15": {
-      "hybrid_rmse": 0.0,
-      "flagship_rmse": 0.3753309236984231
-    }
+    "ml_solar_frac": 0.7391304347826086,
+    "ok_solar": true,
+    "ok_radiation": true
   },
-  "mission_sim": {
-    "lipas_first_caution_t_min": 65,
-    "lipas_first_nogo_t_min": 85,
-    "nasa_combined_first_caution_t_min": 55,
-    "nasa_combined_first_nogo_t_min": 70,
-    "nasa_goes_first_caution_t_min": 80,
-    "nasa_goes_first_nogo_t_min": 105
+  "window_C": {
+    "n_rows": 84,
+    "solar": {
+      "hybrid": 14.648215501972192,
+      "replica": 14.648215501972192,
+      "tie": true,
+      "ok": true
+    },
+    "radiation": {
+      "hybrid": 0.120827480776173,
+      "replica": 0.12248611777942382,
+      "ok_beats_replica": true
+    }
   }
 }

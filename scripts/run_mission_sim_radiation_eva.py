@@ -127,8 +127,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--csv', default='data/ingested_extended/extended_training_window_B_ready.csv')
     ap.add_argument('--day', default='2026-07-12')
-    ap.add_argument('--model-dir', default='saved_model')
-    ap.add_argument('--out-dir', default='logs/study_mission_sim_radiation_eva')
+    ap.add_argument(
+        '--model-dir',
+        default='papers/appendix_numerical_tables/locked_saved_model',
+        help='Locked train-2 package; false-alarm guard keeps NASA combined first',
+    )
+    ap.add_argument('--out-dir', default='logs/overnight_improve/final_v3/mission_sim')
     args = ap.parse_args()
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
