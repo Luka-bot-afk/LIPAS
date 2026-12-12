@@ -5,7 +5,7 @@
     "kind": "quiet",
     "hazards": {
       "solar_activity": {
-        "hybrid": 25.535254425491186,
+        "hybrid": 25.539726375836356,
         "replica": 25.72688280802571,
         "physics": 25.72688280802571,
         "beats_replica": true,
@@ -32,7 +32,7 @@
         "matches_physics": true
       },
       "moonquakes_per_day": {
-        "hybrid": 0.899301014810207,
+        "hybrid": 0.8986645009898026,
         "replica": 1.0443018649573033,
         "physics": 1.0443018649573033,
         "beats_replica": true,
@@ -50,7 +50,7 @@
         "matches_physics": true
       },
       "dust_g_cm3": {
-        "hybrid": 0.034389828337175965,
+        "hybrid": 0.03438270350572282,
         "replica": 0.04236519427076998,
         "physics": 0.040116645450385124,
         "beats_replica": true,
@@ -79,7 +79,7 @@
     "kind": "storm",
     "hazards": {
       "solar_activity": {
-        "hybrid": 29.882423299341074,
+        "hybrid": 29.89209806970554,
         "replica": 29.89578353960514,
         "physics": 29.89578353960514,
         "beats_replica": true,
@@ -106,7 +106,7 @@
         "matches_physics": true
       },
       "moonquakes_per_day": {
-        "hybrid": 0.878652227664823,
+        "hybrid": 0.8776588883254786,
         "replica": 1.023306106684286,
         "physics": 1.023306106684286,
         "beats_replica": true,
@@ -124,7 +124,7 @@
         "matches_physics": true
       },
       "dust_g_cm3": {
-        "hybrid": 0.16152917772472114,
+        "hybrid": 0.16155018460974357,
         "replica": 0.16995414818078836,
         "physics": 0.16036689694692208,
         "beats_replica": true,
