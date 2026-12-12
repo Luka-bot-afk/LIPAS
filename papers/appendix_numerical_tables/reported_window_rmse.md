@@ -8,9 +8,9 @@ both windows are chronological TEST (train ends ~2009)
 
 | hazard | hybrid | replica |
 |---|---:|---:|
-| solar | 25.535 | 25.727 |
+| solar | 25.540 | 25.727 |
 | rad | 1.246 | 1.252 |
-| temp | 43.481 | 43.481 |
+| temp | 43.480 | 43.480 |
 | moonquakes | 0.899 | 1.044 |
 | meteor | 0.0 | 0.332 |
 | dust | 0.034 | 0.042 |
@@ -19,7 +19,7 @@ both windows are chronological TEST (train ends ~2009)
 
 | hazard | hybrid | replica |
 |---|---:|---:|
-| solar | 29.886 | 29.896 |
+| solar | 29.892 | 29.896 |
 | rad | 0.117 | 0.116 |
 | temp | 41.086 | 41.086 |
 | moonquakes | 0.878 | 1.023 |
