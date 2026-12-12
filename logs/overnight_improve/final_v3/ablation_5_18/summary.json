@@ -1,0 +1,38 @@
+{
+  "window": {
+    "start": "2026-07-05",
+    "end": "2026-07-18"
+  },
+  "sites": [
+    "Equatorial reference (0\u00b0N, 0\u00b0E)",
+    "Apollo 11 (Mare Tranquillitatis)",
+    "Artemis III candidate - Nobile Rim 1 (south polar)"
+  ],
+  "n_site_days": 42,
+  "fill": "Window A mean of each hazard channel",
+  "baseline_solar_rmse": 10.41120759789893,
+  "baseline_radiation_rmse": 0.08750228820956084,
+  "worst_one_away_for_radiation": {
+    "config": "remove radiation",
+    "removed": "radiation",
+    "n_removed": 1,
+    "solar_rmse": 10.411207595621553,
+    "radiation_rmse": 0.08765004386377165,
+    "solar_rmse_increase": -2.2773765095962517e-09,
+    "radiation_rmse_increase": 0.00014775565421080994,
+    "solar_pct_worse": -2.1874278158240217e-08,
+    "radiation_pct_worse": 0.16885918898137522
+  },
+  "worst_one_away_for_solar": {
+    "config": "remove temperature",
+    "removed": "temperature",
+    "n_removed": 1,
+    "solar_rmse": 10.411208266406986,
+    "radiation_rmse": 0.08750228820956084,
+    "solar_rmse_increase": 6.685080560231427e-07,
+    "radiation_rmse_increase": 0.0,
+    "solar_pct_worse": 6.421042417385408e-06,
+    "radiation_pct_worse": 0.0
+  },
+  "note": "Ablation mean-fills removed hazard inputs before refine_prediction. Higher RMSE = worse. Cross-hazard value = how much target skill drops."
+}
