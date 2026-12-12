@@ -2,12 +2,14 @@
   "window_A_quiet": {
     "n_rows": 84,
     "dates": "2026-06-17..2026-07-14",
+    "kind": "quiet",
     "hazards": {
       "solar_activity": {
-        "hybrid": 13.995226771715132,
-        "replica": 14.305683364581272,
-        "physics": 14.305683364581272,
+        "hybrid": 25.535254425491186,
+        "replica": 25.72688280802571,
+        "physics": 25.72688280802571,
         "beats_replica": true,
+        "beats_physics": true,
         "tie_replica": false,
         "matches_physics": false
       },
@@ -16,6 +18,7 @@
         "replica": 1.2517390033807518,
         "physics": 1.2579255711763817,
         "beats_replica": true,
+        "beats_physics": true,
         "tie_replica": false,
         "matches_physics": false
       },
@@ -24,14 +27,16 @@
         "replica": 43.48048826290603,
         "physics": 43.48048826290603,
         "beats_replica": false,
+        "beats_physics": false,
         "tie_replica": true,
         "matches_physics": true
       },
       "moonquakes_per_day": {
-        "hybrid": 0.635534505811365,
+        "hybrid": 0.899301014810207,
         "replica": 1.0443018649573033,
         "physics": 1.0443018649573033,
         "beats_replica": true,
+        "beats_physics": true,
         "tie_replica": false,
         "matches_physics": false
       },
@@ -40,49 +45,54 @@
         "replica": 0.3322910293878853,
         "physics": 0.0,
         "beats_replica": true,
+        "beats_physics": false,
         "tie_replica": false,
         "matches_physics": true
       },
       "dust_g_cm3": {
-        "hybrid": 0.03438715467418705,
+        "hybrid": 0.034389828337175965,
         "replica": 0.04236519427076998,
         "physics": 0.040116645450385124,
         "beats_replica": true,
+        "beats_physics": true,
         "tie_replica": false,
         "matches_physics": false
       }
     },
     "ml_frac": {
-      "solar": 0.5238095238095238,
+      "solar": 0.5357142857142857,
       "moonquakes": 1.0,
       "dust": 1.0
     },
     "ok_solar": true,
-    "ok_radiation": true,
     "ok_temperature_physics_tie": true,
     "ok_moonquakes": true,
     "ok_meteor_physics_led": true,
     "ok_dust": true,
     "ok_solar_ml_active": true,
+    "ok_radiation": true,
     "ok": true
   },
   "window_B_storm": {
     "n_rows": 84,
     "dates": "2024-05-01..2024-05-28",
+    "kind": "storm",
     "hazards": {
       "solar_activity": {
-        "hybrid": 14.622105616066534,
-        "replica": 14.648215501972192,
-        "physics": 14.648215501972192,
+        "hybrid": 29.882423299341074,
+        "replica": 29.89578353960514,
+        "physics": 29.89578353960514,
         "beats_replica": true,
+        "beats_physics": true,
         "tie_replica": false,
         "matches_physics": false
       },
       "radiation_mSv": {
-        "hybrid": 0.1201303881347439,
-        "replica": 0.12248611777942382,
-        "physics": 0.14685893631791205,
-        "beats_replica": true,
+        "hybrid": 0.11703148196065187,
+        "replica": 0.11624918859912017,
+        "physics": 0.13778739627768985,
+        "beats_replica": false,
+        "beats_physics": true,
         "tie_replica": false,
         "matches_physics": false
       },
@@ -91,14 +101,16 @@
         "replica": 41.085882050635284,
         "physics": 41.085882050635284,
         "beats_replica": false,
+        "beats_physics": false,
         "tie_replica": true,
         "matches_physics": true
       },
       "moonquakes_per_day": {
-        "hybrid": 0.6204417637050141,
+        "hybrid": 0.878652227664823,
         "replica": 1.023306106684286,
         "physics": 1.023306106684286,
         "beats_replica": true,
+        "beats_physics": true,
         "tie_replica": false,
         "matches_physics": false
       },
@@ -107,14 +119,16 @@
         "replica": 0.3772360129881046,
         "physics": 0.0,
         "beats_replica": true,
+        "beats_physics": false,
         "tie_replica": false,
         "matches_physics": true
       },
       "dust_g_cm3": {
-        "hybrid": 0.16177475594608232,
+        "hybrid": 0.16152917772472114,
         "replica": 0.16995414818078836,
         "physics": 0.16036689694692208,
         "beats_replica": true,
+        "beats_physics": false,
         "tie_replica": false,
         "matches_physics": false
       }
@@ -125,13 +139,14 @@
       "dust": 1.0
     },
     "ok_solar": true,
-    "ok_radiation": true,
     "ok_temperature_physics_tie": true,
     "ok_moonquakes": true,
     "ok_meteor_physics_led": true,
     "ok_dust": true,
     "ok_solar_ml_active": true,
-    "ok": true,
-    "ok_storm_solar_ml": true
+    "ok_radiation": true,
+    "radiation_beats_replica": false,
+    "ok_storm_solar_ml": true,
+    "ok": true
   }
 }

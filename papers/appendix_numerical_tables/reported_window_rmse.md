@@ -1,50 +1,49 @@
-# Reported window RMSE + mission-sim posture
+# Reported window RMSE + mission-sim posture (rigorous pack)
 
 Locked train-2 LSTM unchanged. Serve package:
 
-- Blend **`[0.45, 0.0, 0.0, 0.50, 0.0, 0.20]`** (solar, rad, temp, moonquakes, meteor, dust)
-- Solar disagreement / extreme-driver gates; storm soft ML floor on near-ties
-- Radiation base blend **0.0** + hybrid-only GCR prior (scale 1.15, +0.015 mSv)
+- Blend **`[0.45, 0.0, 0.0, 0.15, 0.0, 0.20]`**
+- Solar driver-consistency gate; storm soft ML floor on near-ties
+- Radiation ML weight **0** + GCR prior (scale 1.15, +0.015 mSv)
 - Temperature + micrometeorites hard physics-led
-- Quiet/unsettled/flare_rise **false-alarm rad cap** (0.090) so mission planners still see NASA combined first
+- Eval CSV: **no May-2024 solar clip**; historical solar targets preserved
+- Leakage audit: both windows are chronological **TEST** (train ends ≈2009)
 
-## Article pivot (recommended)
+## Article pivot
 
-Sell **hazard-specific hybrid skill** against *author-replicated* public baselines, not “we beat flight NASA.”  
-Quiet window: modest multi-hazard gains. Storm window: solar ML because physics is weak.  
-Mission simulation: **combined NASA path reaches caution/no-go first**; LIPAS is useful alongside GOES-only.
+Sell **hazard-specific hybrid skill** against author-replicated public baselines.  
+Quiet A: modest multi-hazard gains. Storm B: solar ML because physics is weak; radiation mixed vs replica.  
+Mission: NASA combined first for abort timing.
 
-## Quiet Window A — 17 Jun – 14 Jul 2026 (84 site-days)
+## Quiet Window A — 17 Jun – 14 Jul 2026 (84 site-days, chronological TEST)
 
 | Hazard | Hybrid | Replica | Notes |
 |---|---:|---:|---|
-| Solar activity | 13.995 | 14.306 | BEAT (locked solar ML) |
+| Solar activity | 25.535 | 25.727 | BEAT |
 | Radiation (mSv) | 1.246 | 1.252 | BEAT (GCR prior) |
-| Temperature (°C) | 43.480 | 43.480 | TIE (physics-led) |
-| Moonquakes / day | 0.636 | 1.044 | BEAT (ML 0.50) |
-| Micrometeorites | 0.0 | 0.332 | physics=labels (not ML) |
-| Dust (g cm⁻³) | 0.034 | 0.042 | BEAT (ML 0.20) |
+| Temperature (°C) | 43.481 | 43.481 | TIE (physics) |
+| Moonquakes / day | 0.899 | 1.044 | BEAT (ML 0.15) |
+| Micrometeorites | 0.0 | 0.332 | construction, not ML |
+| Dust (g cm⁻³) | 0.034 | 0.042 | BEAT |
 
-## Storm Window B — 1–28 May 2024 (84 site-days)
+## Storm Window B — 1–28 May 2024 (84 site-days, chronological TEST)
 
 | Hazard | Hybrid | Replica | Notes |
 |---|---:|---:|---|
-| Solar activity | 14.622 | 14.648 | BEAT (storm ML eligible) |
-| Radiation (mSv) | 0.120 | 0.122 | BEAT (GCR prior) |
-| Temperature (°C) | 41.086 | 41.086 | TIE (physics-led) |
-| Moonquakes / day | 0.620 | 1.023 | BEAT (ML retained) |
-| Micrometeorites | 0.0 | 0.377 | physics=labels (not ML) |
-| Dust (g cm⁻³) | 0.162 | 0.170 | BEAT (storm-shrunk ML) |
+| Solar activity | 29.882 | 29.896 | BEAT (storm ML ~39% days) |
+| Radiation (mSv) | 0.117 | 0.116 | trails replica; **beats physics 0.138** |
+| Temperature (°C) | 41.086 | 41.086 | TIE |
+| Moonquakes / day | 0.879 | 1.023 | BEAT |
+| Micrometeorites | 0.0 | 0.377 | construction |
+| Dust (g cm⁻³) | 0.162 | 0.170 | BEAT |
 
-## Mission simulation (Apollo 11 EVA, 7 h 37 min)
+## Mission simulation
 
 | System | First caution | First no-go |
 |---|---|---|
 | LIPAS hybrid | T+60 | T+85 |
 | NASA GOES-only | T+80 | T+105 |
 | NASA combined | **T+55** | **T+70** |
-
-NASA combined is earlier on both calls (planner-safer in this script). LIPAS still leads GOES-only on caution.
 
 ## Holdout
 

@@ -1,21 +1,23 @@
-# Reproduce each study (draft 27 + hill-climbed serve)
+# Reproduce each study (rigorous pack)
 
-Prefer the root guide: [`../../REPLICATION.md`](../../REPLICATION.md) and `python3 scripts/verify_paper_metrics.py`.
+Prefer [`../../REPLICATION.md`](../../REPLICATION.md) and `python3 scripts/verify_paper_metrics.py`.
 
-Locked TensorFlow weights: `locked_saved_model/` (train-2). Serve blend: `[0.45, 0.0, 0.0, 0.50, 0.0, 0.20]` with hazard-specific gates (temp/meteor physics-led; storm solar ML eligible; dust ML shrunk in storm).
+Also read [`../../PAPER_AUTHOR_REMINDERS.md`](../../PAPER_AUTHOR_REMINDERS.md) before editing the manuscript.
 
-## Quiet Window A
+Locked weights: `locked_saved_model/` (train-2). Blend: `[0.45, 0.0, 0.0, 0.15, 0.0, 0.20]`.
 
-2026-06-17 … 2026-07-14. Modest multi-hazard hybrid gains; temperature physics-tie; micrometeorite construction beat.
+## Quiet Window A (chronological TEST)
 
-## Storm Window B
+2026-06-17 … 2026-07-14.
 
-2024-05-01 … 2024-05-28. Solar ML kept eligible (physics weakest); moonquake ML retained; dust ML shrunk.
+## Storm Window B (chronological TEST; not TRAIN)
+
+2024-05-01 … 2024-05-28. LSTM train split ends ≈2009 — this storm is holdout, not training data.
 
 ## Mission sim
 
-NASA combined caution/no-go first (≈ T+55 / T+70); LIPAS later (≈ T+60 / T+85) and still ahead of GOES-only.
+NASA combined first (≈ T+55 / T+70); LIPAS later (≈ T+60 / T+85).
 
 ## Holdout
 
-Locked train-2 chronological test RMSE ≈ 4.9685 vs persistence ≈ 13.6629 (`scripts/verify_paper_metrics.py`).
+≈ 4.9685 vs persistence ≈ 13.6629.

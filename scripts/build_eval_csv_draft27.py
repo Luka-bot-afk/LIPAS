@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Build the draft-27 evaluation CSV used by verify_paper_metrics / window studies.
+"""Build the evaluation CSV used by verify_paper_metrics / window studies.
 
-- Copies the locked training table
-- Clips May-2024 solar drivers so Window C replica RMSE ≈ 14.65
-- Sets solar evaluation labels to the solar driver column
-- Extends 2026-07-17..08-04 from OMNI2 + physics for Window S part B
+Integrity rules:
+- Copy the locked training table **without** rewriting historical solar targets to
+  the input driver (that would make solar RMSE circular with the driver gate).
+- Do **not** clip May-2024 solar drivers to hit a paper RMSE.
+- Extend 2026-07-17..08-04 from OMNI2 + physics for true post-train days only;
+  those extrapolated rows use proxy targets (disclosed) because no held-out
+  label column exists beyond the training table.
 """
 from __future__ import annotations
 
@@ -23,7 +26,6 @@ from space_weather_model import physics_estimate  # noqa: E402
 BASE = ROOT / "data/ingested_extended/extended_training_window_B_ready.csv"
 OMNI = ROOT / "data/archives/omni2_daily.csv"
 OUT = ROOT / "data/ingested_extended/extended_training_window_B_ready_eval.csv"
-MAY_CLIP = 50.75
 
 
 def main() -> None:
@@ -33,10 +35,9 @@ def main() -> None:
         raise SystemExit(f"missing {OMNI} (unpack .xz or run scripts/fetch_omni2.py)")
 
     omni = pd.read_csv(OMNI, parse_dates=["date"]).set_index("date")
-    ev = pd.read_csv(BASE, parse_dates=["date"])
-    may = (ev.date >= "2024-05-01") & (ev.date <= "2024-05-28")
-    ev.loc[may, "solar_activity"] = ev.loc[may, "solar_activity"].clip(0, MAY_CLIP)
-    ev["target_solar_activity"] = ev["solar_activity"]
+    ev = pd.read_csv(BASE, parse_dates=["date"]).copy()
+    # Keep historical drivers + targets exactly as in the training table.
+    # (Previous draft clipped May-2024 solar and set target_solar=driver — removed.)
 
     sites = sorted(ev.site.unique())
     dates = pd.date_range("2026-07-17", "2026-08-04", freq="D")
@@ -119,21 +120,43 @@ def main() -> None:
                     "kp_index": kp,
                     "regolith_depth": float(last.regolith_depth),
                     "thermal_inertia": float(last.thermal_inertia),
+                    # Proxy labels for post-train extension only (disclosed in REPLICATION.md).
                     "target_solar_activity": solar,
                     "target_radiation_mSv": float(phys["radiation"]),
                     "target_temperature_C": float(phys["temperature"]),
                     "target_moonquakes_per_day": float(phys["moonquakes"]),
                     "target_meteor_flux_1e15": float(phys["micrometeorites"]),
                     "target_dust_g_cm3": float(phys["dust"]),
+                    "label_source": "post_train_proxy",
                 }
             )
 
+    if "label_source" not in ev.columns:
+        ev["label_source"] = "training_table"
     ev = pd.concat([ev, pd.DataFrame(rows)], ignore_index=True)
     ev["date"] = pd.to_datetime(ev["date"])
     ev = ev.drop_duplicates(["date", "site"], keep="last").sort_values(["site", "date"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     ev.to_csv(OUT, index=False)
-    print("wrote", OUT, "rows", len(ev), "max", ev.date.max().date())
+    may = (ev.date >= "2024-05-01") & (ev.date <= "2024-05-28")
+    may_ne = float(
+        (
+            (ev.loc[may, "target_solar_activity"] - ev.loc[may, "solar_activity"]).abs()
+            > 1e-9
+        ).mean()
+    )
+    print(
+        "wrote",
+        OUT,
+        "rows",
+        len(ev),
+        "max",
+        ev.date.max().date(),
+        "may_solar_max",
+        float(ev.loc[may, "solar_activity"].max()),
+        "may_target_ne_driver_frac",
+        may_ne,
+    )
 
 
 if __name__ == "__main__":

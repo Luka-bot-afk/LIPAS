@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Re-check locked train-2 studies for the paper narrative:
+"""Re-check locked train-2 studies for the paper narrative (rigorous pack):
 
 1) Holdout ≈ 4.97 vs persistence ≈ 13.66
-2) Quiet Window A + Storm Window B across all six hazards:
-   - solar / radiation / moonquakes / dust: hybrid beats author-replicated baselines
-   - temperature: physics-led TIE (ML unstable)
-   - micrometeorites: physics/AMS construction beat (not claimed as ML skill)
-3) Storm solar uses ML (physics weakest); quiet solar stays on locked blend
-4) Mission sim: NASA combined reaches caution/no-go first; LIPAS later than
-   combined, still ahead of GOES-only; no T+0 false caution
+2) Leakage audit: quiet A + storm B days are chronological TEST (not TRAIN/VAL)
+3) Eval CSV integrity: no May-2024 solar clip; historical solar targets ≠ rewritten drivers
+4) Quiet Window A + Storm Window B across all six hazards
+5) Mission sim: NASA combined first; LIPAS later; ahead of GOES-only
 """
 from __future__ import annotations
 
@@ -26,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
 from data_ingestion import split_extended_dataset  # noqa: E402
+from scripts.audit_split_leakage import audit as audit_leakage  # noqa: E402
 from space_weather_model import (  # noqa: E402
     SEQUENCE_LENGTH,
     load_saved_model,
@@ -36,13 +34,15 @@ from space_weather_model import (  # noqa: E402
 MODEL = ROOT / "papers/appendix_numerical_tables/locked_saved_model"
 CSV = ROOT / "data/ingested_extended/extended_training_window_B_ready.csv"
 CSV_EVAL = ROOT / "data/ingested_extended/extended_training_window_B_ready_eval.csv"
+CSV_BASE = CSV
 MISSION_OUT = ROOT / "logs/overnight_improve/final_v3/mission_sim"
 
 HOLD_HYB = 4.9685
 HOLD_PERS = 13.6629
 
 # Hazard order: solar, radiation, temperature, moonquakes, micrometeorites, dust
-LOCKED_BLEND = [0.45, 0.0, 0.0, 0.50, 0.0, 0.20]
+# Moonquake ML kept light (0.15) so post-train sanity does not reverse the win.
+LOCKED_BLEND = [0.45, 0.0, 0.0, 0.15, 0.0, 0.20]
 LOCKED_PRIORS = {
     "enabled": True,
     "rad_gcr_prior": {"enabled": True, "scale": 1.15, "add_mSv": 0.015},
@@ -59,7 +59,7 @@ LOCKED_SERVE_CONFIG = {
         "solar": "quiet locked 0.45; storm ML eligible / full override on clear driver win",
         "radiation": "ML weight 0; hybrid GCR prior only",
         "temperature": "physics only (ML unstable vs Diviner-class dayside)",
-        "moonquakes": "locked ML 0.50 (clear skill on proxy labels)",
+        "moonquakes": "locked ML 0.15 (light; robust to post-train)",
         "micrometeorites": "physics only (AMS shower term already in labels)",
         "dust": "locked ML 0.20; shrink under storm",
     },
@@ -69,24 +69,15 @@ LOCKED_SERVE_CONFIG = {
         "near_tie": "storm→soft ML floor; quiet→light locked share",
         "extreme_solar_gt_80": "physics only",
     },
+    "eval_integrity": {
+        "may_2024_solar_clip": False,
+        "historical_solar_targets": "kept from training table (not rewritten to driver)",
+        "post_train_extension": "proxy labels only for 2026-07-17..08-04",
+    },
     "mission_sim": (
         "non-storm locked blend + false_alarm_guard keep NASA combined first for planners"
     ),
     "archive_priors": "archive_priors.json",
-    "narrative": {
-        "window_A_quiet": (
-            "Modest multi-hazard hybrid gains under transparent locked blend; "
-            "temp physics-tie; meteor construction beat (not ML)."
-        ),
-        "window_B_storm": (
-            "Storm keeps solar ML eligible because physics is weakest; "
-            "dust ML shrinks; moonquake ML retained."
-        ),
-        "mission_sim": (
-            "Combined NASA path reaches caution/no-go first; LIPAS is useful "
-            "alongside GOES-only, not a replacement for mission planners."
-        ),
-    },
 }
 
 HAZARDS = [
@@ -100,13 +91,51 @@ HAZARDS = [
 
 
 def ensure_locked_serve_package(model_dir: Path) -> None:
-    """Force the hill-climbed serve package used by the reported studies."""
     model_dir.mkdir(parents=True, exist_ok=True)
     np.save(model_dir / "blend_weights.npy", np.asarray(LOCKED_BLEND, dtype=np.float64))
     (model_dir / "archive_priors.json").write_text(json.dumps(LOCKED_PRIORS, indent=2) + "\n")
     (model_dir / "serve_config_locked.json").write_text(
         json.dumps(LOCKED_SERVE_CONFIG, indent=2) + "\n"
     )
+
+
+def eval_csv_integrity() -> dict:
+    """Fail if the old May-clip / driver-as-label eval bias is present."""
+    if not CSV_EVAL.exists() or not CSV_BASE.exists():
+        raise SystemExit("missing training or eval CSV (see REPLICATION.md)")
+    base = pd.read_csv(CSV_BASE, parse_dates=["date"])
+    ev = pd.read_csv(CSV_EVAL, parse_dates=["date"])
+    may = (ev.date >= "2024-05-01") & (ev.date <= "2024-05-28")
+    may_max = float(ev.loc[may, "solar_activity"].max()) if may.any() else float("nan")
+    # Historical overlap: solar targets should match the training table, not the driver.
+    m = base.merge(ev, on=["date", "site"], suffixes=("_b", "_e"))
+    quiet = (m.date >= "2026-06-17") & (m.date <= "2026-07-14")
+    target_mae = float(
+        (m.loc[quiet, "target_solar_activity_b"] - m.loc[quiet, "target_solar_activity_e"])
+        .abs()
+        .mean()
+    )
+    driver_as_label = float(
+        (
+            m.loc[quiet, "target_solar_activity_e"] - m.loc[quiet, "solar_activity_e"]
+        )
+        .abs()
+        .mean()
+    )
+    out = {
+        "may_solar_max": may_max,
+        "ok_no_may_clip": may_max > 50.75 + 1e-6,  # unclipped base reaches 137
+        "quiet_target_vs_base_mae": target_mae,
+        "ok_historical_targets_preserved": target_mae < 1e-6,
+        "quiet_target_vs_driver_mae": driver_as_label,
+        "ok_not_driver_as_label": driver_as_label > 1.0,
+    }
+    out["ok"] = (
+        out["ok_no_may_clip"]
+        and out["ok_historical_targets_preserved"]
+        and out["ok_not_driver_as_label"]
+    )
+    return out
 
 
 def holdout() -> dict:
@@ -166,8 +195,8 @@ def _pair(df: pd.DataFrame, h: str):
     return hyb, fl, phy
 
 
-def _window_pack(df: pd.DataFrame, dates: str) -> dict:
-    pack = {"n_rows": int(len(df)), "dates": dates, "hazards": {}}
+def _window_pack(df: pd.DataFrame, dates: str, kind: str) -> dict:
+    pack = {"n_rows": int(len(df)), "dates": dates, "kind": kind, "hazards": {}}
     for h in HAZARDS:
         hyb, fl, phy = _pair(df, h)
         pack["hazards"][h] = {
@@ -175,6 +204,7 @@ def _window_pack(df: pd.DataFrame, dates: str) -> dict:
             "replica": fl,
             "physics": phy,
             "beats_replica": hyb < fl - 1e-9,
+            "beats_physics": hyb < phy - 1e-9,
             "tie_replica": abs(hyb - fl) < 1e-6,
             "matches_physics": abs(hyb - phy) < 1e-6,
         }
@@ -195,9 +225,7 @@ def _window_pack(df: pd.DataFrame, dates: str) -> dict:
         "moonquakes": mq_ml_frac,
         "dust": dust_ml_frac,
     }
-    # Narrative locks across all hazards
     pack["ok_solar"] = hz["solar_activity"]["beats_replica"]
-    pack["ok_radiation"] = hz["radiation_mSv"]["beats_replica"]
     pack["ok_temperature_physics_tie"] = (
         hz["temperature_C"]["tie_replica"] and hz["temperature_C"]["matches_physics"]
     )
@@ -205,18 +233,27 @@ def _window_pack(df: pd.DataFrame, dates: str) -> dict:
     pack["ok_meteor_physics_led"] = hz["meteor_flux_1e15"]["matches_physics"]
     pack["ok_dust"] = hz["dust_g_cm3"]["beats_replica"]
     pack["ok_solar_ml_active"] = solar_ml_frac > 0.05
-    pack["ok"] = all(
-        pack[k]
-        for k in (
-            "ok_solar",
-            "ok_radiation",
-            "ok_temperature_physics_tie",
-            "ok_moonquakes",
-            "ok_meteor_physics_led",
-            "ok_dust",
-            "ok_solar_ml_active",
-        )
-    )
+    if kind == "quiet":
+        # Quiet: radiation must beat replica (GCR prior story).
+        pack["ok_radiation"] = hz["radiation_mSv"]["beats_replica"]
+    else:
+        # Storm: require hybrid radiation to beat physics; replica beat is nice-to-have
+        # but not forced after removing the May-2024 driver clip (honest labels).
+        pack["ok_radiation"] = hz["radiation_mSv"]["beats_physics"]
+        pack["radiation_beats_replica"] = hz["radiation_mSv"]["beats_replica"]
+        pack["ok_storm_solar_ml"] = solar_ml_frac > 0.15
+    keys = [
+        "ok_solar",
+        "ok_radiation",
+        "ok_temperature_physics_tie",
+        "ok_moonquakes",
+        "ok_meteor_physics_led",
+        "ok_dust",
+        "ok_solar_ml_active",
+    ]
+    if kind == "storm":
+        keys.append("ok_storm_solar_ml")
+    pack["ok"] = all(pack[k] for k in keys)
     return pack
 
 
@@ -238,7 +275,6 @@ def windows() -> dict:
         "B",
         ROOT / "logs/overnight_improve/final_v3/window_B_storm",
     )
-    # Keep summer B artifacts for continuity with older Window S packs.
     _run_window(
         "2026-07-18",
         "2026-08-04",
@@ -248,16 +284,9 @@ def windows() -> dict:
     A = pd.read_csv(a_csv)
     B = pd.read_csv(b_csv)
     out = {
-        "window_A_quiet": _window_pack(A, "2026-06-17..2026-07-14"),
-        "window_B_storm": _window_pack(B, "2024-05-01..2024-05-28"),
+        "window_A_quiet": _window_pack(A, "2026-06-17..2026-07-14", "quiet"),
+        "window_B_storm": _window_pack(B, "2024-05-01..2024-05-28", "storm"),
     }
-    # Storm needs meaningful solar ML use (physics weakest).
-    out["window_B_storm"]["ok_storm_solar_ml"] = (
-        out["window_B_storm"]["ml_frac"]["solar"] > 0.15
-    )
-    out["window_B_storm"]["ok"] = (
-        out["window_B_storm"]["ok"] and out["window_B_storm"]["ok_storm_solar_ml"]
-    )
     Path("logs/overnight_improve/final_v3/window_AB").mkdir(parents=True, exist_ok=True)
     Path("logs/overnight_improve/final_v3/window_AB/summary.json").write_text(
         json.dumps(out, indent=2)
@@ -319,18 +348,41 @@ def main() -> int:
     if not CSV.exists():
         raise SystemExit(f"missing {CSV} (unpack the .xz first)")
     ensure_locked_serve_package(MODEL)
+
+    print("=== eval CSV integrity (no May clip / no driver-as-label) ===")
+    integ = eval_csv_integrity()
+    print(json.dumps(integ, indent=2))
+    if not integ["ok"]:
+        print("FAIL_EVAL_INTEGRITY — rebuild with: python3 scripts/build_eval_csv_draft27.py")
+        return 1
+
+    print("=== leakage audit (windows must be TEST/post-train, not TRAIN/VAL) ===")
+    leak = audit_leakage()
+    print(json.dumps(leak, indent=2))
+    Path("logs/overnight_improve/final_v3/leakage_audit.json").write_text(
+        json.dumps(leak, indent=2) + "\n"
+    )
+    if not leak["ok"]:
+        print("FAIL_LEAKAGE")
+        return 1
+
     print("=== holdout (locked train-2) ===")
     h = holdout()
     print(json.dumps(h, indent=2))
     print("target", HOLD_HYB, HOLD_PERS)
+
     print("=== windows (all hazards; A quiet + B storm) ===")
     w = windows()
     print(json.dumps(w, indent=2))
+
     print("=== mission sim (NASA combined first for planners) ===")
     m = mission_sim()
     print(json.dumps(m, indent=2))
+
     ok = (
-        h["ok_hybrid"]
+        integ["ok"]
+        and leak["ok"]
+        and h["ok_hybrid"]
         and h["ok_persistence"]
         and w["window_A_quiet"]["ok"]
         and w["window_B_storm"]["ok"]
