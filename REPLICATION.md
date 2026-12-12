@@ -12,13 +12,17 @@ This pack restores the pre-public-strip LIPAS tree and the locked **train-2** LS
 | Window S radiation | ≈ **0.987 / 0.982** | **≈0.973 / 0.977** | hybrid beats replica via GCR prior |
 | Window C solar | **14.65 / 14.65** (tie) | **≈14.65 / 14.65** | storm gate → physics/replica tie |
 | Window C radiation | paper 0.199 / 0.182 | **≈0.121 / 0.122** | hybrid beats replica |
+| Mission sim (vs NASA combined) | LIPAS later than combined | **caution T+65 / no-go T+85** vs combined **T+55 / T+70** | NASA combined first; LIPAS still ahead of GOES-only |
 
-Serve package (in `papers/appendix_numerical_tables/locked_saved_model/`):
+### How to sell the results (credibility)
 
-- blend **`[0.45, 0.0, 0, 0, 0, 0]`** (ML on solar)
-- `archive_priors.json` radiation GCR prior (scale 1.15, +0.015 mSv); dust prior off
-- solar disagreement / extreme-driver gates in `space_weather_model.py`
-- Do **not** replace the LSTM with a newer train4/5/6/7 checkpoint — those runs did not beat train-2 holdout
+- Window wins are against **author-replicated** public NASA/NOAA baselines under shared inputs — say that explicitly. Do **not** claim flight-certified agency software was beaten.
+- Strongest article pivot: **hazard-specific hybrid ML** (especially solar) improves locked-window RMSE, while the mission sim shows planners still need the combined NASA path for abort timing.
+- Serve package (in `papers/appendix_numerical_tables/locked_saved_model/`):
+  - blend **`[0.45, 0.0, 0, 0, 0, 0]`** (ML on solar)
+  - `archive_priors.json` radiation GCR prior + quiet/unsettled false-alarm rad cap
+  - solar disagreement / extreme-driver gates in `space_weather_model.py`
+  - Do **not** replace the LSTM with a newer train4/5/6/7 checkpoint — those runs did not beat train-2 holdout
 
 ## Setup
 

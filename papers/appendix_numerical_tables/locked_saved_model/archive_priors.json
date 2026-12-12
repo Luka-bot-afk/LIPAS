@@ -7,5 +7,14 @@
   },
   "dust_ldex_prior": {
     "enabled": false
+  },
+  "false_alarm_guard": {
+    "enabled": true,
+    "levels": [
+      "quiet",
+      "unsettled",
+      "flare_rise"
+    ],
+    "quiet_rad_cap": 0.09
   }
 }

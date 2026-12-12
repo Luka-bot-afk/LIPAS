@@ -1,18 +1,15 @@
 {
   "blend_weights": [
     0.45,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
+    0,
+    0,
+    0,
+    0,
+    0
   ],
-  "solar_disagreement_gate": {
-    "soft": 8.0,
-    "hard": 12.0,
-    "soft_w": 0.05
+  "narrative": {
+    "window_wins": "ML solar + hybrid rad prior beat replicated NASA baselines on Window S",
+    "mission_sim": "Combined NASA path reaches caution/no-go first; LIPAS is useful alongside, not a replacement"
   },
-  "extreme_solar_gate": 80.0,
-  "archive_priors": "archive_priors.json",
-  "note": "Serve package after hill-climb: ML solar 0.45, L20 rad GCR prior, dust prior off; train-2 LSTM unchanged."
+  "archive_priors": "archive_priors.json"
 }
