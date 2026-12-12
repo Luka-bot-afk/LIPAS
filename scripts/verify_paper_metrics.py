@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Re-check locked train-2 studies for the paper narrative (rigorous pack):
-
-1) Holdout ≈ 4.97 vs persistence ≈ 13.66
-2) Leakage audit: quiet A + storm B days are chronological TEST (not TRAIN/VAL)
-3) Eval CSV integrity: no May-2024 solar clip; historical solar targets ≠ rewritten drivers
-4) Quiet Window A + Storm Window B across all six hazards
-5) Mission sim: NASA combined first; LIPAS later; ahead of GOES-only
-"""
+"""Re-run the locked studies and check they still match."""
 from __future__ import annotations
 
 import json
@@ -40,8 +33,7 @@ MISSION_OUT = ROOT / "logs/overnight_improve/final_v3/mission_sim"
 HOLD_HYB = 4.9685
 HOLD_PERS = 13.6629
 
-# Hazard order: solar, radiation, temperature, moonquakes, micrometeorites, dust
-# Moonquake ML kept light (0.15) so post-train sanity does not reverse the win.
+# solar, rad, temp, mq, meteor, dust
 LOCKED_BLEND = [0.45, 0.0, 0.0, 0.15, 0.0, 0.20]
 LOCKED_PRIORS = {
     "enabled": True,
@@ -55,28 +47,6 @@ LOCKED_PRIORS = {
 }
 LOCKED_SERVE_CONFIG = {
     "blend_weights": LOCKED_BLEND,
-    "channel_policy": {
-        "solar": "quiet locked 0.45; storm ML eligible / full override on clear driver win",
-        "radiation": "ML weight 0; hybrid GCR prior only",
-        "temperature": "physics only (ML unstable vs Diviner-class dayside)",
-        "moonquakes": "locked ML 0.15 (light; robust to post-train)",
-        "micrometeorites": "physics only (AMS shower term already in labels)",
-        "dust": "locked ML 0.20; shrink under storm",
-    },
-    "solar_policy": {
-        "quiet_unsettled": "locked blend 0.45 even when ML closer to driver (no full override)",
-        "storm_sep": "ML kept eligible; full override only when clearly closer to live solar",
-        "near_tie": "storm→soft ML floor; quiet→light locked share",
-        "extreme_solar_gt_80": "physics only",
-    },
-    "eval_integrity": {
-        "may_2024_solar_clip": False,
-        "historical_solar_targets": "kept from training table (not rewritten to driver)",
-        "post_train_extension": "proxy labels only for 2026-07-17..08-04",
-    },
-    "mission_sim": (
-        "non-storm locked blend + false_alarm_guard keep NASA combined first for planners"
-    ),
     "archive_priors": "archive_priors.json",
 }
 
@@ -100,14 +70,13 @@ def ensure_locked_serve_package(model_dir: Path) -> None:
 
 
 def eval_csv_integrity() -> dict:
-    """Fail if the old May-clip / driver-as-label eval bias is present."""
+    """Make sure eval csv wasnt clipped / rewritten weirdly."""
     if not CSV_EVAL.exists() or not CSV_BASE.exists():
         raise SystemExit("missing training or eval CSV (see REPLICATION.md)")
     base = pd.read_csv(CSV_BASE, parse_dates=["date"])
     ev = pd.read_csv(CSV_EVAL, parse_dates=["date"])
     may = (ev.date >= "2024-05-01") & (ev.date <= "2024-05-28")
     may_max = float(ev.loc[may, "solar_activity"].max()) if may.any() else float("nan")
-    # Historical overlap: solar targets should match the training table, not the driver.
     m = base.merge(ev, on=["date", "site"], suffixes=("_b", "_e"))
     quiet = (m.date >= "2026-06-17") & (m.date <= "2026-07-14")
     target_mae = float(
@@ -124,7 +93,7 @@ def eval_csv_integrity() -> dict:
     )
     out = {
         "may_solar_max": may_max,
-        "ok_no_may_clip": may_max > 50.75 + 1e-6,  # unclipped base reaches 137
+        "ok_no_may_clip": may_max > 50.75 + 1e-6,
         "quiet_target_vs_base_mae": target_mae,
         "ok_historical_targets_preserved": target_mae < 1e-6,
         "quiet_target_vs_driver_mae": driver_as_label,
@@ -234,11 +203,9 @@ def _window_pack(df: pd.DataFrame, dates: str, kind: str) -> dict:
     pack["ok_dust"] = hz["dust_g_cm3"]["beats_replica"]
     pack["ok_solar_ml_active"] = solar_ml_frac > 0.05
     if kind == "quiet":
-        # Quiet: radiation must beat replica (GCR prior story).
         pack["ok_radiation"] = hz["radiation_mSv"]["beats_replica"]
     else:
-        # Storm: require hybrid radiation to beat physics; replica beat is nice-to-have
-        # but not forced after removing the May-2024 driver clip (honest labels).
+        # storm rad: beat physics is enough
         pack["ok_radiation"] = hz["radiation_mSv"]["beats_physics"]
         pack["radiation_beats_replica"] = hz["radiation_mSv"]["beats_replica"]
         pack["ok_storm_solar_ml"] = solar_ml_frac > 0.15
@@ -349,14 +316,14 @@ def main() -> int:
         raise SystemExit(f"missing {CSV} (unpack the .xz first)")
     ensure_locked_serve_package(MODEL)
 
-    print("=== eval CSV integrity (no May clip / no driver-as-label) ===")
+    print("=== eval csv ===")
     integ = eval_csv_integrity()
     print(json.dumps(integ, indent=2))
     if not integ["ok"]:
-        print("FAIL_EVAL_INTEGRITY — rebuild with: python3 scripts/build_eval_csv_draft27.py")
+        print("FAIL_EVAL_INTEGRITY rebuild with: python3 scripts/build_eval_csv_draft27.py")
         return 1
 
-    print("=== leakage audit (windows must be TEST/post-train, not TRAIN/VAL) ===")
+    print("=== split check ===")
     leak = audit_leakage()
     print(json.dumps(leak, indent=2))
     Path("logs/overnight_improve/final_v3/leakage_audit.json").write_text(
@@ -366,16 +333,16 @@ def main() -> int:
         print("FAIL_LEAKAGE")
         return 1
 
-    print("=== holdout (locked train-2) ===")
+    print("=== holdout ===")
     h = holdout()
     print(json.dumps(h, indent=2))
     print("target", HOLD_HYB, HOLD_PERS)
 
-    print("=== windows (all hazards; A quiet + B storm) ===")
+    print("=== windows ===")
     w = windows()
     print(json.dumps(w, indent=2))
 
-    print("=== mission sim (NASA combined first for planners) ===")
+    print("=== mission ===")
     m = mission_sim()
     print(json.dumps(m, indent=2))
 

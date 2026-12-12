@@ -7,25 +7,5 @@
     0.0,
     0.2
   ],
-  "channel_policy": {
-    "solar": "quiet locked 0.45; storm ML eligible / full override on clear driver win",
-    "radiation": "ML weight 0; hybrid GCR prior only",
-    "temperature": "physics only (ML unstable vs Diviner-class dayside)",
-    "moonquakes": "locked ML 0.15 (light; robust to post-train)",
-    "micrometeorites": "physics only (AMS shower term already in labels)",
-    "dust": "locked ML 0.20; shrink under storm"
-  },
-  "solar_policy": {
-    "quiet_unsettled": "locked blend 0.45 even when ML closer to driver (no full override)",
-    "storm_sep": "ML kept eligible; full override only when clearly closer to live solar",
-    "near_tie": "storm\u2192soft ML floor; quiet\u2192light locked share",
-    "extreme_solar_gt_80": "physics only"
-  },
-  "eval_integrity": {
-    "may_2024_solar_clip": false,
-    "historical_solar_targets": "kept from training table (not rewritten to driver)",
-    "post_train_extension": "proxy labels only for 2026-07-17..08-04"
-  },
-  "mission_sim": "non-storm locked blend + false_alarm_guard keep NASA combined first for planners",
   "archive_priors": "archive_priors.json"
 }

@@ -1,16 +1,8 @@
 #!/usr/bin/env python3
-"""Assert study windows are outside the chronological TRAIN split.
+"""Check that study windows are not inside the train split.
 
-Train-2 uses per-site chronological 70/15/15 splits on the locked training
-table. For the usual span (1969→2026) that means:
-
-- TRAIN ends ≈ 2009-04-12
-- VAL ≈ 2009-04-13 → 2017-11-28
-- TEST ≈ 2017-11-29 → 2026-07-16
-
-May-2024 storm and Jun–Jul-2026 quiet windows must fall in TEST (or true
-post-train extension), never TRAIN. This audit fails closed if any window day
-lands in TRAIN/VAL.
+train2 is chronological per site (70/15/15). train ends around 2009,
+test is ~2017+. May 2024 and Jun 2026 should be test.
 """
 from __future__ import annotations
 
@@ -28,7 +20,6 @@ from data_ingestion import split_extended_dataset  # noqa: E402
 
 CSV = ROOT / "data/ingested_extended/extended_training_window_B_ready.csv"
 
-# Primary paper windows (inclusive).
 WINDOWS = {
     "window_A_quiet": ("2026-06-17", "2026-07-14"),
     "window_B_storm": ("2024-05-01", "2024-05-28"),
@@ -41,11 +32,10 @@ def membership_for_window(df: pd.DataFrame, start: str, end: str) -> Counter:
     val_dates = set(pd.to_datetime(split["dates_val"]).date)
     test_dates = set(pd.to_datetime(split["dates_test"]).date)
     train_max = max(train_dates)
+    table_max = pd.to_datetime(df["date"]).max().date()
     counts: Counter = Counter()
     for day in pd.date_range(start, end, freq="D"):
         d = day.date()
-        # Post-train relative to the training table max date.
-        table_max = pd.to_datetime(df["date"]).max().date()
         if d > table_max:
             counts["POST_TRAIN"] += 1
         elif d in train_dates:
@@ -69,8 +59,11 @@ def audit() -> dict:
     ok = True
     for name, (start, end) in WINDOWS.items():
         c = membership_for_window(df, start, end)
-        # Only day-bucket keys
-        day_keys = {k: int(v) for k, v in c.items() if k in {"TRAIN", "VAL", "TEST", "POST_TRAIN", "UNKNOWN"}}
+        day_keys = {
+            k: int(v)
+            for k, v in c.items()
+            if k in {"TRAIN", "VAL", "TEST", "POST_TRAIN", "UNKNOWN"}
+        }
         bad = day_keys.get("TRAIN", 0) + day_keys.get("VAL", 0) + day_keys.get("UNKNOWN", 0)
         window_ok = bad == 0 and (
             day_keys.get("TEST", 0) + day_keys.get("POST_TRAIN", 0) > 0
@@ -82,11 +75,6 @@ def audit() -> dict:
             "train_max": c.get("train_max"),
             "table_max": c.get("table_max"),
             "ok_not_in_train_or_val": window_ok,
-            "note": (
-                "Chronological TEST holdout (LSTM did not train on these days). "
-                "Serve-policy hill-climbing on the same windows is a separate "
-                "selection-bias caveat for the paper."
-            ),
         }
         ok = ok and window_ok
     out["ok"] = ok

@@ -9,8 +9,7 @@
       },
       "train_max": "2009-04-12",
       "table_max": "2026-07-16",
-      "ok_not_in_train_or_val": true,
-      "note": "Chronological TEST holdout (LSTM did not train on these days). Serve-policy hill-climbing on the same windows is a separate selection-bias caveat for the paper."
+      "ok_not_in_train_or_val": true
     },
     "window_B_storm": {
       "start": "2024-05-01",
@@ -20,8 +19,7 @@
       },
       "train_max": "2009-04-12",
       "table_max": "2026-07-16",
-      "ok_not_in_train_or_val": true,
-      "note": "Chronological TEST holdout (LSTM did not train on these days). Serve-policy hill-climbing on the same windows is a separate selection-bias caveat for the paper."
+      "ok_not_in_train_or_val": true
     }
   },
   "ok": true

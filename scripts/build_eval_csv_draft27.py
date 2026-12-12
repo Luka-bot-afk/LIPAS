@@ -1,13 +1,8 @@
 #!/usr/bin/env python3
-"""Build the evaluation CSV used by verify_paper_metrics / window studies.
+"""Build eval csv for the window studies.
 
-Integrity rules:
-- Copy the locked training table **without** rewriting historical solar targets to
-  the input driver (that would make solar RMSE circular with the driver gate).
-- Do **not** clip May-2024 solar drivers to hit a paper RMSE.
-- Extend 2026-07-17..08-04 from OMNI2 + physics for true post-train days only;
-  those extrapolated rows use proxy targets (disclosed) because no held-out
-  label column exists beyond the training table.
+Keeps historical targets from the training table.
+Adds 2026-07-17..08-04 from omni2 + physics (proxy labels only).
 """
 from __future__ import annotations
 
@@ -36,8 +31,6 @@ def main() -> None:
 
     omni = pd.read_csv(OMNI, parse_dates=["date"]).set_index("date")
     ev = pd.read_csv(BASE, parse_dates=["date"]).copy()
-    # Keep historical drivers + targets exactly as in the training table.
-    # (Previous draft clipped May-2024 solar and set target_solar=driver — removed.)
 
     sites = sorted(ev.site.unique())
     dates = pd.date_range("2026-07-17", "2026-08-04", freq="D")
@@ -120,7 +113,6 @@ def main() -> None:
                     "kp_index": kp,
                     "regolith_depth": float(last.regolith_depth),
                     "thermal_inertia": float(last.thermal_inertia),
-                    # Proxy labels for post-train extension only (disclosed in REPLICATION.md).
                     "target_solar_activity": solar,
                     "target_radiation_mSv": float(phys["radiation"]),
                     "target_temperature_C": float(phys["temperature"]),
@@ -160,4 +152,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
