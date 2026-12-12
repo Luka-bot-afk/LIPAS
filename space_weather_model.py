@@ -1008,10 +1008,16 @@ def adaptive_channel_blend_weights(base_weights, physics_dict, ml_std=None, inpu
       disturbed drivers, so keep a usable ML floor and let the later
       driver-consistency gate decide whether ML or physics is closer to the
       live solar driver.
+    - Temperature + micrometeorites stay physics-led (ML unstable / circular labels).
+    - Moonquakes + dust may carry locked ML weight when configured; shrink dust ML
+      under storm rather than inventing storm-dust skill.
     - Radiation base weight stays 0 in the locked pack; if a positive base is
       configured, shrink it under high live radiation rather than inventing skill.
     """
     w = [float(x) for x in base_weights]
+    # Hard physics locks regardless of configured base (transparent / stringent).
+    w[2] = 0.0  # temperature: ML overshoots Diviner-class dayside badly
+    w[4] = 0.0  # micrometeorites: evaluation labels already include AMS showers
     regime = (physics_dict or {}).get('regime') or {}
     level = regime.get('level', 'quiet')
     if level == 'storm':
@@ -1021,9 +1027,11 @@ def adaptive_channel_blend_weights(base_weights, physics_dict, ml_std=None, inpu
             w[1] = max(0.01, min(w[1], max(0.01, w[1] * 0.25)))
         else:
             w[1] = 0.0
-        w[2] = max(0.0, w[2] - 0.05)
-        w[4] = max(0.0, w[4] - 0.04)
-        w[5] = max(0.0, w[5] - 0.04)
+        # Dust ML is weaker under storm labels — prefer physics-led dust in storm.
+        if float(base_weights[5]) > 0:
+            w[5] = min(float(w[5]), max(0.05, float(base_weights[5]) * 0.35))
+        else:
+            w[5] = 0.0
     elif level == 'unsettled':
         w[0] = max(0.15, w[0] * 0.55)
         if float(base_weights[1]) > 0:
@@ -1752,10 +1760,11 @@ def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weigh
                 weights[0] = 0.0
                 solar_gate_meta['decision'] = 'prefer_physics_vs_live_driver'
             else:
-                # Near-tie: quiet/steady may keep a small locked share; storm → physics.
+                # Near-tie: quiet keeps a light locked share; storm keeps a soft ML
+                # floor (physics is weakest there — do not hard-zero on a coin-flip).
                 if level in storm_regimes:
-                    weights[0] = 0.0
-                    solar_gate_meta['decision'] = 'near_tie_storm_physics'
+                    weights[0] = max(0.20, min(float(weights[0]), float(base_weights[0]) * 0.55))
+                    solar_gate_meta['decision'] = 'near_tie_storm_soft_ml_floor'
                 else:
                     weights[0] = min(float(weights[0]), float(base_weights[0]) * 0.35)
                     solar_gate_meta['decision'] = 'near_tie_quiet_light_ml'

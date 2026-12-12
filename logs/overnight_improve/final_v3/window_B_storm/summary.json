@@ -20,9 +20,9 @@
     0.45,
     0.0,
     0.0,
+    0.5,
     0.0,
-    0.0,
-    0.0
+    0.2
   ],
   "honesty": "labels are proxies from drivers + physics, not real Artemis sensors everywhere.",
   "temperature_policy": "temp flagship uses same physics as lipas so they tie.",
@@ -96,8 +96,8 @@
     },
     "moonquakes_per_day": {
       "hybrid": {
-        "rmse": 1.023306106684286,
-        "mae": 0.7199261215481898
+        "rmse": 0.6204417637050141,
+        "mae": 0.5275542213206378
       },
       "flagship": {
         "rmse": 1.023306106684286,
@@ -140,8 +140,8 @@
     },
     "dust_g_cm3": {
       "hybrid": {
-        "rmse": 0.16036689694692208,
-        "mae": 0.13480544674142686
+        "rmse": 0.16177475594608232,
+        "mae": 0.13601994018749355
       },
       "flagship": {
         "rmse": 0.16995414818078836,
@@ -184,11 +184,11 @@
       "improvement_pct": 0.0
     },
     "moonquakes_per_day": {
-      "hybrid_beats_flagship": false,
-      "tie": true,
-      "hybrid_rmse": 1.023306106684286,
+      "hybrid_beats_flagship": true,
+      "tie": false,
+      "hybrid_rmse": 0.6204417637050141,
       "flagship_rmse": 1.023306106684286,
-      "improvement_pct": 0.0
+      "improvement_pct": 39.36889854831727
     },
     "meteor_flux_1e15": {
       "hybrid_beats_flagship": true,
@@ -200,9 +200,9 @@
     "dust_g_cm3": {
       "hybrid_beats_flagship": true,
       "tie": false,
-      "hybrid_rmse": 0.16036689694692208,
+      "hybrid_rmse": 0.16177475594608232,
       "flagship_rmse": 0.16995414818078836,
-      "improvement_pct": 5.641081042439671
+      "improvement_pct": 4.812705263307389
     }
   },
   "per_site_skill": {
@@ -278,23 +278,23 @@
     "moonquakes_per_day": {
       "A": {
         "site": "Apollo 11 (Mare Tranquillitatis)",
-        "hybrid_rmse": 1.1386743537677342,
+        "hybrid_rmse": 0.6193733934597708,
         "flagship_rmse": 1.1386743537677342,
-        "hybrid_skill": 15.520382976210996,
+        "hybrid_skill": 52.223714589312095,
         "flagship_skill": 15.520382976210996
       },
       "N": {
         "site": "Artemis III candidate - Nobile Rim 1 (south polar)",
-        "hybrid_rmse": 1.3582661300362635,
+        "hybrid_rmse": 0.6665448937780116,
         "flagship_rmse": 1.3582661300362635,
-        "hybrid_skill": 0.0,
+        "hybrid_skill": 48.88971108999034,
         "flagship_skill": 0.0
       },
       "E": {
         "site": "Equatorial reference (0\u00b0N, 0\u00b0E)",
-        "hybrid_rmse": 0.0,
+        "hybrid_rmse": 0.5717853185425041,
         "flagship_rmse": 0.0,
-        "hybrid_skill": 96.0,
+        "hybrid_skill": 55.587160891205556,
         "flagship_skill": 96.0
       }
     },
@@ -324,23 +324,23 @@
     "dust_g_cm3": {
       "A": {
         "site": "Apollo 11 (Mare Tranquillitatis)",
-        "hybrid_rmse": 0.07158053436808938,
+        "hybrid_rmse": 0.06551183222807674,
         "flagship_rmse": 0.07850733704653216,
-        "hybrid_skill": 70.76355984263878,
+        "hybrid_skill": 72.90314205924702,
         "flagship_skill": 68.32144561675923
       },
       "N": {
         "site": "Artemis III candidate - Nobile Rim 1 (south polar)",
-        "hybrid_rmse": 0.25628702722839153,
+        "hybrid_rmse": 0.25823542901616753,
         "flagship_rmse": 0.2722940025014646,
-        "hybrid_skill": 5.643420758805558,
+        "hybrid_skill": 4.956492035043123,
         "flagship_skill": 0.0
       },
       "E": {
         "site": "Equatorial reference (0\u00b0N, 0\u00b0E)",
-        "hybrid_rmse": 0.07966060308061108,
+        "hybrid_rmse": 0.08680943510471502,
         "flagship_rmse": 0.07966060308061108,
-        "hybrid_skill": 67.91485003163987,
+        "hybrid_skill": 65.39445711806371,
         "flagship_skill": 67.91485003163987
       }
     }
