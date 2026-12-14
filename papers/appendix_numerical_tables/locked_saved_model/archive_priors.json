@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "rad_gcr_prior": {
+    "enabled": true,
+    "scale": 1.15,
+    "add_mSv": 0.015
+  },
+  "dust_ldex_prior": {
+    "enabled": false
+  },
+  "false_alarm_guard": {
+    "enabled": true,
+    "levels": [
+      "quiet",
+      "unsettled",
+      "flare_rise"
+    ],
+    "quiet_rad_cap": 0.09
+  }
+}

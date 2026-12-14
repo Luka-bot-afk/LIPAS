@@ -1,27 +1,48 @@
-# LIPAS (public showcase)
+# LIPAS
 
-**Lunar Impact and Predictive Analysis System** — hybrid ML + physics space-weather forecasts for lunar mission planning, with Earth and Mercury views.
+Lunar Impact and Predictive Analysis System — hybrid ML + physics space-weather forecasts for lunar mission planning (Earth / Moon / Mercury views).
 
-Live demo: https://lipas.netlify.app  
-This GitHub mirror is a **partial public release**. The interactive UI is here so reviewers can see the product. Core hybrid forecasting, training, calibration, and evaluation code stay private.
+Dashboard: https://lipas.netlify.app
 
-## What is public
+## Quick start
 
-- Operator UI (dashboard, globes, mission planner shells)
-- High-level ML / physics **architecture stubs** (enough to see the shape of the system)
-- Public data-source names (NASA DONKI, NOAA SWPC, OMNI2, Horizons)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
 
-## What is not public
+xz -dk data/ingested_extended/extended_training_window_B_ready_eval.csv.xz
+xz -dk data/ingested_extended/extended_training_window_B_ready.csv.xz
 
-- Locked model weights and training datasets
-- Hybrid blend / gating / calibration implementation
-- Full physics solvers and study runners
-- Production server internals beyond a route map
+mkdir -p saved_model
+cp -f papers/appendix_numerical_tables/locked_saved_model/* saved_model/
+python3 - <<'PY'
+import numpy as np, json, pathlib
+p=pathlib.Path('saved_model')
+np.save(p/'blend_weights.npy', np.array([0.4,0.0,0.0,0.0,0.0,0.0]))
+(p/'blend.json').write_text(json.dumps({'blend':[0.4,0,0,0,0,0]}))
+PY
 
-The live site is served separately and is not a substitute for the private research tree.
+python3 server.py
+```
 
-## Stack (illustrative)
+Open `landing.html`, `doctype.html`, or `index.html`.
 
-Python · TensorFlow / LSTM · Flask · JavaScript · CesiumJS · Chart.js · Netlify Functions · NASA / NOAA APIs
+## Reproduce draft-27 results
+
+See **[REPLICATION.md](REPLICATION.md)**.
+
+```bash
+python3 scripts/verify_paper_metrics.py
+```
+
+Locked train-2 weights: `papers/appendix_numerical_tables/locked_saved_model/`.
+
+Optional Kaggle mirror (`lukatakki/lipas-train4`): set `KAGGLE_API_TOKEN`, then `python3 scripts/download_kaggle_train4.py`.
+
+## Stack
+
+Python · TensorFlow / LSTM · Flask · JavaScript · CesiumJS · Chart.js · Netlify Functions · NASA / NOAA / OMNI2
 
 © 2026 Luka Takki

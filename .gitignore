@@ -1,53 +1,64 @@
-.env
-*.env
-!.env.example
 
-__pycache__/
-*.pyc
-.venv/
-.venv*/
-.venv313/
-*.egg-info/
-.py_pkgs/
-node_modules/
-package-lock.json
-
-.DS_Store
-.idea/
-.vscode/
+!assets/ui/*.jpg
+build/
+coverage/
 .cursor/
+!data/
+data/**
+!data/archives/
+!data/archives/*.csv.xz
+!data/ingested_extended/
+!data/ingested_extended/*.csv.xz
 .devin/
+dist/
+*.docx
+.DS_Store
+*.egg-info/
+*.env
+.env
+!.env.example
+*.gif
+*.h5
+*.ico
+.idea/
+images/
+*.jpeg
+*.jpg
+kaggle/
+# keep manuscript figures and appendix charts
+# keep tiny blend weight npy used by locked package
+*.keras
+# Local terrain package stays off the public repo
+# Locked paper-reproduction weights (train-2) shipped with the appendix package
+*.log
+!logs/
+logs/**
+!logs/overnight_improve/
+!logs/overnight_improve/final_v3/
+!logs/overnight_improve/final_v3/**
 .mplconfig/
 .netlify/
-
-*.log
-logs/
-data/
-saved_model*/
-*.h5
-*.keras
+node_modules/
 *.npy
-
-images/
-# study runners are published with the paper package
-# studies/   (tracked on purpose)
-*.png
-*.jpg
-*.jpeg
-*.gif
-*.webp
-*.ico
-!assets/ui/*.jpg
-# keep manuscript figures and appendix charts
-!papers/**/*.png
+package-lock.json
+!papers/appendix_numerical_tables/locked_saved_model/
+!papers/appendix_numerical_tables/locked_saved_model/**
+!papers/appendix_numerical_tables/locked_saved_model/*.keras
+!papers/appendix_numerical_tables/locked_saved_model/*.npy
+!papers/appendix_numerical_tables/locked_saved_model/*.npz
 !papers/**/*.jpg
+!papers/**/*.png
+*.png
+*.pyc
+__pycache__/
+.py_pkgs/
+saved_model*/
 !studies/
-
-# Local terrain package stays off the public repo
+# studies/   (tracked on purpose)
+# study runners are published with the paper package
 terra/
-
-build/
-kaggle/
-dist/
-coverage/
-*.docx
+.venv*/
+.venv/
+.venv313/
+.vscode/
+*.webp

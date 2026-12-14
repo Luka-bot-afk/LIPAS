@@ -1,0 +1,15 @@
+{
+  "lipas_caution": 60,
+  "lipas_nogo": 85,
+  "nasa_combined_caution": 55,
+  "nasa_combined_nogo": 70,
+  "nasa_goes_caution": 80,
+  "nasa_goes_nogo": 105,
+  "ok_no_false_alarm": true,
+  "ok_nasa_combined_first_caution": true,
+  "ok_nasa_combined_first_nogo": true,
+  "ok_lipas_ahead_of_goes_caution": true,
+  "ok_lipas_caution_band": true,
+  "ok_lipas_nogo_band": true,
+  "ok": true
+}

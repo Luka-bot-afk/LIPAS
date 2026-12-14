@@ -1,0 +1,80 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Prototype study and why early wins were large}
+\label{sec:prototype}
+
+The first quantitative pass ran in the browser prototype against relatively weak replicas of Diviner-class temperature, radiation, dust, meteor, solar, and seismic products. Under that setup the mean skill across hazards favored LIPAS (Fig.~\ref{fig:proto}). Those early wins are not evidence that the locked hybrid beats mature agency models: the prototype appeared stronger on five hazards largely because it was scored against weak replicas rather than full agency products.
+
+Three design choices drove the spread. First, the browser-prototype model and scoring path differ from the locked blend in Eq.~\eqref{eq:blend}. Second, several replica baselines were thin proxies rather than full operational models, so the comparison favored the integrated prototype. Third, some hazard scores used circular or proxy targets, which inflate apparent skill without independent surface truth. The prototype is therefore treated as an engineering checkpoint only. The locked windows below replace it for accuracy claims.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_prototype_lipas_vs_flagship.png}
+\caption{Prototype study mean skill: LIPAS (browser prototype) versus a weakly replicated public baseline aggregate. The early lead reflects weak replicas and a different model/scoring path, not the locked production result.}
+\label{fig:proto}
+\end{figure}
+
+\subsection{LIPAS versus Diviner-class temperature (prototype path)}
+\label{sec:diviner}
+
+Figure~\ref{fig:diviner} shows an early daytime temperature comparison at $(0^\circ\mathrm{N},\ 0^\circ\mathrm{E})$ before temperature was locked to the physics path. The browser prototype overshoots the Diviner-class reference and the observed proxy near peak heating. That failure is part of why the locked blend sets temperature weight to zero and why Windows~A and~B report temperature as a physics tie rather than an ML win. The figure belongs to the prototype evaluation era. After this checkpoint the paper moves to the locked studies.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_lipas_vs_diviner.png}
+\caption{LIPAS versus Diviner-class temperature reference on the prototype daytime path at $0^\circ\mathrm{N}$, $0^\circ\mathrm{E}$. Prototype temperature overshoots the reference near peak heating. Locked windows use physics-led temperature under blend weight zero.}
+\label{fig:diviner}
+\end{figure}
+
+Figure~\ref{fig:diviner} does not show a temperature win for the prototype. Combined with weak replicas on other channels, that mix explains why a single mean-skill bar can still look favorable in Fig.~\ref{fig:proto} while individual physics channels remain untrustworthy. The later locked studies therefore emphasize solar and radiation RMSE, where the replica comparison is more informative, and treat temperature as a shared physics path.
+
+\subsection{Locked Window A (night-dominant)}
+\label{sec:windowA}
+
+Window~A uses the locked blend. Solar activity improves relative to the replica (RMSE 4.10 versus 4.66). Radiation does not: night-dominant RMSE is 0.119 for LIPAS versus 0.102 for the replica. Temperature, moonquakes, and dust remain physics ties. Micrometeorite skill is circular under blend weight zero and is not treated as an independent win.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_windowA_skill.png}
+\caption{Window~A locked skill by hazard and site. Within-hazard skill only; no cross-hazard height equalization. Location key: E = $0^\circ\mathrm{N}$, $0^\circ\mathrm{E}$; A = Apollo~11; N = Nobile Rim.}
+\label{fig:wa}
+\end{figure}
+
+\subsection{Locked Window B (dayside quiet)}
+\label{sec:windowB}
+
+Window~B again shows a solar gain (RMSE 4.99 versus 5.99) while radiation remains worse than the replica under quiet dayside conditions (0.0188 versus 0.00266). Physics ties and circular micrometeorite scoring match Window~A.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_windowB_skill.png}
+\caption{Window~B locked skill by hazard and site. Same blend and replica stack as Window~A. Location key as in Fig.~\ref{fig:wa}.}
+\label{fig:wb}
+\end{figure}
+
+\subsection{Qualitative comparison}
+\label{sec:qual}
+
+A structured qualitative framework scores nine criteria (coverage, fusion, forecasting, spatial reach, real-time operations, robustness, validation, usability, openness) against DONKI, Diviner, LDEX, Apollo PSE, MEM~3, and GOES-18 (full rubric and references in Appendix~B). LIPAS ranks high on multi-hazard coverage, fusion, and dashboard usability: one interface exposes six hazards and selectable lunar coordinates. Validation and robustness are only moderate because continuous co-located surface truth is missing for several hazards and because many scores rely on proxies. Specialized agency products invert that pattern: high validation inside one domain, low multi-hazard coverage.
+
+For the research questions this means: RQ2 is supported on usability and coverage; RQ3 is only partly supported and must rest on the locked windows, not on the prototype bars; RQ1 is supported as a working hybrid architecture but not as a claim of uniform accuracy gains. Deeper interpretation of trade-offs is taken up in Section~\ref{sec:discussion}.
+
+\subsection{Mission simulation}
+\label{sec:mission}
+
+A radiation-focused EVA at Apollo~11 lasting 7\,h\,37\,min (matching the duration of the second Apollo~17 EVA) compared warning times from LIPAS with separate public products. The same injected storm was used on every path (precursor at T+40; rising $K_p$ and southward IMF $B_z$ at T+55; GOES-like proton surge at T+70), with caution at 0.095\,mSv\,h$^{-1}$ and no-go at 0.15\,mSv\,h$^{-1}$. The GOES-only path used proton flux alone; the combined NASA path took the earlier of that proton signal and the geomagnetic/solar-driver warnings.
+
+LIPAS issued caution at T+45 and no-go at T+85. GOES alone reached caution at T+80 and no-go at T+105; the combined path reached caution at T+55 and no-go at T+70 (Fig.~\ref{fig:mission}). The earlier LIPAS caution comes from upstream solar and geomagnetic drivers, not from an event the proton product cannot see. The exercise is radiation-focused: it does not show that LIPAS is safer on every hazard, and it does not replace an operator or flight-certified products.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_mission_timeline.png}
+\caption{Mission-simulation decision timeline. Markers compare LIPAS, GOES-only, and combined NASA paths. Operational context only; not a substitute for locked RMSE tables.}
+\label{fig:mission}
+\end{figure}
+
+\subsection{Ablation}
+\label{sec:ablation}
+
+Under a relatively quiet portion of Window~A, the locked model was held fixed while one input at a time was replaced by its window mean (no retraining). On the radiation channel, replacing the solar input raised RMSE from 0.1020 to 0.1050 (about 2.9\%); setting solar and radiation together to their means raised it to 0.1068. On the solar channel, the same solar-mean replacement lowered RMSE from 3.899 to 3.290. That solar result is a sensitivity finding for this window; it does not show that live solar data are generally harmful. Zero-weight hazards remain on their physics or proxy paths under Eq.~\eqref{eq:blend}.

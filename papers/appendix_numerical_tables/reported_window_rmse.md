@@ -1,0 +1,31 @@
+# Window RMSE (locked pack)
+
+blend `[0.45, 0, 0, 0.15, 0, 0.20]` (higher ML on solar / moonquakes / dust)
+
+both windows chronological TEST (train ends ~2009)
+
+## Quiet A  2026-06-17 .. 2026-07-14
+
+| hazard | hybrid | replica |
+|---|---:|---:|
+| solar | 25.537 | 25.727 |
+| rad | 1.246 | 1.252 |
+| temp | 43.480 | 43.480 |
+| moonquakes | 0.900 | 1.044 |
+| meteor | 0.0 | 0.332 |
+| dust | 0.034 | 0.042 |
+
+## Storm B  2024-05-01 .. 2024-05-28
+
+| hazard | hybrid | replica |
+|---|---:|---:|
+| solar | 29.869 | 29.896 |
+| rad | 0.117 | 0.116 |
+| temp | 41.086 | 41.086 |
+| moonquakes | 0.879 | 1.023 |
+| meteor | 0.0 | 0.377 |
+| dust | 0.162 | 0.170 |
+
+## Mission
+
+LIPAS T+60 / T+85 · NASA combined T+55 / T+70 · GOES T+80 / T+105

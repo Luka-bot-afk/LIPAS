@@ -1,0 +1,83 @@
+\appendix
+
+\section{Numerical data tables}
+\label{app:A}
+
+Locked Window~A and Window~B RMSE summaries, daily site-day rows, and related numeric exports are archived with the paper package under \path{papers/appendix_numerical_tables/}, including \path{reported_window_rmse.md} and the numerical PDF companion. Those files record the RMSE values, location keys, and blend weights used for Figs.~\ref{fig:wa}--\ref{fig:wb}. Prototype comparison numbers used in Figs.~\ref{fig:proto}--\ref{fig:diviner} are documented in the same folder's quantitative framework note. Where a series was rebuilt from locked exports, the reconstruction is marked there rather than mixed with live telemetry.
+
+\section{Qualitative comparison framework}
+\label{app:B}
+
+\begin{sloppypar}
+The nine-criterion qualitative matrix summarised in Section~\ref{sec:qual} is defined in full in the repository file \texttt{QUALITATIVE\_COMPARISON\_FRAMEWORK.md} (folder \path{papers/appendix_numerical_tables/}).
+That document lists the ordered labels from None to Very High, the sources consulted for each cell, and the comparison set (DONKI, Diviner, LDEX, Apollo PSE, MEM~3, GOES-18, and LIPAS).
+The criteria used in the manuscript body match that rubric: coverage, fusion, forecasting, spatial reach, real-time operations, robustness, validation, usability, and openness.
+Labels remain categorical; they are not converted into a numeric total or ranking score.
+The body reports only the interpretive outcome: LIPAS scores high on coverage and usability and only moderate on validation depth relative to specialist single-hazard archives.
+\end{sloppypar}
+
+\section{Locked model and blend notes}
+\label{app:C}
+
+The locked production model from the second training run loads the \texttt{saved\_model} export and applies the blend in Eq.~\eqref{eq:blend}. In hazard order solar activity, radiation, temperature, moonquakes, micrometeorites, dust, the nonzero machine-learning weights are $0.4$ and $0.05$. Temperature, moonquakes, micrometeorites, and dust remain on physics or proxy paths under this lock.
+
+This lock is the accuracy baseline for Windows~A and~B. It is distinct from the browser-prototype stack and is not an equal-weight ensemble. Skill charts drawn from this lock use within-hazard scales only (Eq.~\eqref{eq:skill}). Development trees may contain alternate weight directories; the manuscript tables use only \texttt{saved\_model} with $\mathbf{w}=[0.4,0.05,0,0,0,0]$.
+
+\section{Reproduction steps by study}
+\label{app:D}
+
+The commands below use model directory \texttt{saved\_model} and blend $[0.4,0.05,0,0,0,0]$. That model folder is distributed with the private study package; it is not part of the public repository mirror. Prototype outputs are kept separate from the locked Window~A/B tables. Parallel narrative steps appear in \path{papers/appendix_numerical_tables/REPRODUCTION.md}.
+
+\subsection*{Window A (night-dominant locked study)}
+
+Purpose: locked 14-day skill and RMSE at the equatorial reference, Apollo~11, and Nobile Rim (night-dominant window).
+
+\begin{verbatim}
+python scripts/run_14day_flagship_study.py \
+  --start 2026-07-05 --end 2026-07-18 --window-label A \
+  --out-dir logs/study_14day_window_A_night \
+  --model-dir saved_model \
+  --csv data/ingested_extended/extended_training_window_B_ready.csv
+\end{verbatim}
+
+Reported solar RMSE is about 4.10 versus replica 4.66; radiation about 0.119 versus 0.102; physics ties on temperature, moonquakes, and dust; micrometeorite hybrid RMSE 0.0 (circular under the shared shower term).
+
+\subsection*{Window B (dayside quiet locked study)}
+
+\begin{verbatim}
+python scripts/run_14day_flagship_study.py \
+  --start 2026-07-22 --end 2026-08-04 --window-label B \
+  --out-dir logs/study_14day_window_B_day \
+  --model-dir saved_model \
+  --csv data/ingested_extended/extended_training_window_B_ready.csv
+\end{verbatim}
+
+Reported solar RMSE is about 4.99 versus 5.99; radiation about 0.0188 versus 0.00266; the same tie and circular notes apply as in Window~A.
+
+\subsection*{Prototype study (browser prototype, not locked)}
+
+The prototype comparison provides historical development context (Figs.~\ref{fig:proto}--\ref{fig:diviner}) and is not used to overwrite locked Window~A/B tables.
+
+\subsection*{Mission simulation}
+
+\begin{verbatim}
+python scripts/run_mission_sim_radiation_eva.py \
+  --out-dir logs/study_mission_sim_radiation_eva
+\end{verbatim}
+
+In the reported run, LIPAS reaches caution near T+45 and no-go near T+85. Mission plots supply operational context rather than RMSE proof.
+
+\subsection*{Ablation}
+
+\begin{verbatim}
+python scripts/run_hazard_ablation_study.py \
+  --out-dir logs/study_ablation_window_A
+\end{verbatim}
+
+Relative RMSE changes are compared with the manuscript ablation summary. Missing local logs are regenerated from the locked model rather than filled by hand.
+
+\subsection*{Sanity check}
+
+\begin{sloppypar}
+After a locked run, solar and radiation RMSE are checked against \path{reported\_window\_rmse.md} within ordinary floating-point tolerance. Printed blend weights are confirmed to equal $[0.4,0.05,0,0,0,0]$ when the runner is called with \verb|--model-dir saved_model|.
+\end{sloppypar}
