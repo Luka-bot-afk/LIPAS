@@ -2,16 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=6d6de772-7da0-4c20-8b07-79b2a708db76
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Luka Takki">
   <meta name="copyright" content="© 2026 LIPAS Research">
-  <title>LIPAS · Forecast ops</title>
+  <title>LIPAS · Forecasts for the moon</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/theme.css">
   <link rel="stylesheet" href="styles/main.css">
-  <link rel="stylesheet" href="styles/ops-console.css?v=11">
+  <link rel="stylesheet" href="styles/ops-console.css?v=13">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { min-height: 100%; font-family: var(--font-ui); color: var(--text); }
@@ -28,27 +31,42 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .load-label { letter-spacing: 0.2em; font-size: 11px; color: #e4c27a; text-transform: uppercase; }
+    .research-block { margin: 36px 0 8px; padding: 28px 0 8px; border-top: 1px solid var(--line); }
+    .research-lede {
+      max-width: 62ch; color: var(--muted); font-size: 17px; line-height: 1.55; margin: 0 0 18px;
+    }
+    .research-points {
+      list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; max-width: 58ch;
+    }
+    .research-points li {
+      position: relative; padding-left: 18px; color: var(--text); font-size: 15px; line-height: 1.45;
+    }
+    .research-points li::before {
+      content: ""; position: absolute; left: 0; top: 0.55em; width: 7px; height: 7px;
+      background: var(--ops-gold, #e4c27a); border-radius: 1px;
+    }
+    .research-cta { justify-content: flex-start; }
   </style>
 </head>
 <body class="lipas-landing">
   <div class="loading-screen" id="loadingScreen">
-    <div class="load-label">LIPAS OPS</div>
+    <div class="load-label">LIPAS</div>
   </div>
   <div id="lipas-topnav" data-active=""></div>
   <section class="cine" aria-label="Introduction">
     <div class="cine-copy">
       <div class="eyebrow"><b>LIPAS</b> Research · surface forecast</div>
-      <h1>Forecast before<br>you fly.</h1>
-      <p class="lede">Radiation, dust, solar wind, and the quiet windows between them. One console for the Moon, Mercury, and Earth.</p>
+      <h1>Forecasts for<br>the moon.</h1>
+      <p class="lede">Radiation, dust, solar wind, thermal, micrometeorites, moonquakes.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="doctype.html">Start your forecast</a>
-        <a class="btn btn-ghost" href="cesium_map.html">View the globe</a>
+        <a class='btn btn-primary' href='/doctype'>Start your forecast</a>
+        <a class="btn btn-ghost" href="assets/research/LIPAS_draft27_paper.docx" target="_blank" rel="noopener">Download the paper</a>
       </div>
       <nav class="wordmarks" aria-label="Worlds">
-        <a href="doctype.html"><img src="assets/ui/moon.jpg" alt="">Moon</a>
-        <a href="index.html"><img src="assets/ui/mercury.jpg" alt="">Mercury</a>
-        <a href="earth.html"><img src="assets/ui/earth.jpg" alt="">Earth</a>
-        <a href="sun_globe.html"><img src="assets/ui/sun.jpg" alt="">Sun</a>
+        <a href='/doctype'><img src="assets/ui/moon.jpg" alt="">Moon</a>
+        <a href='/'><img src="assets/ui/mercury.jpg" alt="">Mercury</a>
+        <a href='/earth'><img src="assets/ui/earth.jpg" alt="">Earth</a>
+        <a href='/sun_globe'><img src="assets/ui/sun.jpg" alt="">Sun</a>
       </nav>
     </div>
     <div class="orb" aria-hidden="true">
@@ -60,9 +78,8 @@
         <div class="s">Moon, Mercury, Earth</div>
       </div>
       <div class="glass-stat b">
-        <div class="k">Calls</div>
+        <div class="k">Status</div>
         <div class="n">GO</div>
-        <div class="s">Plus caution and no-go</div>
       </div>
     </div>
   </section>
@@ -84,7 +101,7 @@
       <button type="button" class="pill active" data-horizon="now">Now</button>
       <button type="button" class="pill" data-horizon="24h">Tomorrow</button>
       <button type="button" class="pill" data-horizon="7d">This week</button>
-      <a class="pill" href="doctype.html#slider-section">Full forecast</a>
+      <a class='pill' href='/doctype#slider-section'>Full forecast</a>
     </div>
     <div class="weather-grid" id="weatherGrid" role="list"></div>
     <div class="wx-detail" id="wxDetail" hidden></div>
@@ -92,40 +109,42 @@
       <div><h2>Choose a world</h2></div>
     </div>
     <div class="world-grid">
-      <a class="world moon" href="doctype.html" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url('assets/ui/moon.jpg')">
+      <a class='world moon' href='/doctype' style='background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url(\'assets/ui/moon.jpg\')'>
         <div class="k">Surface</div>
         <h3>Moon</h3>
         <p>EVA windows, dust, thermal swing, and base zones.</p>
       </a>
-      <a class="world mercury" href="index.html" style="background-image:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.72)),url('assets/ui/mercury.jpg')">
+      <a class='world mercury' href='/' style='background-image:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.72)),url(\'assets/ui/mercury.jpg\')'>
         <div class="k">Magnetosphere</div>
         <h3>Mercury</h3>
         <p>Solar wind, IMF clock, and magnetopause standoff.</p>
       </a>
-      <a class="world earth" href="earth.html" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.68)),url('assets/ui/earth.jpg')">
+      <a class='world earth' href='/earth' style='background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.68)),url(\'assets/ui/earth.jpg\')'>
         <div class="k">Launch &amp; orbit</div>
         <h3>Earth</h3>
         <p>Aurora, HF, GNSS, and the satellites you can actually follow.</p>
       </a>
-      <a class="world sun" href="sun_globe.html" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55)),url('assets/ui/sun.jpg')">
+      <a class='world sun' href='/sun_globe' style='background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55)),url(\'assets/ui/sun.jpg\')'>
         <div class="k">Photosphere</div>
         <h3>Sun</h3>
         <p>Active regions, flares, and the spots driving the forecast.</p>
       </a>
     </div>
-    <footer class="footer">
-      <div>
-        <a href="doctype.html">Moon</a>
-        <a href="mission_planning.html">Mission planner</a>
-        <a href="cesium_map.html">Globe</a>
-        <a href="index.html">Mercury</a>
-        <a href="earth.html">Earth</a>
-        <a href="sources.html">Sources</a>
+    <section class="research-block" aria-label="Research">
+      <div class="section-head">
+        <div><h2>The research</h2></div>
       </div>
-      <div class="lipas-copyright">© 2026 LIPAS Research</div>
-    </footer>
+      <p class="research-lede">
+        LIPAS is a hybrid lunar forecasting platform: physics models plus an LSTM, fed by NASA and NOAA space-weather products.
+        The draft paper covers how the system was built, how it supports mission decisions next to public baselines, and where the locked hybrid improves selected hazards.
+      </p>
+      <div class="cta-row research-cta">
+        <a class="btn btn-primary" href="assets/research/LIPAS_draft27_paper.docx" target="_blank" rel="noopener">Download the paper (Word)</a>
+        <a class='btn btn-ghost' href='/sources'>Data sources</a>
+      </div>
+    </section>
   </div>
-  <script src="js/navbar.js?v=30" defer></script>
+  <script src="js/navbar.js?v=41" defer></script>
   <script>
     (function () {
       const HAZARDS = [
