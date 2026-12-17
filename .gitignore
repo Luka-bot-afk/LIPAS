@@ -51,3 +51,6 @@ kaggle/
 dist/
 coverage/
 *.docx
+
+lipas-3/node_modules/
+lipas-3/dist/
