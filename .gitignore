@@ -54,3 +54,11 @@ coverage/
 
 lipas-3/node_modules/
 lipas-3/dist/
+
+!lipas-3/src/data/
+!lipas-3/src/data/**
+!lipas-3/public/data/
+!lipas-3/public/data/**
+!lipas-3/public/ui/
+!lipas-3/public/ui/**
+!lipas-3/package-lock.json
