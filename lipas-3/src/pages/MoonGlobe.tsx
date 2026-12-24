@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { MoonFilters } from '../components/moon/MoonFilters'
 import { MoonGlobeScene } from '../components/moon/MoonGlobeScene'
 import { MoonLegend } from '../components/moon/MoonLegend'
-import { MoonRightTimeline } from '../components/moon/MoonRightTimeline'
+import { MoonBottomTimeline } from '../components/moon/MoonBottomTimeline'
+import { LipasLogo } from '../components/moon/LipasLogo'
 import { LegacyDashboardFrame } from '../components/moon/LegacyDashboardFrame'
 import { useStore } from '../state/store'
 import './Command.css'
@@ -48,14 +48,12 @@ function MotionChrome({
 }) {
   return (
     <div className={`moon-globe-chrome ${detailSplit ? 'split' : ''}`}>
-      <header className="moon-top glass-strong">
-        <Link to="/" className="moon-brand">
-          <b>LIPAS</b>
-        </Link>
+      <header className="moon-top">
+        <LipasLogo />
       </header>
       <MoonLegend />
       <MoonFilters />
-      <MoonRightTimeline simMinutes={simMinutes} onChange={onSimMinutes} />
+      <MoonBottomTimeline simMinutes={simMinutes} onChange={onSimMinutes} />
     </div>
   )
 }

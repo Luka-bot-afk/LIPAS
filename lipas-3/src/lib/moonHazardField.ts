@@ -9,7 +9,6 @@ const LAYER_UNITS: Partial<Record<HazardLayerId, string>> = {
   moonquakes: 'index',
 }
 
-/** Contour thresholds tuned to the demo scalar field below. */
 const CONTOUR_LEVELS: Record<string, number[]> = {
   radiation: [0.05, 0.08, 0.11],
   solar_storms: [0.05, 0.08],
@@ -28,28 +27,7 @@ const LAYER_COLORS: Record<string, [number, number, number]> = {
   moonquakes: [168, 98, 255],
 }
 
-type Splat = {
-  lat: number
-  lon: number
-  radiusDeg: number
-  narrowDeg?: number
-  angleDeg?: number
-  layer: HazardLayerId
-  strength: number
-}
-
-const SURFACE_SPLATS: Splat[] = [
-  { lat: 14, lon: -8, radiusDeg: 20, layer: 'radiation', strength: 1 },
-  { lat: 2, lon: 18, radiusDeg: 17, layer: 'radiation', strength: 0.92 },
-  { lat: -16, lon: 6, radiusDeg: 14, layer: 'radiation', strength: 0.85 },
-  { lat: 28, lon: -32, radiusDeg: 15, layer: 'dust', strength: 0.9 },
-  { lat: -8, lon: 34, radiusDeg: 13, layer: 'dust', strength: 0.88 },
-  { lat: 10, lon: -42, radiusDeg: 12, layer: 'micrometeorites', strength: 0.88 },
-  { lat: -22, lon: -22, radiusDeg: 11, layer: 'micrometeorites', strength: 0.82 },
-  { lat: 20, lon: 28, radiusDeg: 14, layer: 'solar_storms', strength: 0.86 },
-  { lat: -30, lon: 118, radiusDeg: 13, layer: 'solar_storms', strength: 0.8 },
-  { lat: 8, lon: 4, radiusDeg: 4, narrowDeg: 22, angleDeg: 72, layer: 'radiation', strength: 1 },
-]
+const FILL_LAYER_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation', 'temperature', 'moonquakes']
 
 function wrapLon(lon: number) {
   let x = lon
@@ -74,7 +52,6 @@ function noise2(lat: number, lon: number, seed: number) {
   return (x - Math.floor(x) + (y - Math.floor(y)) * 0.5) * 0.02
 }
 
-/** simHour = minutes ahead / 60 (0…24). Time shifts blob centers in degrees. */
 export function hazardScalar(layer: HazardLayerId, lat: number, lon: number, simHour: number): number {
   const drift = simHour * 9 + Math.sin(simHour * 0.7) * 4
   const pulse = 0.88 + 0.12 * Math.sin(simHour * 1.15 + 0.35)
@@ -146,43 +123,51 @@ function latToPy(lat: number, height: number) {
   return ((90 - lat) / 180) * height
 }
 
-function splatOnCanvas(
+/** Raster fill inside the outer contour (scalar ≥ lowest level for that layer). */
+function paintLayerFill(
   ctx: CanvasRenderingContext2D,
-  splat: Splat,
+  layer: HazardLayerId,
   simHour: number,
   width: number,
   height: number,
-  pulse: number,
 ) {
-  const [r, g, b] = LAYER_COLORS[splat.layer] ?? [255, 80, 60]
-  const lonShift = simHour * 9
-  const px = lonToPx(splat.lon + lonShift, width)
-  const py = latToPy(splat.lat, height)
-  const rx = (splat.radiusDeg / 180) * height * (splat.narrowDeg ? 0.42 : 1)
-  const ryPx = ((splat.narrowDeg ?? splat.radiusDeg) / 180) * height
-  const breath = 0.94 + 0.06 * Math.sin(pulse + splat.lon)
-  const alpha = Math.min(0.92, 0.45 + splat.strength * 0.32)
+  const levels = CONTOUR_LEVELS[layer] ?? []
+  if (!levels.length) return
+  const floor = Math.min(...levels)
+  const cap = Math.max(...levels) * 1.12
+  const [cr, cg, cb] = LAYER_COLORS[layer] ?? [255, 80, 60]
+  const pulse = 0.86 + 0.14 * Math.sin(simHour * 1.15 + layer.length * 0.3)
 
-  const paint = (ox: number) => {
-    ctx.save()
-    ctx.translate(px + ox, py)
-    if (splat.angleDeg != null) ctx.rotate((splat.angleDeg * Math.PI) / 180)
-    const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, Math.max(rx, ryPx) * breath)
-    grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`)
-    grad.addColorStop(0.6, `rgba(${r},${g},${b},${alpha * 0.35})`)
-    grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
-    ctx.fillStyle = grad
-    ctx.beginPath()
-    ctx.ellipse(0, 0, rx * breath, ryPx * breath, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
+  const cols = 360
+  const rows = 180
+  const off = document.createElement('canvas')
+  off.width = cols
+  off.height = rows
+  const octx = off.getContext('2d')
+  if (!octx) return
+  const img = octx.createImageData(cols, rows)
+  for (let j = 0; j < rows; j++) {
+    const lat = 90 - (j / (rows - 1)) * 180
+    for (let i = 0; i < cols; i++) {
+      const lon = -180 + (i / cols) * 360
+      const v = hazardScalar(layer, lat, lon, simHour)
+      if (v < floor) continue
+      const t = Math.min(1, (v - floor) / (cap - floor))
+      const a = Math.round((0.18 + t * 0.55) * pulse * 255)
+      const idx = (j * cols + i) * 4
+      img.data[idx] = cr
+      img.data[idx + 1] = cg
+      img.data[idx + 2] = cb
+      img.data[idx + 3] = a
+    }
   }
-  paint(0)
-  paint(-width)
-  paint(width)
+  octx.putImageData(img, 0, 0)
+  ctx.save()
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.drawImage(off, 0, 0, width, height)
+  ctx.restore()
 }
 
-/** Find latitude where scalar crosses level at fixed longitude (one branch). */
 function isoLatitudeAtLon(
   layer: HazardLayerId,
   level: number,
@@ -209,7 +194,6 @@ function isoLatitudeAtLon(
   return scan(-72, preferLat)
 }
 
-/** Wrap-around isoline: one wavy contour per (layer, level) across all longitudes. */
 function drawGlobalIsoline(
   ctx: CanvasRenderingContext2D,
   layer: HazardLayerId,
@@ -221,19 +205,19 @@ function drawGlobalIsoline(
 ) {
   const [cr, cg, cb] = LAYER_COLORS[layer] ?? [255, 80, 60]
   const pts: { x: number; y: number }[] = []
-  for (let lon = -180; lon <= 180; lon += 2.25) {
+  for (let lon = -180; lon <= 180; lon += 2.2) {
     const lat = isoLatitudeAtLon(layer, level, lon, simHour, preferLat)
     if (lat == null) continue
     pts.push({ x: lonToPx(lon, width), y: latToPy(lat, height) })
   }
-  if (pts.length < 4) return pts
+  if (pts.length < 4) return
 
   const stroke = () => {
     ctx.beginPath()
     ctx.moveTo(pts[0].x, pts[0].y)
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y)
-    ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.94)`
-    ctx.lineWidth = 2.4
+    ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.98)`
+    ctx.lineWidth = 1.05
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
     ctx.stroke()
@@ -247,7 +231,6 @@ function drawGlobalIsoline(
   ctx.translate(width, 0)
   stroke()
   ctx.restore()
-  return pts
 }
 
 const CONTOUR_STYLE: { layer: HazardLayerId; level: number; preferLat: number }[] = [
@@ -269,36 +252,30 @@ function paintContourLabel(
   y: number,
   ink: string,
 ) {
-  ctx.font = '700 24px IBM Plex Mono, ui-monospace, monospace'
+  ctx.font = '700 22px IBM Plex Mono, ui-monospace, monospace'
   const w = ctx.measureText(text).width
   const padX = 8
-  const padY = 5
-  const boxH = 28
-  ctx.fillStyle = 'rgba(4, 6, 10, 0.82)'
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'
+  const boxH = 26
+  ctx.fillStyle = 'rgba(4, 6, 10, 0.84)'
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)'
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.roundRect(x - padX, y - boxH + padY, w + padX * 2, boxH, 6)
+  ctx.roundRect(x - padX, y - boxH + 5, w + padX * 2, boxH, 6)
   ctx.fill()
   ctx.stroke()
   ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)'
-  ctx.lineWidth = 4
+  ctx.lineWidth = 3.5
   ctx.strokeText(text, x, y)
   ctx.fillStyle = ink
   ctx.fillText(text, x, y)
 }
 
-/** Labels anchored on the near-side disk (shift with timeline drift). */
 const FACE_LABELS: { layer: HazardLayerId; level: number; lon: number; lat: number }[] = [
   { layer: 'radiation', level: 0.05, lon: 6, lat: 16 },
   { layer: 'radiation', level: 0.08, lon: 32, lat: -2 },
-  { layer: 'radiation', level: 0.11, lon: -18, lat: 24 },
   { layer: 'solar_storms', level: 0.05, lon: -28, lat: 8 },
-  { layer: 'solar_storms', level: 0.08, lon: 48, lat: -16 },
   { layer: 'micrometeorites', level: 1.6, lon: 14, lat: -22 },
-  { layer: 'micrometeorites', level: 2.2, lon: -42, lat: -8 },
   { layer: 'dust', level: 1.1, lon: -8, lat: 30 },
-  { layer: 'dust', level: 1.5, lon: 38, lat: -32 },
 ]
 
 function paintFaceLabels(
@@ -314,11 +291,7 @@ function paintFaceLabels(
     const [cr, cg, cb] = LAYER_COLORS[tag.layer] ?? [255, 255, 255]
     const x = lonToPx(tag.lon + labelLonShift, width)
     const y = latToPy(tag.lat, height)
-    const text = formatWeatherLabel(tag.layer, tag.level)
-    paintContourLabel(ctx, text, x, y, `rgb(${cr},${cg},${cb})`)
-    if (tag.lon > 120) {
-      paintContourLabel(ctx, text, x - width, y, `rgb(${cr},${cg},${cb})`)
-    }
+    paintContourLabel(ctx, formatWeatherLabel(tag.layer, tag.level), x, y, `rgb(${cr},${cg},${cb})`)
   }
 }
 
@@ -339,15 +312,14 @@ export function buildHazardCanvas(
   const active = (Object.keys(layers) as HazardLayerId[]).filter((k) => layers[k])
   ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-  for (const splat of SURFACE_SPLATS) {
-    if (!layers[splat.layer]) continue
-    splatOnCanvas(ctx, splat, simHour, canvas.width, canvas.height, simHour)
+  for (const layer of FILL_LAYER_ORDER) {
+    if (!layers[layer]) continue
+    paintLayerFill(ctx, layer, simHour, canvas.width, canvas.height)
   }
 
   for (const spec of CONTOUR_STYLE) {
     if (!layers[spec.layer]) continue
     if (!CONTOUR_LEVELS[spec.layer]?.includes(spec.level)) continue
-    drawGlobalIsoline(ctx, spec.layer, spec.level, simHour, canvas.width, canvas.height, spec.preferLat)
     drawGlobalIsoline(
       ctx,
       spec.layer,
@@ -355,7 +327,7 @@ export function buildHazardCanvas(
       simHour,
       canvas.width,
       canvas.height,
-      -spec.preferLat * 0.65,
+      spec.preferLat,
     )
   }
 

@@ -14,7 +14,7 @@ export function MoonFilters() {
 
   if (!filtersOpen) {
     return (
-      <button type="button" className="moon-corner-btn bottom glass-strong" onClick={() => setFiltersOpen(true)}>
+      <button type="button" className="moon-corner-btn filters glass-strong" onClick={() => setFiltersOpen(true)}>
         Open filters
       </button>
     )

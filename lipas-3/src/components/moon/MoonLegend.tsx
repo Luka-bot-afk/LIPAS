@@ -13,7 +13,7 @@ export function MoonLegend() {
   const { legendOpen, setLegendOpen } = useStore()
   if (!legendOpen) {
     return (
-      <button type="button" className="moon-corner-btn top glass-strong" onClick={() => setLegendOpen(true)}>
+      <button type="button" className="moon-corner-btn legend glass-strong" onClick={() => setLegendOpen(true)}>
         Open legend
       </button>
     )

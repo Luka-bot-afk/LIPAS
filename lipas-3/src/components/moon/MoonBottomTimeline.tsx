@@ -25,27 +25,25 @@ type Props = {
   onChange: (minutes: number) => void
 }
 
-export function MoonRightTimeline({ simMinutes, onChange }: Props) {
+export function MoonBottomTimeline({ simMinutes, onChange }: Props) {
   const label = useMemo(() => formatScrubTime(simMinutes), [simMinutes])
+  const ahead =
+    simMinutes <= 0 ? 'Now' : `+${Math.floor(simMinutes / 60)}h ${simMinutes % 60}m`
 
   return (
-    <aside className="moon-right-timeline glass-strong" aria-label="Forecast timeline">
-      <div className="moon-tl-date">{label}</div>
-      <div className="moon-tl-range-wrap">
-        <input
-          className="moon-tl-range"
-          type="range"
-          min={0}
-          max={MAX_MINUTES}
-          step={1}
-          value={simMinutes}
-          onChange={(e) => onChange(Number(e.target.value))}
-          aria-valuetext={label}
-        />
-      </div>
-      <div className="moon-tl-ahead">
-        {simMinutes <= 0 ? 'Now' : `+${Math.floor(simMinutes / 60)}h ${simMinutes % 60}m`}
-      </div>
-    </aside>
+    <footer className="moon-bottom-timeline glass-strong" aria-label="Forecast timeline">
+      <span className="moon-tl-date">{label}</span>
+      <input
+        className="moon-tl-range"
+        type="range"
+        min={0}
+        max={MAX_MINUTES}
+        step={1}
+        value={simMinutes}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-valuetext={label}
+      />
+      <span className="moon-tl-ahead">{ahead}</span>
+    </footer>
   )
 }
