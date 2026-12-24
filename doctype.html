@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+      (function () {
+        if (new URLSearchParams(location.search).get('split') === '1') {
+          document.documentElement.classList.add('lipas-split-embed');
+        }
+      })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LIPAS Mercury · Magnetosphere</title>
@@ -362,11 +369,110 @@
             max-width: 100%;
             overflow-x: hidden;
         }
+        .location-header-wrap {
+            position: relative;
+            margin-bottom: 15px;
+            border-radius: 20px;
+            overflow: hidden;
+            min-height: 108px;
+            display: grid;
+            place-items: center;
+            padding: 22px 16px;
+            background:
+                linear-gradient(180deg, rgba(7, 8, 12, 0.25), rgba(7, 8, 12, 0.82)),
+                url('assets/ui/moon.jpg') center / cover no-repeat;
+        }
+        html.lipas-split-embed #lipas-topnav,
+        html.lipas-split-embed .loading-screen,
+        html.lipas-split-embed #globalLoading,
+        html.lipas-split-embed .sidebar-open-tab,
+        html.lipas-split-embed .moon-map-container,
+        html.lipas-split-embed #mapContainer,
+        html.lipas-split-embed .map-container,
+        html.lipas-split-embed #moonCesiumEmbed,
+        html.lipas-split-embed .eva-plan-btn,
+        html.lipas-split-embed .graph-section,
+        html.lipas-split-embed .driver-visuals {
+            display: none !important;
+        }
+        html.lipas-split-embed body {
+            overflow: hidden;
+        }
+        html.lipas-split-embed .container {
+            flex-direction: row !important;
+            width: 100% !important;
+            max-width: none !important;
+            padding: 8px !important;
+            gap: 8px;
+            height: 100vh;
+            overflow: hidden;
+            align-items: stretch;
+        }
+        html.lipas-split-embed .sidebar {
+            display: none !important;
+        }
+        html.lipas-split-embed .sidebar.hidden,
+        html.lipas-split-embed .sidebar.loading {
+            transform: none !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+        html.lipas-split-embed .sidebar-overlay,
+        html.lipas-split-embed .sidebar-overlay.visible {
+            display: none !important;
+        }
+        html.lipas-split-embed .sidebar-drag-zone {
+            display: none !important;
+        }
+        html.lipas-split-embed .main-panel {
+            width: 100% !important;
+            flex: 1 1 auto !important;
+            min-height: 0;
+            overflow-y: auto;
+            border-radius: 14px;
+        }
+        html.lipas-split-embed .container {
+            flex-direction: column !important;
+        }
+        html.lipas-split-embed .metric-button::before {
+            display: none !important;
+            content: none !important;
+            background: none !important;
+        }
+        html.lipas-split-embed .metrics-panel .metric-ico {
+            display: none !important;
+        }
+        html.lipas-split-embed #mainContent {
+            opacity: 1 !important;
+        }
+        html.lipas-split-embed .cycle-info,
+        html.lipas-split-embed .current-conditions {
+            font-size: 15px;
+            line-height: 1.35;
+            padding: 0 8px;
+        }
+        html.lipas-split-embed .location-header-wrap {
+            min-height: 112px;
+            padding: 18px 14px;
+        }
+        html.lipas-split-embed .location-header {
+            font-size: 22px;
+        }
+        html.lipas-split-embed .location-header-wrap {
+            min-height: 96px;
+            background-size: cover !important;
+        }
+        html.lipas-split-embed .metric-buttons {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
         .location-header {
             text-align: center;
             font-size: 36px;
             font-weight: bold;
-            margin-bottom: 15px;
+            margin: 0;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+            position: relative;
+            z-index: 1;
         }
         .cycle-info {
             text-align: center;
@@ -2510,7 +2616,9 @@
                     <input id="c-lat" type="number" value="0" />
                     <input id="c-lon" type="number" value="0" />
                 </div>
-                <div class="location-header" id="locationName">Equatorial reference</div>
+                <div class="location-header-wrap" id="locationHeaderWrap">
+                    <div class="location-header" id="locationName">Equatorial reference</div>
+                </div>
                 <div class="cycle-info" id="cycleInfo">Mercury magnetosphere</div>
                 <div class="current-conditions" id="currentConditions">Information is loading…</div>
                 <div class="dynamic-alert" id="dynamicAlert">Loading data…</div>
@@ -2958,8 +3066,19 @@
                 document.body.appendChild(s);
             }catch(e){ console.warn('Failed to get client token', e); document.getElementById('cesiumContainer').style.display='none'; document.getElementById('mapCanvas').style.display='block'; }
         }
-        function showLoading(){ document.getElementById('globalLoading').style.display='flex'; document.getElementById('mainContent').style.opacity=0.2; }
-        function hideLoading(){ document.getElementById('globalLoading').style.display='none'; document.getElementById('mainContent').style.opacity=1; }
+        function showLoading(){
+            if (document.documentElement.classList.contains('lipas-split-embed')) return;
+            document.getElementById('globalLoading').style.display='flex';
+            document.getElementById('mainContent').style.opacity=0.2;
+        }
+        function hideLoading(){
+            document.getElementById('globalLoading').style.display='none';
+            const mc = document.getElementById('mainContent');
+            if (mc) mc.style.opacity = '1';
+        }
+        if (document.documentElement.classList.contains('lipas-split-embed')) {
+            hideLoading();
+        }
         function setActiveLocationItem(idx){
             document.querySelectorAll('.location-item').forEach((el,i)=>{
                 el.classList.toggle('active', i===idx);
@@ -4578,6 +4697,14 @@
                 window._topoLocIdx = idx;
                 const loc = LOCS[idx] || LOCS[0];
                 document.getElementById('locationName').innerText = LOCS[idx] ? LOCS[idx].name : 'Unknown';
+                const hero = document.getElementById('locationHeaderWrap');
+                if (hero && loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
+                    const x = ((loc.lon + 180) / 360) * 100;
+                    const y = ((90 - loc.lat) / 180) * 100;
+                    hero.style.backgroundImage =
+                        `linear-gradient(180deg, rgba(7, 8, 12, 0.25), rgba(7, 8, 12, 0.82)), url('assets/ui/moon.jpg')`;
+                    hero.style.backgroundPosition = `${x}% ${y}%`;
+                }
                 initTopoMap(idx, { name: loc.name, lat: loc.lat, lon: loc.lon, type: LOC_TYPES[idx] || 'highland' });
                 if (!(document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY)) {
                     document.getElementById('cycleInfo').innerText = (idx === 0)
@@ -5223,10 +5350,25 @@
             });
             document.querySelectorAll('.location-item').forEach((el, idx)=> el.addEventListener('click', ()=>selectLocationByIndex(idx)));
             if (!(document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY)) {
-                initCesiumFromServer();
-                const moonCanvas = document.getElementById('moonMapCanvas');
-                if (moonCanvas && typeof TOPO !== 'undefined') {
-                    TOPO.init(moonCanvas);
+                const splitEmbed = document.documentElement.classList.contains('lipas-split-embed');
+                if (splitEmbed) {
+                    hideLoading();
+                    document.getElementById('loadingScreen')?.classList.add('hidden');
+                    document.querySelector('.sidebar')?.classList.remove('hidden', 'loading');
+                    document.getElementById('sidebarOverlay')?.classList.remove('visible');
+                    document.getElementById('sidebarOpenTab')?.classList.remove('visible');
+                    const alert = document.getElementById('dynamicAlert');
+                    if (alert) alert.textContent = '';
+                    const cond = document.getElementById('currentConditions');
+                    if (cond && /loading/i.test(cond.textContent || '')) {
+                        cond.textContent = 'Demo forecast · split view';
+                    }
+                } else {
+                    initCesiumFromServer();
+                    const moonCanvas = document.getElementById('moonMapCanvas');
+                    if (moonCanvas && typeof TOPO !== 'undefined') {
+                        TOPO.init(moonCanvas);
+                    }
                 }
             }
             setTimeout(() => {

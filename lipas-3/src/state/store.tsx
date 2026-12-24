@@ -62,6 +62,12 @@ type Store = {
   dataStatus: DataStatus
   panel: 'none' | 'compare' | 'settings'
   compareWith: Selection | null
+  legendOpen: boolean
+  filtersOpen: boolean
+  detailSplit: boolean
+  setLegendOpen: (v: boolean) => void
+  setFiltersOpen: (v: boolean) => void
+  setDetailSplit: (v: boolean) => void
   setSelection: (s: Selection | null) => void
   setFocus: (f: FocusBody) => void
   setFollowSatellite: (v: boolean) => void
@@ -77,14 +83,14 @@ type Store = {
 }
 
 const DEFAULT_LAYERS: Record<HazardLayerId, boolean> = {
-  solar_wind: true,
-  geomagnetic: true,
+  solar_wind: false,
+  geomagnetic: false,
   particles: false,
   radiation: true,
   solar_storms: true,
-  micrometeorites: false,
+  micrometeorites: true,
   temperature: false,
-  dust: false,
+  dust: true,
   moonquakes: false,
 }
 
@@ -109,6 +115,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   })
   const [panel, setPanel] = useState<Store['panel']>('none')
   const [compareWith, setCompareWith] = useState<Selection | null>(null)
+  const [legendOpen, setLegendOpen] = useState(true)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [detailSplit, setDetailSplit] = useState(false)
   const [teleportRequest, setTeleportRequest] = useState<Store['teleportRequest']>(null)
   const tick = useRef(0)
 
@@ -121,9 +130,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     ;(async () => {
       try {
+        const base = import.meta.env.BASE_URL
         const [catRes, idxRes] = await Promise.all([
-          fetch('/data/satellites-demo.json'),
-          fetch('/data/satellite-index.json'),
+          fetch(`${base}data/satellites-demo.json`),
+          fetch(`${base}data/satellite-index.json`),
         ])
         const cat = await catRes.json()
         const idx = await idxRes.json()
@@ -175,10 +185,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const requestTeleport = useCallback((target: Selection, focusBody?: FocusBody) => {
     tick.current += 1
     setSelection(target)
+    setLegendOpen(false)
+    setFiltersOpen(false)
+    setDetailSplit(true)
     if (focusBody) setFocus(focusBody)
     else if (target.body === 'moon' || target.kind === 'lunar-site' || target.kind === 'moon') setFocus('moon')
     else if (target.kind === 'earth' || target.kind === 'satellite' || target.body === 'earth') setFocus('earth')
     setTeleportRequest({ key: tick.current, target, focus: focusBody })
+  }, [])
+
+  const setSelectionWrapped = useCallback((s: Selection | null) => {
+    if (s) {
+      setLegendOpen(false)
+      setFiltersOpen(false)
+      setDetailSplit(true)
+    } else setDetailSplit(false)
+    setSelection(s)
   }, [])
 
   const value: Store = {
@@ -196,7 +218,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     dataStatus,
     panel,
     compareWith,
-    setSelection,
+    legendOpen,
+    filtersOpen,
+    detailSplit,
+    setLegendOpen,
+    setFiltersOpen,
+    setDetailSplit,
+    setSelection: setSelectionWrapped,
     setFocus,
     setFollowSatellite,
     setSimTime,

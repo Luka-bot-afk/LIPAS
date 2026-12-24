@@ -1,0 +1,256 @@
+.moon-globe {
+  position: relative;
+  min-height: 100vh;
+  height: 100%;
+  overflow: hidden;
+  background: #03050a;
+}
+
+.moon-globe.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.moon-globe-legacy-pane {
+  position: relative;
+  z-index: 6;
+  min-height: 100vh;
+  border-right: 1px solid rgba(232, 238, 248, 0.1);
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 8px;
+}
+
+.moon-globe-stage {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.moon-globe.split .moon-globe-stage {
+  min-height: 100vh;
+}
+
+.moon-globe-canvas,
+.moon-globe-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.moon-globe-chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.moon-globe-chrome > * {
+  pointer-events: auto;
+}
+
+.moon-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+.lipas-logo {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  border-radius: 50%;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.lipas-logo:hover {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 14px rgba(110, 182, 255, 0.45));
+}
+
+.lipas-logo-svg {
+  width: min(72px, 18vw);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55));
+}
+
+.moon-legend,
+.moon-filters {
+  position: absolute;
+  right: 12px;
+  width: min(252px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.moon-legend {
+  top: 12px;
+}
+
+.moon-filters {
+  bottom: 52px;
+  top: auto;
+  max-height: min(38vh, 300px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.moon-corner-btn {
+  position: absolute;
+  right: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.moon-corner-btn.legend {
+  top: 12px;
+}
+
+.moon-corner-btn.filters {
+  top: auto;
+  bottom: 12px;
+  right: 12px;
+  z-index: 30;
+}
+
+.moon-bottom-timeline {
+  position: absolute;
+  left: 12px;
+  right: 318px;
+  bottom: 12px;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 16px;
+}
+
+.moon-globe.split .moon-bottom-timeline {
+  right: 12px;
+}
+
+.moon-tl-date {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f5f8fc;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(6, 10, 16, 0.78);
+  border: 1px solid rgba(232, 238, 248, 0.12);
+}
+
+.moon-tl-ahead {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  min-width: 4.5rem;
+  text-align: right;
+}
+
+.moon-tl-range {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: #e4c27a;
+  cursor: ew-resize;
+}
+
+.moon-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.moon-panel-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.moon-legend-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.moon-legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.moon-legend-list .swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.legacy-dashboard-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.legacy-dashboard-frame {
+  border: 0;
+  width: 100%;
+  flex: 1;
+  min-height: 320px;
+  background: #07080c;
+}
+
+.moon-clear-selection {
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+@media (max-width: 960px) {
+  .moon-globe.split {
+    grid-template-columns: 1fr;
+    grid-template-rows: 42vh 58vh;
+  }
+
+  .moon-globe-legacy-pane {
+    min-height: 42vh;
+    border-right: 0;
+    border-bottom: 1px solid rgba(232, 238, 248, 0.1);
+  }
+
+  .moon-bottom-timeline {
+    max-width: none;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .moon-tl-ahead {
+    text-align: left;
+  }
+}

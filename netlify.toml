@@ -1,4 +1,5 @@
 [build]
+  command = "cd lipas-3 && npm ci && npm run build"
   publish = "."
 
 [[redirects]]
