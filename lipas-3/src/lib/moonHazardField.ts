@@ -48,8 +48,8 @@ type RegionDef = {
 
 /** Irregular hazard regions — several per layer, overlapping centers, spread in lon. */
 const HAZARD_REGIONS: RegionDef[] = [
-  { id: 'dust-a', layer: 'dust', level: 1.1, lat: 14, lon: -14, spreadLat: 380, spreadLon: 520, amp: 0.62, floor: 0.68, harm: [0.42, 0.3, 0.18, 0.12], phase: 0.4, elongLon: 1.0, armLat: 8, armLon: 22, label: true },
-  { id: 'dust-b', layer: 'dust', level: 1.1, lat: -10, lon: 18, spreadLat: 360, spreadLon: 540, amp: 0.55, floor: 0.68, harm: [0.38, 0.32, 0.2, 0.1], phase: 1.3, elongLon: 1.0, armLat: -12, armLon: -20 },
+  { id: 'dust-a', layer: 'dust', level: 1.1, lat: 12, lon: -46, spreadLat: 380, spreadLon: 520, amp: 0.62, floor: 0.68, harm: [0.42, 0.3, 0.18, 0.12], phase: 0.4, elongLon: 1.0, armLat: 8, armLon: 22 },
+  { id: 'dust-b', layer: 'dust', level: 1.1, lat: -14, lon: 6, spreadLat: 360, spreadLon: 540, amp: 0.55, floor: 0.68, harm: [0.38, 0.32, 0.2, 0.1], phase: 1.3, elongLon: 1.0, armLat: -12, armLon: -20 },
   { id: 'dust-c', layer: 'dust', level: 1.1, lat: 22, lon: -52, spreadLat: 400, spreadLon: 620, amp: 0.5, floor: 0.68, harm: [0.45, 0.28, 0.16, 0.11], phase: 2.2, elongLon: 1.0 },
   { id: 'dust-d', layer: 'dust', level: 1.5, lat: -6, lon: 8, spreadLat: 280, spreadLon: 400, amp: 0.48, floor: 0.68, harm: [0.36, 0.34, 0.14, 0.1], phase: 0.9, elongLon: 1.0 },
   { id: 'dust-e', layer: 'dust', level: 1.1, lat: -24, lon: 108, spreadLat: 420, spreadLon: 680, amp: 0.44, floor: 0.68, harm: [0.4, 0.26, 0.18, 0.12], phase: 3.1, elongLon: 1.0 },
@@ -58,8 +58,8 @@ const HAZARD_REGIONS: RegionDef[] = [
     id: 'dust-g',
     layer: 'dust',
     level: 1.1,
-    lat: 22,
-    lon: 28,
+    lat: 18,
+    lon: 12,
     spreadLat: 320,
     spreadLon: 320,
     amp: 0.58,
@@ -68,20 +68,21 @@ const HAZARD_REGIONS: RegionDef[] = [
     phase: 0.7,
     elongLon: 1.0,
     lobeCount: 6,
+    label: true,
   },
 
-  { id: 'micro-a', layer: 'micrometeorites', level: 1.6, lat: 8, lon: -4, spreadLat: 340, spreadLon: 500, amp: 1.3, floor: 1.0, harm: [0.4, 0.3, 0.18, 0.11], phase: 0.6, elongLon: 1.0, armLat: 14, armLon: 30, label: true },
-  { id: 'micro-b', layer: 'micrometeorites', level: 1.6, lat: -14, lon: 24, spreadLat: 360, spreadLon: 530, amp: 1.18, floor: 1.0, harm: [0.44, 0.28, 0.2, 0.1], phase: 1.7, elongLon: 1.0, armLat: 6, armLon: -18 },
+  { id: 'micro-a', layer: 'micrometeorites', level: 1.6, lat: 6, lon: -40, spreadLat: 340, spreadLon: 500, amp: 1.3, floor: 1.0, harm: [0.4, 0.3, 0.18, 0.11], phase: 0.6, elongLon: 1.0, armLat: 14, armLon: 30 },
+  { id: 'micro-b', layer: 'micrometeorites', level: 1.6, lat: -16, lon: 10, spreadLat: 360, spreadLon: 530, amp: 1.18, floor: 1.0, harm: [0.44, 0.28, 0.2, 0.1], phase: 1.7, elongLon: 1.0, armLat: 6, armLon: -18 },
   { id: 'micro-c', layer: 'micrometeorites', level: 1.6, lat: 18, lon: -48, spreadLat: 380, spreadLon: 580, amp: 1.08, floor: 1.0, harm: [0.38, 0.34, 0.16, 0.12], phase: 2.5, elongLon: 1.0 },
-  { id: 'micro-d', layer: 'micrometeorites', level: 2.2, lat: 8, lon: -4, spreadLat: 240, spreadLon: 360, amp: 1.05, floor: 1.0, harm: [0.42, 0.26, 0.14, 0.1], phase: 1.1, elongLon: 1.0 },
+  { id: 'micro-d', layer: 'micrometeorites', level: 2.2, lat: 2, lon: -8, spreadLat: 240, spreadLon: 360, amp: 1.05, floor: 1.0, harm: [0.42, 0.26, 0.14, 0.1], phase: 1.1, elongLon: 1.0 },
   { id: 'micro-e', layer: 'micrometeorites', level: 1.6, lat: -20, lon: -95, spreadLat: 400, spreadLon: 640, amp: 1.02, floor: 1.0, harm: [0.4, 0.3, 0.15, 0.09], phase: 3.3, elongLon: 1.0 },
   { id: 'micro-f', layer: 'micrometeorites', level: 1.6, lat: 4, lon: 118, spreadLat: 390, spreadLon: 620, amp: 0.98, floor: 1.0, harm: [0.36, 0.32, 0.17, 0.11], phase: 2.9, elongLon: 1.0 },
   {
     id: 'micro-g',
     layer: 'micrometeorites',
     level: 1.6,
-    lat: 18,
-    lon: 24,
+    lat: 12,
+    lon: 8,
     spreadLat: 300,
     spreadLon: 300,
     amp: 1.22,
@@ -90,20 +91,21 @@ const HAZARD_REGIONS: RegionDef[] = [
     phase: 1.2,
     elongLon: 1.0,
     lobeCount: 6,
+    label: true,
   },
 
-  { id: 'solar-a', layer: 'solar_storms', level: 0.05, lat: 6, lon: 2, spreadLat: 350, spreadLon: 510, amp: 0.1, floor: 0.022, harm: [0.44, 0.3, 0.2, 0.12], phase: 0.5, elongLon: 1.0, armLat: -10, armLon: 24, label: true },
-  { id: 'solar-b', layer: 'solar_storms', level: 0.05, lat: -12, lon: -22, spreadLat: 370, spreadLon: 540, amp: 0.092, floor: 0.022, harm: [0.4, 0.34, 0.18, 0.1], phase: 1.6, elongLon: 1.0, armLat: 12, armLon: -16 },
+  { id: 'solar-a', layer: 'solar_storms', level: 0.05, lat: 8, lon: -36, spreadLat: 350, spreadLon: 510, amp: 0.1, floor: 0.022, harm: [0.44, 0.3, 0.2, 0.12], phase: 0.5, elongLon: 1.0, armLat: -10, armLon: 24 },
+  { id: 'solar-b', layer: 'solar_storms', level: 0.05, lat: -14, lon: -8, spreadLat: 370, spreadLon: 540, amp: 0.092, floor: 0.022, harm: [0.4, 0.34, 0.18, 0.1], phase: 1.6, elongLon: 1.0, armLat: 12, armLon: -16 },
   { id: 'solar-c', layer: 'solar_storms', level: 0.05, lat: 16, lon: 32, spreadLat: 360, spreadLon: 560, amp: 0.086, floor: 0.022, harm: [0.46, 0.28, 0.16, 0.11], phase: 2.4, elongLon: 1.0 },
-  { id: 'solar-d', layer: 'solar_storms', level: 0.08, lat: 6, lon: 2, spreadLat: 260, spreadLon: 380, amp: 0.084, floor: 0.022, harm: [0.38, 0.32, 0.14, 0.1], phase: 1.0, elongLon: 1.0 },
+  { id: 'solar-d', layer: 'solar_storms', level: 0.08, lat: 0, lon: -12, spreadLat: 260, spreadLon: 380, amp: 0.084, floor: 0.022, harm: [0.38, 0.32, 0.14, 0.1], phase: 1.0, elongLon: 1.0 },
   { id: 'solar-e', layer: 'solar_storms', level: 0.05, lat: -22, lon: 102, spreadLat: 400, spreadLon: 660, amp: 0.078, floor: 0.022, harm: [0.42, 0.26, 0.15, 0.1], phase: 3.0, elongLon: 1.0 },
   { id: 'solar-f', layer: 'solar_storms', level: 0.05, lat: 10, lon: -108, spreadLat: 390, spreadLon: 630, amp: 0.075, floor: 0.022, harm: [0.4, 0.3, 0.16, 0.09], phase: 2.2, elongLon: 1.0 },
   {
     id: 'solar-g',
     layer: 'solar_storms',
     level: 0.05,
-    lat: 24,
-    lon: 32,
+    lat: 16,
+    lon: 14,
     spreadLat: 310,
     spreadLon: 310,
     amp: 0.098,
@@ -112,20 +114,21 @@ const HAZARD_REGIONS: RegionDef[] = [
     phase: 2.0,
     elongLon: 1.0,
     lobeCount: 6,
+    label: true,
   },
 
-  { id: 'rad-a', layer: 'radiation', level: 0.05, lat: 4, lon: -6, spreadLat: 330, spreadLon: 480, amp: 0.095, floor: 0.024, harm: [0.42, 0.32, 0.18, 0.11], phase: 0.3, elongLon: 1.0, armLat: 16, armLon: -26, label: true },
-  { id: 'rad-b', layer: 'radiation', level: 0.05, lat: -8, lon: 14, spreadLat: 350, spreadLon: 520, amp: 0.088, floor: 0.024, harm: [0.46, 0.3, 0.16, 0.1], phase: 1.5, elongLon: 1.0, armLat: -14, armLon: 20 },
+  { id: 'rad-a', layer: 'radiation', level: 0.05, lat: 4, lon: -44, spreadLat: 330, spreadLon: 480, amp: 0.095, floor: 0.024, harm: [0.42, 0.32, 0.18, 0.11], phase: 0.3, elongLon: 1.0, armLat: 16, armLon: -26 },
+  { id: 'rad-b', layer: 'radiation', level: 0.05, lat: -10, lon: 4, spreadLat: 350, spreadLon: 520, amp: 0.088, floor: 0.024, harm: [0.46, 0.3, 0.16, 0.1], phase: 1.5, elongLon: 1.0, armLat: -14, armLon: 20 },
   { id: 'rad-c', layer: 'radiation', level: 0.05, lat: 12, lon: -38, spreadLat: 370, spreadLon: 550, amp: 0.082, floor: 0.024, harm: [0.4, 0.34, 0.2, 0.12], phase: 2.3, elongLon: 1.0 },
-  { id: 'rad-d', layer: 'radiation', level: 0.08, lat: 4, lon: -6, spreadLat: 240, spreadLon: 350, amp: 0.08, floor: 0.024, harm: [0.38, 0.28, 0.14, 0.09], phase: 0.9, elongLon: 1.0 },
+  { id: 'rad-d', layer: 'radiation', level: 0.08, lat: -2, lon: -14, spreadLat: 240, spreadLon: 350, amp: 0.08, floor: 0.024, harm: [0.38, 0.28, 0.14, 0.09], phase: 0.9, elongLon: 1.0 },
   { id: 'rad-e', layer: 'radiation', level: 0.05, lat: -18, lon: -88, spreadLat: 400, spreadLon: 640, amp: 0.076, floor: 0.024, harm: [0.44, 0.26, 0.17, 0.1], phase: 2.8, elongLon: 1.0 },
   { id: 'rad-f', layer: 'radiation', level: 0.05, lat: 8, lon: 112, spreadLat: 385, spreadLon: 610, amp: 0.072, floor: 0.024, harm: [0.4, 0.3, 0.15, 0.1], phase: 3.2, elongLon: 1.0 },
   {
     id: 'rad-g',
     layer: 'radiation',
     level: 0.05,
-    lat: 16,
-    lon: 26,
+    lat: 10,
+    lon: 6,
     spreadLat: 295,
     spreadLon: 295,
     amp: 0.1,
@@ -134,20 +137,21 @@ const HAZARD_REGIONS: RegionDef[] = [
     phase: 1.4,
     elongLon: 1.0,
     lobeCount: 6,
+    label: true,
   },
 ]
 
 /** Preferred lat/lon on each region contour for its metric label (defaults to region center). */
 const LABEL_ANCHOR: Partial<Record<string, { lat: number; lon: number }>> = {
-  'dust-a': { lat: 11, lon: -11 },
-  'micro-a': { lat: -9, lon: 9 },
-  'solar-a': { lat: 9, lon: 7 },
-  'rad-a': { lat: -11, lon: -7 },
+  'dust-g': { lat: 15, lon: 11 },
+  'micro-g': { lat: 11, lon: 7 },
+  'solar-g': { lat: 14, lon: 13 },
+  'rad-g': { lat: 9, lon: 5 },
 }
 
 /** Keep metric pills on the near-side disk (avoids 3D limb clipping). */
 function labelOnNearDisk(lat: number, lon: number) {
-  return Math.abs(wrapLon(lon)) < 15 && Math.abs(lat) < 21
+  return Math.abs(wrapLon(lon)) < 18 && Math.abs(lat) < 24
 }
 
 const DRAW_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation']
@@ -247,6 +251,25 @@ function latToPy(lat: number, height: number) {
 
 type Pt = { x: number; y: number; lat: number; lon: number }
 
+/** Equirectangular rings must use continuous x; otherwise seam jumps draw chords across the map. */
+function unwrapRingX(pts: Pt[], width: number): Pt[] {
+  if (pts.length < 2) return pts
+  const out: Pt[] = pts.map((p) => ({ ...p }))
+  for (let i = 1; i < out.length; i++) {
+    const prev = out[i - 1].x
+    let x = out[i].x
+    while (x - prev > width / 2) x -= width
+    while (x - prev < -width / 2) x += width
+    out[i].x = x
+  }
+  const last = out[out.length - 1]
+  let x0 = out[0].x
+  while (x0 - last.x > width / 2) x0 -= width
+  while (x0 - last.x < -width / 2) x0 += width
+  out[0].x = x0
+  return out
+}
+
 function smoothRing(pts: Pt[], width: number, height: number): Pt[] {
   const n = pts.length
   const out: Pt[] = []
@@ -281,7 +304,7 @@ function weatherRing(
     const flutter =
       0.14 * Math.sin(3 * ang + def.phase * 1.7 + phaseBias) +
       0.09 * Math.cos(4 * ang + def.phase * 0.95)
-    const rDeg = Math.max(2.4, baseDeg * (0.42 + (0.56 * mod) / 2.05 + flutter))
+    const rDeg = Math.max(2.2, Math.min(11.5, baseDeg * (0.42 + (0.56 * mod) / 2.05 + flutter)))
     const shear = baseDeg * 0.4 * Math.sin(2 * ang + def.phase * 1.35 + phaseBias)
     const latStretch = 0.68 + 0.42 * Math.sin(3 * ang + def.phase * 1.05)
     const lonStretch = 0.68 + 0.42 * Math.cos(2 * ang + def.phase * 0.8)
@@ -305,7 +328,7 @@ function regionContours(
 ): Pt[][] | null {
   const cLat = def.lat
   const centerV = regionScalar(def, cLat, cLon, cLat, cLon, simHour)
-  if (centerV < def.level * 0.72) return null
+  if (!def.label && centerV < def.level * 0.72) return null
 
   const pulse = 0.92 + 0.08 * Math.sin(simHour * 0.85 + def.phase)
   const base = (8.2 + def.amp * 6.5) * pulse
@@ -335,10 +358,15 @@ function paintRegion(
   const tLine = Math.min(1, simHour / 24)
   const lineW = 0.75 + 2.45 * (1 - tLine)
 
+  const ring = unwrapRingX(pts, width)
+  const xs = ring.map((p) => p.x)
+  const minX = Math.min(...xs)
+  const maxX = Math.max(...xs)
+
   const draw = (ox: number) => {
     ctx.beginPath()
-    ctx.moveTo(pts[0].x + ox, pts[0].y)
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x + ox, pts[i].y)
+    ctx.moveTo(ring[0].x + ox, ring[0].y)
+    for (let i = 1; i < ring.length; i++) ctx.lineTo(ring[i].x + ox, ring[i].y)
     ctx.closePath()
     ctx.fillStyle = `rgba(${cr},${cg},${cb},${fillA})`
     ctx.fill()
@@ -346,18 +374,11 @@ function paintRegion(
     ctx.lineWidth = lineW
     ctx.stroke()
   }
-  const xs = pts.map((p) => p.x)
-  const span = Math.max(...xs) - Math.min(...xs)
-  const lons = pts.map((p) => p.lon)
-  const lonSpan = Math.max(...lons) - Math.min(...lons)
-  const crossesDateLine = lonSpan > 120 || pts.some((p) => Math.abs(p.lon) > 158)
-  if (crossesDateLine || span > width * 0.52) {
-    draw(0)
-    draw(-width)
-    draw(width)
-  } else {
-    draw(0)
-  }
+
+  const offsets = new Set<number>([0])
+  if (minX < 0) offsets.add(width)
+  if (maxX > width) offsets.add(-width)
+  for (const ox of offsets) draw(ox)
 }
 
 function labelEdgeForRegion(
@@ -391,7 +412,7 @@ function labelEdgeForRegion(
   }
 
   candidates.sort((p, q) => p.cost - q.cost)
-  const minDist = 132
+  const minDist = 92
   const ok: typeof candidates = []
   for (const c of candidates) {
     if (used.every((u) => Math.hypot(u.x - c.mx, u.y - c.my) >= minDist)) ok.push(c)
