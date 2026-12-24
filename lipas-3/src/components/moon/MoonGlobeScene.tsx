@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Line, Stars, Text } from '@react-three/drei'
+import { OrbitControls, Line, Stars } from '@react-three/drei'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -7,7 +7,7 @@ import { latLonToScene } from '../../adapters/coords'
 import type { Selection } from '../../adapters/forecast'
 import { LUNAR_SITES } from '../../data/lunarSites'
 import { LUNAR_ORBITERS, LUNAR_ROVERS, type LunarOrbiter, type LunarRover } from '../../data/lunarMovers'
-import { buildHazardCanvas, collectHotBlobs, contourLevels, layerUnit } from '../../lib/moonHazardField'
+import { buildContourSegments, buildHazardCanvas } from '../../lib/moonHazardField'
 import { useStore, type HazardLayerId } from '../../state/store'
 
 const MOON_TEX = 'https://threejs.org/examples/textures/planets/moon_1024.jpg'
@@ -100,69 +100,36 @@ function HazardOverlay({ simHour, layers }: { simHour: number; layers: Record<Ha
   }, [layers, simHour])
 
   return (
-    <mesh scale={1.004}>
-      <sphereGeometry args={[MOON_R, 96, 96]} />
-      <meshBasicMaterial ref={matRef} transparent opacity={0.82} depthWrite={false} blending={THREE.AdditiveBlending} />
+    <mesh scale={1.0015}>
+      <sphereGeometry args={[MOON_R, 128, 128]} />
+      <meshBasicMaterial ref={matRef} transparent opacity={0.94} depthWrite={false} />
     </mesh>
   )
 }
 
-function HazardBlobMesh({ simHour, layers }: { simHour: number; layers: Record<HazardLayerId, boolean> }) {
-  const blobs = useMemo(() => collectHotBlobs(layers, simHour), [layers, simHour])
+function SurfaceContourLines({ simHour, layers }: { simHour: number; layers: Record<HazardLayerId, boolean> }) {
+  const segments = useMemo(() => buildContourSegments(layers, simHour), [layers, simHour])
+  const colors: Record<string, string> = {
+    radiation: '#ffe2dc',
+    solar_storms: '#ffd4b8',
+    micrometeorites: '#fff0b0',
+    dust: '#e8d4a8',
+    temperature: '#b8dcff',
+    moonquakes: '#dcc8ff',
+  }
+
   return (
     <group>
-      {blobs.map((b, i) => {
-        const p = latLonToScene(b.lat, b.lon, 8, MOON_R * 1.01, MOON_KM)
-        return (
-          <mesh
-            key={`${b.layer}-${i}`}
-            position={[p.x, p.y, p.z]}
-            scale={[b.elongation[0] * (0.12 + b.intensity * 0.2), b.elongation[1] * 0.14, b.elongation[2] * 0.14]}
-          >
-            <sphereGeometry args={[1, 16, 16]} />
-            <meshBasicMaterial color={b.color} transparent opacity={0.55 + b.intensity * 0.4} depthWrite={false} />
-          </mesh>
-        )
-      })}
-    </group>
-  )
-}
-
-function ContourLabels({ simHour, layers }: { simHour: number; layers: Record<HazardLayerId, boolean> }) {
-  const labels = useMemo(() => {
-    const out: { layer: HazardLayerId; lat: number; lon: number; label: string }[] = []
-    ;(Object.keys(layers) as HazardLayerId[]).forEach((layer) => {
-      if (!layers[layer]) return
-      const levels = contourLevels(layer).slice(0, 2)
-      levels.forEach((level, idx) => {
-        out.push({
-          layer,
-          lat: -30 + idx * 38 + (layer.length % 5) * 3,
-          lon: -120 + idx * 55 + simHour * 1.5,
-          label: `${level} ${layerUnit(layer)}`,
+      {segments.map((seg, i) => {
+        const linePts = seg.points.map((p) => {
+          const v = latLonToScene(p.lat, p.lon, 4, MOON_R * 1.002, MOON_KM)
+          return new THREE.Vector3(v.x, v.y, v.z)
         })
-      })
-    })
-    return out
-  }, [layers, simHour])
-
-  return (
-    <group>
-      {labels.map((l) => {
-        const p = latLonToScene(l.lat, l.lon, 6, MOON_R * 1.02, MOON_KM)
+        if (linePts.length < 2) return null
         return (
-          <Text
-            key={`${l.layer}-${l.label}`}
-            position={[p.x, p.y, p.z]}
-            fontSize={0.028}
-            color="#ffe8dc"
-            anchorX="center"
-            anchorY="middle"
-            outlineWidth={0.003}
-            outlineColor="#120508"
-          >
-            {l.label}
-          </Text>
+          <group key={`${seg.layer}-${seg.level}-${i}`}>
+            <Line points={linePts} color={colors[seg.layer] ?? '#ffe8dc'} lineWidth={1.2} transparent opacity={0.92} />
+          </group>
         )
       })}
     </group>
@@ -363,8 +330,7 @@ function SceneInner() {
         <meshStandardMaterial map={map} color="#cfc9bc" roughness={0.95} metalness={0.03} />
       </mesh>
       <HazardOverlay simHour={simTime} layers={layers} />
-      <HazardBlobMesh simHour={simTime} layers={layers} />
-      <ContourLabels simHour={simTime} layers={layers} />
+      <SurfaceContourLines simHour={simTime} layers={layers} />
       <MoversLayer
         simHour={simTime}
         selectedId={selection?.id}

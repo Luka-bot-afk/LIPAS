@@ -1,9 +1,7 @@
 function legacyDashboardUrl() {
   const override = import.meta.env.VITE_LIPAS_LEGACY_DASHBOARD?.trim()
   if (override) return override
-  if (import.meta.env.DEV || window.location.port === '4173') {
-    return 'http://127.0.0.1:8080/doctype.html'
-  }
+  // Same origin: Vite dev/preview proxies /doctype.html to the static LIPAS tree.
   return `${window.location.origin}/doctype.html`
 }
 
