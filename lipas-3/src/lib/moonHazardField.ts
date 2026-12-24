@@ -2,7 +2,7 @@ import type { HazardLayerId } from '../state/store'
 
 const LAYER_UNITS: Partial<Record<HazardLayerId, string>> = {
   radiation: 'mSv/h',
-  solar_storms: 'mSv/h',
+  solar_storms: 'index',
   micrometeorites: 'hits/m²/d',
   dust: 'index',
   temperature: 'K swing',
@@ -44,6 +44,8 @@ type RegionDef = {
   armLon?: number
   lobeCount?: number
   label?: boolean
+  /** Value shown on the contour pill (defaults to `level`). */
+  labelLevel?: number
 }
 
 /** Irregular hazard regions — several per layer on the near-side disk, overlapping across layers. */
@@ -115,6 +117,7 @@ const HAZARD_REGIONS: RegionDef[] = [
     elongLon: 1.0,
     lobeCount: 6,
     label: true,
+    labelLevel: 1.4,
   },
 
   { id: 'rad-a', layer: 'radiation', level: 0.05, lat: 26, lon: -8, spreadLat: 330, spreadLon: 480, amp: 0.105, floor: 0.024, harm: [0.42, 0.32, 0.18, 0.11], phase: 0.3, elongLon: 1.0, armLat: 16, armLon: -26 },
@@ -233,7 +236,7 @@ export function contourLevels(layer: HazardLayerId) {
 
 export function formatWeatherLabel(layer: HazardLayerId, level: number) {
   if (layer === 'radiation') return `${level.toFixed(2)} mSv`
-  if (layer === 'solar_storms') return `${level.toFixed(2)} mSv solar`
+  if (layer === 'solar_storms') return `${level.toFixed(1)} index`
   if (layer === 'micrometeorites') return `${level.toFixed(1)} hits/m2/d`
   if (layer === 'dust') return `${level.toFixed(1)} dust idx`
   if (layer === 'temperature') return `${Math.round(level)} K`
@@ -536,7 +539,7 @@ export function buildHazardCanvas(
     const anchorX = snap ? targetX * 0.82 + snap.x * 0.18 : targetX
     const anchorY = snap ? targetY * 0.82 + snap.y * 0.18 : targetY
     const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[layer] ?? [255, 255, 255])
-    const text = formatWeatherLabel(layer, entry.def.level)
+    const text = formatWeatherLabel(layer, entry.def.labelLevel ?? entry.def.level)
     const ink = `rgb(${cr},${cg},${cb})`
     const resolved = resolveLabelCenter(ctx, anchorX, anchorY, text, canvas.width, canvas.height, placedLabels)
     paintLabelHorizontal(ctx, resolved.layout, text, ink)
