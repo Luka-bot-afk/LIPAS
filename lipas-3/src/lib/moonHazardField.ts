@@ -9,32 +9,24 @@ const LAYER_UNITS: Partial<Record<HazardLayerId, string>> = {
   moonquakes: 'index',
 }
 
+/** Contour thresholds tuned to the demo scalar field below. */
 const CONTOUR_LEVELS: Record<string, number[]> = {
-  radiation: [0.05, 0.08],
-  solar_storms: [0.06],
-  micrometeorites: [2.0],
-  dust: [1.4],
+  radiation: [0.05, 0.08, 0.11],
+  solar_storms: [0.05, 0.08],
+  micrometeorites: [1.6, 2.2],
+  dust: [1.1, 1.5],
   temperature: [220],
   moonquakes: [1.1],
 }
 
 const LAYER_COLORS: Record<string, [number, number, number]> = {
-  radiation: [255, 55, 40],
-  solar_storms: [255, 95, 20],
-  micrometeorites: [255, 185, 30],
-  dust: [196, 150, 75],
-  temperature: [70, 175, 255],
-  moonquakes: [170, 95, 255],
+  radiation: [255, 58, 42],
+  solar_storms: [255, 118, 28],
+  micrometeorites: [255, 196, 40],
+  dust: [198, 158, 88],
+  temperature: [72, 175, 255],
+  moonquakes: [168, 98, 255],
 }
-
-const CONTOUR_LAYERS: HazardLayerId[] = [
-  'radiation',
-  'solar_storms',
-  'micrometeorites',
-  'dust',
-  'temperature',
-  'moonquakes',
-]
 
 type Splat = {
   lat: number
@@ -47,19 +39,16 @@ type Splat = {
 }
 
 const SURFACE_SPLATS: Splat[] = [
-  { lat: 14, lon: -8, radiusDeg: 22, layer: 'radiation', strength: 1 },
-  { lat: 2, lon: 18, radiusDeg: 18, layer: 'radiation', strength: 0.95 },
-  { lat: -16, lon: 6, radiusDeg: 15, layer: 'radiation', strength: 0.88 },
-  { lat: 28, lon: -32, radiusDeg: 16, layer: 'dust', strength: 0.92 },
-  { lat: -8, lon: 34, radiusDeg: 14, layer: 'dust', strength: 0.9 },
-  { lat: 10, lon: -42, radiusDeg: 13, layer: 'micrometeorites', strength: 0.9 },
-  { lat: -22, lon: -22, radiusDeg: 12, layer: 'micrometeorites', strength: 0.85 },
-  { lat: 20, lon: 28, radiusDeg: 15, layer: 'solar_storms', strength: 0.88 },
-  { lat: 44, lon: -120, radiusDeg: 14, layer: 'solar_storms', strength: 0.82 },
-  { lat: -35, lon: 142, radiusDeg: 13, layer: 'dust', strength: 0.86 },
-  { lat: 8, lon: 4, radiusDeg: 4.5, narrowDeg: 24, angleDeg: 72, layer: 'radiation', strength: 1 },
-  { lat: -4, lon: 22, radiusDeg: 3.5, narrowDeg: 21, angleDeg: 8, layer: 'dust', strength: 0.98 },
-  { lat: 18, lon: -28, radiusDeg: 3.2, narrowDeg: 20, angleDeg: 105, layer: 'micrometeorites', strength: 0.95 },
+  { lat: 14, lon: -8, radiusDeg: 20, layer: 'radiation', strength: 1 },
+  { lat: 2, lon: 18, radiusDeg: 17, layer: 'radiation', strength: 0.92 },
+  { lat: -16, lon: 6, radiusDeg: 14, layer: 'radiation', strength: 0.85 },
+  { lat: 28, lon: -32, radiusDeg: 15, layer: 'dust', strength: 0.9 },
+  { lat: -8, lon: 34, radiusDeg: 13, layer: 'dust', strength: 0.88 },
+  { lat: 10, lon: -42, radiusDeg: 12, layer: 'micrometeorites', strength: 0.88 },
+  { lat: -22, lon: -22, radiusDeg: 11, layer: 'micrometeorites', strength: 0.82 },
+  { lat: 20, lon: 28, radiusDeg: 14, layer: 'solar_storms', strength: 0.86 },
+  { lat: -30, lon: 118, radiusDeg: 13, layer: 'solar_storms', strength: 0.8 },
+  { lat: 8, lon: 4, radiusDeg: 4, narrowDeg: 22, angleDeg: 72, layer: 'radiation', strength: 1 },
 ]
 
 function wrapLon(lon: number) {
@@ -69,47 +58,66 @@ function wrapLon(lon: number) {
   return x
 }
 
+function dist2(lat: number, lon: number, cLat: number, cLon: number) {
+  const dLon = wrapLon(lon - cLon)
+  const dLat = lat - cLat
+  return dLat * dLat + dLon * dLon
+}
+
+function blob(lat: number, lon: number, cLat: number, cLon: number, spread: number) {
+  return Math.exp(-dist2(lat, lon, cLat, cLon) / spread)
+}
+
 function noise2(lat: number, lon: number, seed: number) {
   const x = Math.sin((lat + seed) * 0.11) * 43758.5453
   const y = Math.cos((wrapLon(lon) - seed * 7) * 0.09) * 24634.6345
-  return x - Math.floor(x) + (y - Math.floor(y)) * 0.5
+  return (x - Math.floor(x) + (y - Math.floor(y)) * 0.5) * 0.02
 }
 
-/** simHour = minutes ahead / 60 (0…24). */
+/** simHour = minutes ahead / 60 (0…24). Time shifts blob centers in degrees. */
 export function hazardScalar(layer: HazardLayerId, lat: number, lon: number, simHour: number): number {
-  const t = simHour / 24
-  const stormPulse = 0.55 + 0.45 * Math.sin(simHour * 0.45 + 0.4)
-  const lo = wrapLon(lon - simHour * 6)
+  const drift = simHour * 9 + Math.sin(simHour * 0.7) * 4
+  const pulse = 0.88 + 0.12 * Math.sin(simHour * 1.15 + 0.35)
   switch (layer) {
-    case 'radiation': {
-      const trench = Math.exp(-((lo - 60) ** 2) / 420)
-      const shard = Math.exp(-((lat + 18) ** 2 + (lo + 132) ** 2) / 95)
-      return 0.03 + trench * 0.09 * stormPulse + shard * 0.07 + noise2(lat, lo, 1) * 0.015
-    }
+    case 'radiation':
+      return (
+        0.028 +
+        pulse * 0.09 * blob(lat, lon, 14, -12 + drift, 520) +
+        0.075 * blob(lat, lon, -6, 28 + drift * 0.85, 480) +
+        0.055 * blob(lat, lon, 22, 95 + drift * 0.6, 620) +
+        noise2(lat, lon, 1)
+      )
     case 'solar_storms':
       return (
-        0.02 +
-        stormPulse * 0.12 * Math.max(0, Math.sin((lo + simHour * 12) * 0.04)) +
-        noise2(lat, lo, 2) * 0.02
+        0.025 +
+        pulse * 0.1 * blob(lat, lon, 8, 52 + drift * 1.1, 500) +
+        0.07 * blob(lat, lon, -18, -88 + drift, 560) +
+        0.05 * blob(lat, lon, 32, 150 + drift * 0.7, 700) +
+        noise2(lat, lon, 2)
       )
-    case 'micrometeorites': {
-      const passage = Math.exp(-((lat - 8) ** 2 + (lo - 24) ** 2) / 45)
-      const tail = Math.exp(-((lat + 30) ** 2 + (lo - 160) ** 2) / 60)
-      return 1.0 + passage * 2.2 + tail * 1.4 + noise2(lat, lo, 3) * 0.2
-    }
+    case 'micrometeorites':
+      return (
+        1.05 +
+        1.35 * blob(lat, lon, 6, 18 + drift * 0.9, 420) +
+        1.1 * blob(lat, lon, -24, -48 + drift, 500) +
+        0.9 * blob(lat, lon, 18, 132 + drift * 0.5, 550) +
+        noise2(lat, lon, 3) * 4
+      )
     case 'dust':
       return (
-        0.65 +
-        Math.exp(-((lat - 44) ** 2 + (lo + 19) ** 2) / 55) * 1.5 +
-        Math.exp(-((lat + 45) ** 2 + (lo - 178) ** 2) / 80) * 1.1 +
-        t * 0.35
+        0.72 +
+        0.55 * blob(lat, lon, 38, -24 + drift * 0.75, 580) +
+        0.48 * blob(lat, lon, -42, 62 + drift, 640) +
+        0.4 * blob(lat, lon, 5, -152 + drift * 0.65, 720) +
+        (simHour / 24) * 0.25 +
+        noise2(lat, lon, 4) * 3
       )
     case 'temperature': {
-      const day = Math.cos(((lo + simHour * 7.2) / 360) * Math.PI * 2)
-      return 190 + Math.max(0, day) * 90
+      const day = Math.cos(((wrapLon(lon + drift * 2) + 180) / 360) * Math.PI * 2)
+      return 195 + Math.max(0, day) * 85
     }
     case 'moonquakes':
-      return 0.5 + Math.exp(-((lat - 26) ** 2 + (lo - 3.6) ** 2) / 70) * 1.3
+      return 0.55 + 0.9 * blob(lat, lon, 26, 4 + drift * 0.4, 800) + noise2(lat, lon, 5) * 2
     default:
       return 0
   }
@@ -126,7 +134,7 @@ export function contourLevels(layer: HazardLayerId) {
 export function formatWeatherLabel(layer: HazardLayerId, level: number) {
   if (layerUnit(layer).includes('mSv')) return `${level.toFixed(2)} mSv`
   const unit = layerUnit(layer)
-  if (unit === 'index' || unit === 'K swing') return `${Math.round(level)}`
+  if (unit === 'index' || unit === 'K swing') return `${level.toFixed(1)}`
   return unit ? `${level} ${unit}` : String(level)
 }
 
@@ -147,13 +155,13 @@ function splatOnCanvas(
   pulse: number,
 ) {
   const [r, g, b] = LAYER_COLORS[splat.layer] ?? [255, 80, 60]
-  const lonShift = simHour * 6
+  const lonShift = simHour * 9
   const px = lonToPx(splat.lon + lonShift, width)
   const py = latToPy(splat.lat, height)
   const rx = (splat.radiusDeg / 180) * height * (splat.narrowDeg ? 0.42 : 1)
   const ryPx = ((splat.narrowDeg ?? splat.radiusDeg) / 180) * height
   const breath = 0.94 + 0.06 * Math.sin(pulse + splat.lon)
-  const alpha = Math.min(0.99, 0.55 + splat.strength * 0.28)
+  const alpha = Math.min(0.92, 0.45 + splat.strength * 0.32)
 
   const paint = (ox: number) => {
     ctx.save()
@@ -161,7 +169,7 @@ function splatOnCanvas(
     if (splat.angleDeg != null) ctx.rotate((splat.angleDeg * Math.PI) / 180)
     const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, Math.max(rx, ryPx) * breath)
     grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`)
-    grad.addColorStop(0.55, `rgba(${r},${g},${b},${alpha * 0.45})`)
+    grad.addColorStop(0.6, `rgba(${r},${g},${b},${alpha * 0.35})`)
     grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
     ctx.fillStyle = grad
     ctx.beginPath()
@@ -174,182 +182,144 @@ function splatOnCanvas(
   paint(width)
 }
 
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t
-}
-
-function lerpPt(
-  x0: number,
-  y0: number,
-  v0: number,
-  x1: number,
-  y1: number,
-  v1: number,
+/** Find latitude where scalar crosses level at fixed longitude (one branch). */
+function isoLatitudeAtLon(
+  layer: HazardLayerId,
   level: number,
-) {
-  const t = (level - v0) / (v1 - v0 || 1e-6)
-  return { x: lerp(x0, x1, t), y: lerp(y0, y1, t) }
+  lon: number,
+  simHour: number,
+  preferLat: number,
+): number | null {
+  const scan = (latMin: number, latMax: number) => {
+    const v0 = hazardScalar(layer, latMin, lon, simHour) - level
+    const v1 = hazardScalar(layer, latMax, lon, simHour) - level
+    if (v0 * v1 > 0) return null
+    let lo = latMin
+    let hi = latMax
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) / 2
+      const vm = hazardScalar(layer, mid, lon, simHour) - level
+      if (vm * v0 <= 0) hi = mid
+      else lo = mid
+    }
+    return (lo + hi) / 2
+  }
+  const north = scan(preferLat, 72)
+  if (north != null) return north
+  return scan(-72, preferLat)
 }
 
-/** Marching squares on an equirectangular scalar grid. */
-function drawContoursForLayer(
+/** Wrap-around isoline: one wavy contour per (layer, level) across all longitudes. */
+function drawGlobalIsoline(
   ctx: CanvasRenderingContext2D,
   layer: HazardLayerId,
   level: number,
   simHour: number,
   width: number,
   height: number,
-  cols: number,
-  rows: number,
-  labelSlots: { x: number; y: number }[],
+  preferLat: number,
 ) {
   const [cr, cg, cb] = LAYER_COLORS[layer] ?? [255, 80, 60]
-  const values = new Float32Array(cols * rows)
-  for (let j = 0; j < rows; j++) {
-    const lat = 90 - (j / (rows - 1)) * 180
-    for (let i = 0; i < cols; i++) {
-      const lon = -180 + (i / cols) * 360
-      values[j * cols + i] = hazardScalar(layer, lat, lon, simHour)
-    }
+  const pts: { x: number; y: number }[] = []
+  for (let lon = -180; lon <= 180; lon += 2.25) {
+    const lat = isoLatitudeAtLon(layer, level, lon, simHour, preferLat)
+    if (lat == null) continue
+    pts.push({ x: lonToPx(lon, width), y: latToPy(lat, height) })
   }
-  const smooth = new Float32Array(values.length)
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      let s = 0
-      let n = 0
-      for (let dj = -1; dj <= 1; dj++) {
-        for (let di = -1; di <= 1; di++) {
-          const jj = Math.min(rows - 1, Math.max(0, j + dj))
-          const ii = (i + di + cols) % cols
-          s += values[jj * cols + ii]
-          n++
-        }
-      }
-      smooth[j * cols + i] = s / n
-    }
+  if (pts.length < 4) return pts
+
+  const stroke = () => {
+    ctx.beginPath()
+    ctx.moveTo(pts[0].x, pts[0].y)
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y)
+    ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.94)`
+    ctx.lineWidth = 2.4
+    ctx.lineJoin = 'round'
+    ctx.lineCap = 'round'
+    ctx.stroke()
   }
-
-  ctx.beginPath()
-  let labelCandidate: { x: number; y: number; score: number } | null = null
-
-  for (let j = 0; j < rows - 1; j++) {
-    for (let i = 0; i < cols - 1; i++) {
-      const x0 = (i / (cols - 1)) * width
-      const x1 = ((i + 1) / (cols - 1)) * width
-      const y0 = (j / (rows - 1)) * height
-      const y1 = ((j + 1) / (rows - 1)) * height
-      const v00 = smooth[j * cols + i]
-      const v10 = smooth[j * cols + i + 1]
-      const v11 = smooth[(j + 1) * cols + i + 1]
-      const v01 = smooth[(j + 1) * cols + i]
-      let idx = 0
-      if (v00 >= level) idx |= 1
-      if (v10 >= level) idx |= 2
-      if (v11 >= level) idx |= 4
-      if (v01 >= level) idx |= 8
-      if (idx === 0 || idx === 15) continue
-
-      const seg: { x: number; y: number }[] = []
-      const push = (a: { x: number; y: number }, b: { x: number; y: number }) => {
-        seg.push(a, b)
-      }
-      const top = lerpPt(x0, y0, v00, x1, y0, v10, level)
-      const right = lerpPt(x1, y0, v10, x1, y1, v11, level)
-      const bottom = lerpPt(x1, y1, v11, x0, y1, v01, level)
-      const left = lerpPt(x0, y1, v01, x0, y0, v00, level)
-
-      switch (idx) {
-        case 1:
-        case 14:
-          push(left, top)
-          break
-        case 2:
-        case 13:
-          push(top, right)
-          break
-        case 3:
-        case 12:
-          push(left, right)
-          break
-        case 4:
-        case 11:
-          push(right, bottom)
-          break
-        case 6:
-        case 9:
-          push(top, bottom)
-          break
-        case 7:
-        case 8:
-          push(left, bottom)
-          break
-        case 5:
-          push(top, right)
-          push(left, bottom)
-          break
-        case 10:
-          push(left, top)
-          push(right, bottom)
-          break
-        default:
-          break
-      }
-
-      for (let s = 0; s < seg.length; s += 2) {
-        const a = seg[s]
-        const b = seg[s + 1]
-        if (!a || !b) continue
-        ctx.moveTo(a.x, a.y)
-        ctx.lineTo(b.x, b.y)
-        const mx = (a.x + b.x) / 2
-        const my = (a.y + b.y) / 2
-        const score = Math.hypot(mx - width / 2, my - height / 2)
-        if (!labelCandidate || score > labelCandidate.score) {
-          labelCandidate = { x: mx, y: my, score }
-        }
-      }
-    }
-  }
-
-  ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.92)`
-  ctx.lineWidth = 1.6
-  ctx.lineJoin = 'round'
-  ctx.stroke()
-
-  if (labelCandidate) {
-    let ok = true
-    for (const slot of labelSlots) {
-      if (Math.hypot(slot.x - labelCandidate.x, slot.y - labelCandidate.y) < 56) {
-        ok = false
-        break
-      }
-    }
-    if (ok) {
-      labelSlots.push({ x: labelCandidate.x, y: labelCandidate.y })
-      paintContourLabel(
-        ctx,
-        formatWeatherLabel(layer, level),
-        labelCandidate.x + 6,
-        labelCandidate.y - 4,
-        `rgb(${cr},${cg},${cb})`,
-      )
-    }
-  }
+  stroke()
+  ctx.save()
+  ctx.translate(-width, 0)
+  stroke()
+  ctx.restore()
+  ctx.save()
+  ctx.translate(width, 0)
+  stroke()
+  ctx.restore()
+  return pts
 }
+
+const CONTOUR_STYLE: { layer: HazardLayerId; level: number; preferLat: number }[] = [
+  { layer: 'radiation', level: 0.05, preferLat: 16 },
+  { layer: 'radiation', level: 0.08, preferLat: -4 },
+  { layer: 'radiation', level: 0.11, preferLat: 28 },
+  { layer: 'solar_storms', level: 0.05, preferLat: 10 },
+  { layer: 'solar_storms', level: 0.08, preferLat: -14 },
+  { layer: 'micrometeorites', level: 1.6, preferLat: 8 },
+  { layer: 'micrometeorites', level: 2.2, preferLat: -20 },
+  { layer: 'dust', level: 1.1, preferLat: 34 },
+  { layer: 'dust', level: 1.5, preferLat: -36 },
+]
 
 function paintContourLabel(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
   y: number,
-  ink = '#fff8f2',
+  ink: string,
 ) {
-  ctx.font = '600 14px IBM Plex Mono, ui-monospace, monospace'
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)'
-  ctx.lineWidth = 3.5
+  ctx.font = '700 24px IBM Plex Mono, ui-monospace, monospace'
+  const w = ctx.measureText(text).width
+  const padX = 8
+  const padY = 5
+  const boxH = 28
+  ctx.fillStyle = 'rgba(4, 6, 10, 0.82)'
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.roundRect(x - padX, y - boxH + padY, w + padX * 2, boxH, 6)
+  ctx.fill()
+  ctx.stroke()
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)'
+  ctx.lineWidth = 4
   ctx.strokeText(text, x, y)
   ctx.fillStyle = ink
   ctx.fillText(text, x, y)
+}
+
+/** Labels anchored on the near-side disk (shift with timeline drift). */
+const FACE_LABELS: { layer: HazardLayerId; level: number; lon: number; lat: number }[] = [
+  { layer: 'radiation', level: 0.05, lon: 6, lat: 16 },
+  { layer: 'radiation', level: 0.08, lon: 32, lat: -2 },
+  { layer: 'radiation', level: 0.11, lon: -18, lat: 24 },
+  { layer: 'solar_storms', level: 0.05, lon: -28, lat: 8 },
+  { layer: 'solar_storms', level: 0.08, lon: 48, lat: -16 },
+  { layer: 'micrometeorites', level: 1.6, lon: 14, lat: -22 },
+  { layer: 'micrometeorites', level: 2.2, lon: -42, lat: -8 },
+  { layer: 'dust', level: 1.1, lon: -8, lat: 30 },
+  { layer: 'dust', level: 1.5, lon: 38, lat: -32 },
+]
+
+function paintFaceLabels(
+  ctx: CanvasRenderingContext2D,
+  layers: Record<HazardLayerId, boolean>,
+  simHour: number,
+  width: number,
+  height: number,
+) {
+  const labelLonShift = simHour * 2.4
+  for (const tag of FACE_LABELS) {
+    if (!layers[tag.layer]) continue
+    const [cr, cg, cb] = LAYER_COLORS[tag.layer] ?? [255, 255, 255]
+    const x = lonToPx(tag.lon + labelLonShift, width)
+    const y = latToPy(tag.lat, height)
+    const text = formatWeatherLabel(tag.layer, tag.level)
+    paintContourLabel(ctx, text, x, y, `rgb(${cr},${cg},${cb})`)
+    if (tag.lon > 120) {
+      paintContourLabel(ctx, text, x - width, y, `rgb(${cr},${cg},${cb})`)
+    }
+  }
 }
 
 type CanvasPack = { canvas: HTMLCanvasElement; textureKey: string }
@@ -369,31 +339,27 @@ export function buildHazardCanvas(
   const active = (Object.keys(layers) as HazardLayerId[]).filter((k) => layers[k])
   ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-  const pulse = simHour
   for (const splat of SURFACE_SPLATS) {
     if (!layers[splat.layer]) continue
-    splatOnCanvas(ctx, splat, simHour, canvas.width, canvas.height, pulse)
+    splatOnCanvas(ctx, splat, simHour, canvas.width, canvas.height, simHour)
   }
 
-  const labelSlots: { x: number; y: number }[] = []
-  const cols = 120
-  const rows = 60
-  for (const layer of CONTOUR_LAYERS) {
-    if (!layers[layer]) continue
-    for (const level of CONTOUR_LEVELS[layer] ?? []) {
-      drawContoursForLayer(
-        ctx,
-        layer,
-        level,
-        simHour,
-        canvas.width,
-        canvas.height,
-        cols,
-        rows,
-        labelSlots,
-      )
-    }
+  for (const spec of CONTOUR_STYLE) {
+    if (!layers[spec.layer]) continue
+    if (!CONTOUR_LEVELS[spec.layer]?.includes(spec.level)) continue
+    drawGlobalIsoline(ctx, spec.layer, spec.level, simHour, canvas.width, canvas.height, spec.preferLat)
+    drawGlobalIsoline(
+      ctx,
+      spec.layer,
+      spec.level,
+      simHour,
+      canvas.width,
+      canvas.height,
+      -spec.preferLat * 0.65,
+    )
   }
+
+  paintFaceLabels(ctx, layers, simHour, canvas.width, canvas.height)
 
   return { canvas, textureKey: `${simMinutes}-${active.join(',')}` }
 }

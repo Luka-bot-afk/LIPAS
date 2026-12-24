@@ -95,38 +95,40 @@
 
 .moon-right-timeline {
   position: absolute;
-  top: 72px;
+  top: 64px;
   right: 12px;
   bottom: 24px;
-  width: 52px;
+  width: min(128px, 20vw);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 10px 8px;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 10px;
   border-radius: 16px;
   z-index: 9;
 }
 
 .moon-tl-date {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text);
-  max-height: 42%;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f5f8fc;
   text-align: center;
-  line-height: 1.25;
+  line-height: 1.35;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: rgba(6, 10, 16, 0.82);
+  border: 1px solid rgba(232, 238, 248, 0.14);
+  white-space: nowrap;
 }
 
 .moon-tl-ahead {
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--muted);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+  text-align: center;
 }
 
 .moon-tl-range-wrap {
