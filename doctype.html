@@ -362,11 +362,27 @@
             max-width: 100%;
             overflow-x: hidden;
         }
+        .location-header-wrap {
+            position: relative;
+            margin-bottom: 15px;
+            border-radius: 20px;
+            overflow: hidden;
+            min-height: 108px;
+            display: grid;
+            place-items: center;
+            padding: 22px 16px;
+            background:
+                linear-gradient(180deg, rgba(7, 8, 12, 0.25), rgba(7, 8, 12, 0.82)),
+                url('assets/ui/moon.jpg') center / cover no-repeat;
+        }
         .location-header {
             text-align: center;
             font-size: 36px;
             font-weight: bold;
-            margin-bottom: 15px;
+            margin: 0;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+            position: relative;
+            z-index: 1;
         }
         .cycle-info {
             text-align: center;
@@ -2510,7 +2526,9 @@
                     <input id="c-lat" type="number" value="0" />
                     <input id="c-lon" type="number" value="0" />
                 </div>
-                <div class="location-header" id="locationName">Equatorial reference</div>
+                <div class="location-header-wrap" id="locationHeaderWrap">
+                    <div class="location-header" id="locationName">Equatorial reference</div>
+                </div>
                 <div class="cycle-info" id="cycleInfo">Mercury magnetosphere</div>
                 <div class="current-conditions" id="currentConditions">Information is loading…</div>
                 <div class="dynamic-alert" id="dynamicAlert">Loading data…</div>
@@ -4578,6 +4596,14 @@
                 window._topoLocIdx = idx;
                 const loc = LOCS[idx] || LOCS[0];
                 document.getElementById('locationName').innerText = LOCS[idx] ? LOCS[idx].name : 'Unknown';
+                const hero = document.getElementById('locationHeaderWrap');
+                if (hero && loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
+                    const x = ((loc.lon + 180) / 360) * 100;
+                    const y = ((90 - loc.lat) / 180) * 100;
+                    hero.style.backgroundImage =
+                        `linear-gradient(180deg, rgba(7, 8, 12, 0.25), rgba(7, 8, 12, 0.82)), url('assets/ui/moon.jpg')`;
+                    hero.style.backgroundPosition = `${x}% ${y}%`;
+                }
                 initTopoMap(idx, { name: loc.name, lat: loc.lat, lon: loc.lon, type: LOC_TYPES[idx] || 'highland' });
                 if (!(document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY)) {
                     document.getElementById('cycleInfo').innerText = (idx === 0)

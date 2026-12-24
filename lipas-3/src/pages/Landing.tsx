@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import './Landing.css'
 
+const UI_BASE = import.meta.env.BASE_URL
+
 export function Landing() {
   return (
     <div className="landing lipas-landing">
@@ -10,8 +12,8 @@ export function Landing() {
           <span>3</span>
         </Link>
         <nav className="nav-links" aria-label="Primary">
-          <Link to="/command">Globe</Link>
-          <Link to="/command">Forecast</Link>
+          <Link to="/moon">Globe</Link>
+          <Link to="/moon">Forecast</Link>
         </nav>
       </header>
 
@@ -29,20 +31,20 @@ export function Landing() {
             Radiation, dust, solar wind, and the quiet windows between them. One console for the Moon and Earth.
           </p>
           <div className="cta-row">
-            <Link className="btn btn-primary" to="/command">
-              Start your forecast
+            <Link className="btn btn-primary" to="/moon">
+              Open dashboard
             </Link>
-            <Link className="btn btn-ghost" to="/command">
-              View the globe
+            <Link className="btn btn-ghost" to="/moon">
+              View the moon globe
             </Link>
           </div>
           <nav className="wordmarks" aria-label="Worlds">
-            <Link to="/command">
-              <img src="/ui/moon.jpg" alt="" />
+            <Link to="/moon">
+              <img src={`${UI_BASE}ui/moon.jpg`} alt="" />
               Moon
             </Link>
             <Link to="/command">
-              <img src="/ui/earth.jpg" alt="" />
+              <img src={`${UI_BASE}ui/earth.jpg`} alt="" />
               Earth
             </Link>
           </nav>
@@ -50,7 +52,7 @@ export function Landing() {
 
         <div className="orb" aria-hidden="true">
           <div className="orb-glow" />
-          <img src="/ui/moon.jpg" alt="" />
+          <img src={`${UI_BASE}ui/moon.jpg`} alt="" />
           <div className="glass-stat a">
             <div className="k">Worlds</div>
             <div className="n">2</div>
@@ -117,10 +119,10 @@ export function Landing() {
         <div className="world-grid">
           <Link
             className="world moon glass"
-            to="/command"
+            to="/moon"
             style={{
               backgroundImage:
-                "linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url('/ui/moon.jpg')",
+                `linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url('${UI_BASE}ui/moon.jpg')`,
             }}
           >
             <div className="k">Surface</div>
@@ -132,7 +134,7 @@ export function Landing() {
             to="/command"
             style={{
               backgroundImage:
-                "linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.68)),url('/ui/earth.jpg')",
+                `linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.68)),url('${UI_BASE}ui/earth.jpg')`,
             }}
           >
             <div className="k">Launch and orbit</div>
@@ -143,8 +145,8 @@ export function Landing() {
 
         <footer className="footer">
           <div>
-            <Link to="/command">Moon</Link>
-            <Link to="/command">Globe</Link>
+            <Link to="/moon">Moon</Link>
+            <Link to="/moon">Open dashboard</Link>
             <Link to="/command">Earth</Link>
           </div>
           <div>© 2026 LIPAS Research</div>
