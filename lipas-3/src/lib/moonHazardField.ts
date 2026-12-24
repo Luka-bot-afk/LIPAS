@@ -49,11 +49,11 @@ const HAZARD_BLOBS: BlobDef[] = [
   { layer: 'solar_storms', level: 0.05, lat: -16, lon: -82, drift: 9, spread: 500, amp: 0.088, floor: 0.025 },
   { layer: 'micrometeorites', level: 1.6, lat: 5, lon: 16, drift: 8, spread: 400, amp: 1.32, floor: 1.05, label: true },
   { layer: 'micrometeorites', level: 2.2, lat: 5, lon: 16, drift: 8, spread: 400, amp: 1.32, floor: 1.05 },
-  { layer: 'micrometeorites', level: 1.6, lat: -22, lon: -44, drift: 8.5, spread: 460, amp: 1.15, floor: 1.05, label: true },
+  { layer: 'micrometeorites', level: 1.6, lat: -22, lon: -44, drift: 8.5, spread: 460, amp: 1.15, floor: 1.05 },
   { layer: 'dust', level: 1.1, lat: 36, lon: -22, drift: 7, spread: 540, amp: 0.58, floor: 0.72, label: true },
   { layer: 'dust', level: 1.5, lat: 36, lon: -22, drift: 7, spread: 540, amp: 0.58, floor: 0.72 },
   { layer: 'dust', level: 1.1, lat: -38, lon: 58, drift: 7.2, spread: 580, amp: 0.52, floor: 0.72 },
-  { layer: 'radiation', level: 0.05, lat: -18, lon: -48, drift: 8, spread: 440, amp: 0.08, floor: 0.028, label: true },
+  { layer: 'radiation', level: 0.05, lat: -18, lon: -48, drift: 8, spread: 440, amp: 0.08, floor: 0.028 },
   { layer: 'micrometeorites', level: 1.6, lat: 22, lon: -28, drift: 7, spread: 420, amp: 1.2, floor: 1.05 },
   { layer: 'dust', level: 1.1, lat: 8, lon: 42, drift: 6.5, spread: 520, amp: 0.5, floor: 0.72, label: true },
 ]
@@ -186,7 +186,8 @@ function paintClosedBlob(
   const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 80, 60])
   const pulse = 0.78 + 0.22 * Math.sin(simHour * 1.25 + def.lat * 0.05)
   const fillA = (0.32 + (def.level > 1 ? 0.08 : 0.12)) * pulse
-  const lineW = Math.max(0.62, 1.06 - (simHour / 24) * 0.38)
+  const tLine = Math.min(1, simHour / 24)
+  const lineW = 0.75 + 2.45 * (1 - tLine)
 
   const draw = (ox: number) => {
     ctx.beginPath()
@@ -195,13 +196,67 @@ function paintClosedBlob(
     ctx.closePath()
     ctx.fillStyle = `rgba(${cr},${cg},${cb},${fillA})`
     ctx.fill()
-    ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.97)`
+    ctx.strokeStyle = `rgba(${cr},${cg},${cb},${0.98 - tLine * 0.22})`
     ctx.lineWidth = lineW
     ctx.stroke()
   }
   draw(0)
   draw(-width)
   draw(width)
+}
+
+const LAYER_LABEL_SLOTS: Partial<Record<HazardLayerId, { lat: number; lon: number }>> = {
+  dust: { lat: 11, lon: -10 },
+  micrometeorites: { lat: -9, lon: 11 },
+  solar_storms: { lat: 3, lon: -13 },
+  radiation: { lat: -5, lon: 4 },
+}
+
+function layerLabelPx(layer: HazardLayerId, width: number, height: number) {
+  const slot = LAYER_LABEL_SLOTS[layer] ?? { lat: 0, lon: 0 }
+  return { x: lonToPx(slot.lon, width), y: latToPy(slot.lat, height) }
+}
+
+function diskEllipse(width: number, height: number) {
+  return { cx: width * 0.5, cy: height * 0.5, rx: width * 0.24, ry: height * 0.26 }
+}
+
+function insideEllipse(px: number, py: number, e: { cx: number; cy: number; rx: number; ry: number }, inset: number) {
+  const rx = Math.max(8, e.rx - inset)
+  const ry = Math.max(8, e.ry - inset)
+  const dx = (px - e.cx) / rx
+  const dy = (py - e.cy) / ry
+  return dx * dx + dy * dy <= 1
+}
+
+function labelBoxInsideDisk(
+  x: number,
+  y: number,
+  boxW: number,
+  boxH: number,
+  width: number,
+  height: number,
+) {
+  const e = diskEllipse(width, height)
+  const inset = 16
+  const top = y - boxH + 6
+  const corners = () => [
+    [x, top],
+    [x + boxW, top],
+    [x, top + boxH],
+    [x + boxW, top + boxH],
+  ]
+
+  let bcx = x + boxW / 2
+  let bcy = top + boxH / 2
+  for (let i = 0; i < 48; i++) {
+    if (corners().every(([px, py]) => insideEllipse(px, py, e, inset))) break
+    bcx += (e.cx - bcx) * 0.18
+    bcy += (e.cy - bcy) * 0.18
+    x = bcx - boxW / 2
+    y = bcy - boxH / 2 + 6
+  }
+  return { x, y, top: y - boxH + 6 }
 }
 
 function paintLabelAt(
@@ -219,42 +274,49 @@ function paintLabelAt(
   const boxH = 28
   let x = cx - boxW / 2
   let y = cy - 4
-  const margin = 4
-  x = Math.max(margin, Math.min(width - boxW - margin, x))
-  y = Math.max(boxH, Math.min(height - margin, y))
+  const fitted = labelBoxInsideDisk(x, y, boxW, boxH, width, height)
+  x = fitted.x
+  y = fitted.y
+  let top = fitted.top
 
-  const drawOne = (ox: number) => {
-    const lx = x + ox
-    if (lx + boxW < -40 || lx > width + 40) return
-    ctx.fillStyle = 'rgba(4, 6, 10, 0.9)'
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.roundRect(lx, y - boxH + 6, boxW, boxH, 6)
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = ink
-    ctx.fillText(text, lx + 8, y)
-  }
-  drawOne(0)
-  drawOne(-width)
-  drawOne(width)
+  const minX = lonToPx(-14, width) + 6
+  const maxX = lonToPx(14, width) - boxW - 6
+  const minTop = latToPy(24, height) + 6
+  const maxTop = latToPy(-22, height) - boxH - 6
+  x = Math.max(minX, Math.min(maxX, x))
+  top = Math.max(minTop, Math.min(maxTop, top))
+  y = top + boxH - 6
+
+  const lx = x
+  if (lx + boxW < 0 || lx > width) return
+  ctx.fillStyle = 'rgba(4, 6, 10, 0.9)'
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.roundRect(lx, top, boxW, boxH, 6)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = ink
+  ctx.fillText(text, lx + 8, y)
 }
 
 function paintBlobLabel(
   ctx: CanvasRenderingContext2D,
   def: BlobDef,
-  pts: { x: number; y: number }[],
+  cLon: number,
+  _pts: { x: number; y: number }[],
   simHour: number,
   width: number,
   height: number,
 ) {
   if (!def.label) return
   const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 255, 255])
-  const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length
-  const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length
+  const anchor = layerLabelPx(def.layer, width, height)
+  const ax = anchor.x
+  const ay = anchor.y
+  void cLon
   const text = formatWeatherLabel(def.layer, def.level)
-  paintLabelAt(ctx, text, cx, cy, `rgb(${cr},${cg},${cb})`, width, height)
+  paintLabelAt(ctx, text, ax, ay, `rgb(${cr},${cg},${cb})`, width, height)
 }
 
 type CanvasPack = { canvas: HTMLCanvasElement; textureKey: string }
@@ -278,20 +340,21 @@ export function buildHazardCanvas(
     (a, b) => DRAW_ORDER.indexOf(a.layer) - DRAW_ORDER.indexOf(b.layer),
   )
 
-  const painted: { x: number; y: number; layer: HazardLayerId }[] = []
-
   for (const def of blobs) {
     const cLon = blobLongitude(def, simHour)
     const pts = radialContourPolygon(def, def.lat, cLon, simHour, canvas.width, canvas.height)
     if (!pts || pts.length < 8) continue
-
-    const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length
-    const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length
-    if (painted.some((p) => p.layer === def.layer && Math.hypot(p.x - cx, p.y - cy) < 28)) continue
-    if (def.label) painted.push({ x: cx, y: cy, layer: def.layer })
-
     paintClosedBlob(ctx, def, pts, simHour, canvas.width)
-    paintBlobLabel(ctx, def, pts, simHour, canvas.width, canvas.height)
+  }
+
+  const LABEL_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation']
+  for (const layer of LABEL_ORDER) {
+    if (!layers[layer]) continue
+    const def = blobs.find((b) => b.layer === layer && b.label)
+    if (!def) continue
+    const cLon = blobLongitude(def, simHour)
+  const pts = radialContourPolygon(def, def.lat, cLon, simHour, canvas.width, canvas.height) ?? []
+  paintBlobLabel(ctx, def, cLon, pts, simHour, canvas.width, canvas.height)
   }
 
   return { canvas, textureKey: `${simMinutes}-${active.join(',')}` }
