@@ -48,7 +48,7 @@ type RegionDef = {
 
 /** Irregular hazard regions — several per layer, overlapping centers, spread in lon. */
 const HAZARD_REGIONS: RegionDef[] = [
-  { id: 'dust-a', layer: 'dust', level: 1.1, lat: 14, lon: -14, spreadLat: 380, spreadLon: 520, amp: 0.62, floor: 0.68, harm: [0.42, 0.3, 0.18, 0.12], phase: 0.4, elongLon: 1.0, armLat: 8, armLon: 22 },
+  { id: 'dust-a', layer: 'dust', level: 1.1, lat: 14, lon: -14, spreadLat: 380, spreadLon: 520, amp: 0.62, floor: 0.68, harm: [0.42, 0.3, 0.18, 0.12], phase: 0.4, elongLon: 1.0, armLat: 8, armLon: 22, label: true },
   { id: 'dust-b', layer: 'dust', level: 1.1, lat: -10, lon: 18, spreadLat: 360, spreadLon: 540, amp: 0.55, floor: 0.68, harm: [0.38, 0.32, 0.2, 0.1], phase: 1.3, elongLon: 1.0, armLat: -12, armLon: -20 },
   { id: 'dust-c', layer: 'dust', level: 1.1, lat: 22, lon: -52, spreadLat: 400, spreadLon: 620, amp: 0.5, floor: 0.68, harm: [0.45, 0.28, 0.16, 0.11], phase: 2.2, elongLon: 1.0 },
   { id: 'dust-d', layer: 'dust', level: 1.5, lat: -6, lon: 8, spreadLat: 280, spreadLon: 400, amp: 0.48, floor: 0.68, harm: [0.36, 0.34, 0.14, 0.1], phase: 0.9, elongLon: 1.0 },
