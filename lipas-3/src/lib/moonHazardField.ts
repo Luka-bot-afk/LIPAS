@@ -27,61 +27,72 @@ const LAYER_COLORS: Record<string, [number, number, number]> = {
   moonquakes: [168, 98, 255],
 }
 
-const DISPLAY_LEVEL: Partial<Record<HazardLayerId, number>> = {
-  radiation: 0.05,
-  solar_storms: 0.05,
-  micrometeorites: 1.6,
-  dust: 1.1,
-}
-
-const FIELD_THRESH: Partial<Record<HazardLayerId, number>> = {
-  radiation: 0.34,
-  solar_storms: 0.36,
-  micrometeorites: 0.38,
-  dust: 0.4,
-}
-
-type Seed = {
+type RegionDef = {
+  id: string
   layer: HazardLayerId
+  level: number
   lat: number
   lon: number
+  spreadLat: number
+  spreadLon: number
   amp: number
-  rLat: number
-  rLon: number
-  drift: number
+  floor: number
+  harm: [number, number, number, number]
+  phase: number
+  elongLon: number
+  armLat?: number
+  armLon?: number
+  label?: boolean
 }
 
-/** Tight knots: several per layer; overlapping centers → merged weird iso-blobs. */
-const FIELD_SEEDS: Seed[] = [
-  { layer: 'dust', lat: 18, lon: -48, amp: 0.55, rLat: 95, rLon: 140, drift: 11 },
-  { layer: 'dust', lat: 8, lon: -22, amp: 0.48, rLat: 75, rLon: 110, drift: 9 },
-  { layer: 'dust', lat: -4, lon: 6, amp: 0.52, rLat: 88, rLon: 130, drift: 10 },
-  { layer: 'dust', lat: -22, lon: 34, amp: 0.44, rLat: 82, rLon: 155, drift: 8 },
-  { layer: 'dust', lat: 12, lon: 118, amp: 0.4, rLat: 90, rLon: 120, drift: 12 },
-  { layer: 'dust', lat: -30, lon: -118, amp: 0.38, rLat: 85, rLon: 135, drift: 7 },
-  { layer: 'micrometeorites', lat: 10, lon: -12, amp: 0.58, rLat: 72, rLon: 125, drift: 10 },
-  { layer: 'micrometeorites', lat: -6, lon: 18, amp: 0.52, rLat: 80, rLon: 145, drift: 9 },
-  { layer: 'micrometeorites', lat: 20, lon: 42, amp: 0.46, rLat: 70, rLon: 160, drift: 11 },
-  { layer: 'micrometeorites', lat: -18, lon: -38, amp: 0.5, rLat: 78, rLon: 130, drift: 8 },
-  { layer: 'micrometeorites', lat: 4, lon: -132, amp: 0.42, rLat: 86, rLon: 118, drift: 13 },
-  { layer: 'solar_storms', lat: 6, lon: -8, amp: 0.5, rLat: 80, rLon: 135, drift: 10 },
-  { layer: 'solar_storms', lat: -12, lon: 22, amp: 0.48, rLat: 88, rLon: 150, drift: 9 },
-  { layer: 'solar_storms', lat: 16, lon: -42, amp: 0.44, rLat: 76, rLon: 142, drift: 11 },
-  { layer: 'solar_storms', lat: -28, lon: 98, amp: 0.4, rLat: 92, rLon: 128, drift: 12 },
-  { layer: 'solar_storms', lat: 2, lon: 128, amp: 0.38, rLat: 84, rLon: 125, drift: 8 },
-  { layer: 'radiation', lat: 2, lon: 0, amp: 0.54, rLat: 74, rLon: 128, drift: 10 },
-  { layer: 'radiation', lat: -8, lon: -18, amp: 0.5, rLat: 82, rLon: 140, drift: 9 },
-  { layer: 'radiation', lat: 14, lon: 28, amp: 0.46, rLat: 78, rLon: 152, drift: 11 },
-  { layer: 'radiation', lat: -20, lon: -58, amp: 0.42, rLat: 86, rLon: 138, drift: 7 },
-  { layer: 'radiation', lat: 6, lon: -108, amp: 0.4, rLat: 80, rLon: 122, drift: 12 },
+/** Irregular hazard regions — several per layer, overlapping centers, spread in lon. */
+const HAZARD_REGIONS: RegionDef[] = [
+  { id: 'dust-a', layer: 'dust', level: 1.1, lat: 14, lon: -14, spreadLat: 380, spreadLon: 520, amp: 0.62, floor: 0.68, harm: [0.42, 0.3, 0.18, 0.12], phase: 0.4, elongLon: 1.75, armLat: 8, armLon: 22, label: true },
+  { id: 'dust-b', layer: 'dust', level: 1.1, lat: -10, lon: 18, spreadLat: 360, spreadLon: 540, amp: 0.55, floor: 0.68, harm: [0.38, 0.32, 0.2, 0.1], phase: 1.3, elongLon: 1.9, armLat: -12, armLon: -20, label: true },
+  { id: 'dust-c', layer: 'dust', level: 1.1, lat: 22, lon: -52, spreadLat: 400, spreadLon: 620, amp: 0.5, floor: 0.68, harm: [0.45, 0.28, 0.16, 0.11], phase: 2.2, elongLon: 2.0, label: true },
+  { id: 'dust-d', layer: 'dust', level: 1.5, lat: -6, lon: 8, spreadLat: 280, spreadLon: 400, amp: 0.48, floor: 0.68, harm: [0.36, 0.34, 0.14, 0.1], phase: 0.9, elongLon: 1.65 },
+  { id: 'dust-e', layer: 'dust', level: 1.1, lat: -24, lon: 108, spreadLat: 420, spreadLon: 680, amp: 0.44, floor: 0.68, harm: [0.4, 0.26, 0.18, 0.12], phase: 3.1, elongLon: 2.1 },
+  { id: 'dust-f', layer: 'dust', level: 1.1, lat: 6, lon: -112, spreadLat: 410, spreadLon: 650, amp: 0.42, floor: 0.68, harm: [0.44, 0.24, 0.15, 0.1], phase: 1.8, elongLon: 1.95 },
+
+  { id: 'micro-a', layer: 'micrometeorites', level: 1.6, lat: 8, lon: -4, spreadLat: 340, spreadLon: 500, amp: 1.3, floor: 1.0, harm: [0.4, 0.3, 0.18, 0.11], phase: 0.6, elongLon: 1.8, armLat: 14, armLon: 30, label: true },
+  { id: 'micro-b', layer: 'micrometeorites', level: 1.6, lat: -14, lon: 24, spreadLat: 360, spreadLon: 530, amp: 1.18, floor: 1.0, harm: [0.44, 0.28, 0.2, 0.1], phase: 1.7, elongLon: 1.95, armLat: 6, armLon: -18, label: true },
+  { id: 'micro-c', layer: 'micrometeorites', level: 1.6, lat: 18, lon: -48, spreadLat: 380, spreadLon: 580, amp: 1.08, floor: 1.0, harm: [0.38, 0.34, 0.16, 0.12], phase: 2.5, elongLon: 2.05, label: true },
+  { id: 'micro-d', layer: 'micrometeorites', level: 2.2, lat: 8, lon: -4, spreadLat: 240, spreadLon: 360, amp: 1.05, floor: 1.0, harm: [0.42, 0.26, 0.14, 0.1], phase: 1.1, elongLon: 1.55 },
+  { id: 'micro-e', layer: 'micrometeorites', level: 1.6, lat: -20, lon: -95, spreadLat: 400, spreadLon: 640, amp: 1.02, floor: 1.0, harm: [0.4, 0.3, 0.15, 0.09], phase: 3.3, elongLon: 2.0 },
+  { id: 'micro-f', layer: 'micrometeorites', level: 1.6, lat: 4, lon: 118, spreadLat: 390, spreadLon: 620, amp: 0.98, floor: 1.0, harm: [0.36, 0.32, 0.17, 0.11], phase: 2.9, elongLon: 1.85 },
+
+  { id: 'solar-a', layer: 'solar_storms', level: 0.05, lat: 6, lon: 2, spreadLat: 350, spreadLon: 510, amp: 0.1, floor: 0.022, harm: [0.44, 0.3, 0.2, 0.12], phase: 0.5, elongLon: 1.85, armLat: -10, armLon: 24, label: true },
+  { id: 'solar-b', layer: 'solar_storms', level: 0.05, lat: -12, lon: -22, spreadLat: 370, spreadLon: 540, amp: 0.092, floor: 0.022, harm: [0.4, 0.34, 0.18, 0.1], phase: 1.6, elongLon: 2.0, armLat: 12, armLon: -16, label: true },
+  { id: 'solar-c', layer: 'solar_storms', level: 0.05, lat: 16, lon: 32, spreadLat: 360, spreadLon: 560, amp: 0.086, floor: 0.022, harm: [0.46, 0.28, 0.16, 0.11], phase: 2.4, elongLon: 1.9, label: true },
+  { id: 'solar-d', layer: 'solar_storms', level: 0.08, lat: 6, lon: 2, spreadLat: 260, spreadLon: 380, amp: 0.084, floor: 0.022, harm: [0.38, 0.32, 0.14, 0.1], phase: 1.0, elongLon: 1.6 },
+  { id: 'solar-e', layer: 'solar_storms', level: 0.05, lat: -22, lon: 102, spreadLat: 400, spreadLon: 660, amp: 0.078, floor: 0.022, harm: [0.42, 0.26, 0.15, 0.1], phase: 3.0, elongLon: 2.1 },
+  { id: 'solar-f', layer: 'solar_storms', level: 0.05, lat: 10, lon: -108, spreadLat: 390, spreadLon: 630, amp: 0.075, floor: 0.022, harm: [0.4, 0.3, 0.16, 0.09], phase: 2.2, elongLon: 1.95 },
+
+  { id: 'rad-a', layer: 'radiation', level: 0.05, lat: 4, lon: -6, spreadLat: 330, spreadLon: 480, amp: 0.095, floor: 0.024, harm: [0.42, 0.32, 0.18, 0.11], phase: 0.3, elongLon: 1.8, armLat: 16, armLon: -26, label: true },
+  { id: 'rad-b', layer: 'radiation', level: 0.05, lat: -8, lon: 14, spreadLat: 350, spreadLon: 520, amp: 0.088, floor: 0.024, harm: [0.46, 0.3, 0.16, 0.1], phase: 1.5, elongLon: 1.92, armLat: -14, armLon: 20, label: true },
+  { id: 'rad-c', layer: 'radiation', level: 0.05, lat: 12, lon: -38, spreadLat: 370, spreadLon: 550, amp: 0.082, floor: 0.024, harm: [0.4, 0.34, 0.2, 0.12], phase: 2.3, elongLon: 2.0, label: true },
+  { id: 'rad-d', layer: 'radiation', level: 0.08, lat: 4, lon: -6, spreadLat: 240, spreadLon: 350, amp: 0.08, floor: 0.024, harm: [0.38, 0.28, 0.14, 0.09], phase: 0.9, elongLon: 1.55 },
+  { id: 'rad-e', layer: 'radiation', level: 0.05, lat: -18, lon: -88, spreadLat: 400, spreadLon: 640, amp: 0.076, floor: 0.024, harm: [0.44, 0.26, 0.17, 0.1], phase: 2.8, elongLon: 2.05 },
+  { id: 'rad-f', layer: 'radiation', level: 0.05, lat: 8, lon: 112, spreadLat: 385, spreadLon: 610, amp: 0.072, floor: 0.024, harm: [0.4, 0.3, 0.15, 0.1], phase: 3.2, elongLon: 1.88 },
 ]
 
-const DRAW_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation']
+/** Preferred lat/lon on each region contour for its metric label (defaults to region center). */
+const LABEL_ANCHOR: Partial<Record<string, { lat: number; lon: number }>> = {
+  'dust-a': { lat: 12, lon: -18 },
+  'dust-b': { lat: -12, lon: 20 },
+  'dust-c': { lat: 20, lon: -44 },
+  'micro-a': { lat: 10, lon: -8 },
+  'micro-b': { lat: -16, lon: 22 },
+  'micro-c': { lat: 16, lon: -40 },
+  'solar-a': { lat: 8, lon: 6 },
+  'solar-b': { lat: -14, lon: -18 },
+  'solar-c': { lat: 14, lon: 28 },
+  'rad-a': { lat: 6, lon: -10 },
+  'rad-b': { lat: -10, lon: 12 },
+  'rad-c': { lat: 10, lon: -32 },
+}
 
-const GRID_COLS = 288
-const GRID_ROWS = 144
-const LAT_MIN = -72
-const LAT_MAX = 72
+const DRAW_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation']
 
 function wrapLon(lon: number) {
   let x = lon
@@ -90,70 +101,46 @@ function wrapLon(lon: number) {
   return x
 }
 
-function hash2(x: number, y: number) {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123
-  return s - Math.floor(s)
+function regionLongitude(def: RegionDef, simHour: number) {
+  const wobble = Math.sin(simHour * 0.65 + def.lat * 0.07) * 10
+  const crawl = Math.sin(simHour * 0.22 + def.lon * 0.04) * 12
+  return wrapLon(def.lon + wobble + crawl)
 }
 
-function smoothNoise(lat: number, lon: number) {
-  const x = lat * 0.19
-  const y = lon * 0.17
-  const ix = Math.floor(x)
-  const iy = Math.floor(y)
-  const fx = x - ix
-  const fy = y - iy
-  const a = hash2(ix, iy)
-  const b = hash2(ix + 1, iy)
-  const c = hash2(ix, iy + 1)
-  const d = hash2(ix + 1, iy + 1)
-  const ux = fx * fx * (3 - 2 * fx)
-  const uy = fy * fy * (3 - 2 * fy)
-  return a * (1 - ux) * (1 - uy) + b * ux * (1 - uy) + c * (1 - ux) * uy + d * ux * uy
+function irregularMod(def: RegionDef, ang: number) {
+  const [h2, h3, h5, h7] = def.harm
+  let m = 1
+  m += h2 * Math.sin(2 * ang + def.phase)
+  m += h3 * Math.sin(3 * ang + def.phase * 1.2)
+  m += h5 * Math.sin(5 * ang + def.phase * 0.9)
+  m += h7 * Math.sin(7 * ang + def.phase * 1.5)
+  return Math.max(0.45, m)
 }
 
-function fbm(lat: number, lon: number, simHour: number) {
-  let v = 0
-  let amp = 0.55
-  let f = 1
-  for (let i = 0; i < 4; i++) {
-    v += amp * smoothNoise(lat * f + simHour * 0.35, lon * f + simHour * 0.28)
-    amp *= 0.52
-    f *= 2.05
+function regionScalar(def: RegionDef, lat: number, lon: number, cLat: number, cLon: number, simHour: number) {
+  const pulse = 0.84 + 0.16 * Math.sin(simHour * 1.15 + def.lon * 0.025)
+  const wobble = Math.sin(simHour * 2.05 + def.lat * 0.04) * 0.006
+  const bump = (aLat: number, aLon: number, sLat: number, sLon: number) => {
+    const dLat = lat - aLat
+    const dLon = wrapLon(lon - aLon)
+    return Math.exp(-(dLat * dLat) / sLat - (dLon * dLon) / sLon)
   }
-  return v
-}
-
-function seedLon(seed: Seed, simHour: number) {
-  const wobble = Math.sin(simHour * 0.6 + seed.lat * 0.09) * seed.drift
-  const crawl = Math.sin(simHour * 0.18 + seed.lon * 0.05) * (seed.drift * 0.85)
-  return wrapLon(seed.lon + wobble + crawl)
-}
-
-function layerField(layer: HazardLayerId, lat: number, lon: number, simHour: number) {
-  const pulse = 0.86 + 0.14 * Math.sin(simHour * 1.1 + layer.charCodeAt(0) * 0.01)
-  const warpLat = lat + 14 * Math.sin(lon * 0.11 + simHour * 0.45) + 9 * Math.sin(lat * 0.08)
-  const warpLon = lon + 18 * Math.sin(lat * 0.1 + simHour * 0.38)
-
-  let sum = 0
-  for (const seed of FIELD_SEEDS) {
-    if (seed.layer !== layer) continue
-    const cLon = seedLon(seed, simHour)
-    const dLat = warpLat - seed.lat
-    const dLon = wrapLon(warpLon - cLon)
-    const b = Math.exp(-(dLat * dLat) / seed.rLat - (dLon * dLon) / seed.rLon)
-    sum += seed.amp * b
+  let v = bump(cLat, cLon, def.spreadLat, def.spreadLon)
+  if (def.armLat != null && def.armLon != null) {
+    v += 0.68 * bump(cLat + def.armLat, wrapLon(cLon + def.armLon), def.spreadLat * 0.92, def.spreadLon * 0.92)
   }
-  const ridge = 1 - Math.abs(fbm(lat, lon, simHour) * 2 - 1)
-  sum += 0.12 * ridge + 0.08 * fbm(lat + 40, lon - 20, simHour + 2)
-  return sum * pulse
+  return def.floor + pulse * def.amp * v + wobble
 }
 
 export function hazardScalar(layer: HazardLayerId, lat: number, lon: number, simHour: number): number {
-  const raw = layerField(layer, lat, lon, simHour)
-  const thr = FIELD_THRESH[layer] ?? 0.35
-  const display = DISPLAY_LEVEL[layer] ?? raw
-  if (raw < thr * 0.5) return 0
-  return display * (raw / thr)
+  let max = 0
+  for (const def of HAZARD_REGIONS) {
+    if (def.layer !== layer) continue
+    const cLon = regionLongitude(def, simHour)
+    const v = regionScalar(def, lat, lon, def.lat, cLon, simHour)
+    if (v > max) max = v
+  }
+  return max
 }
 
 export function layerUnit(layer: HazardLayerId) {
@@ -182,166 +169,46 @@ function latToPy(lat: number, height: number) {
   return ((90 - lat) / 180) * height
 }
 
-function gridToLon(col: number) {
-  return (col / GRID_COLS) * 360 - 180
-}
+type Pt = { x: number; y: number; lat: number; lon: number }
 
-function gridToLat(row: number) {
-  return LAT_MAX - (row / GRID_ROWS) * (LAT_MAX - LAT_MIN)
-}
+function regionContour(
+  def: RegionDef,
+  cLon: number,
+  simHour: number,
+  width: number,
+  height: number,
+): Pt[] | null {
+  const cLat = def.lat
+  const centerV = regionScalar(def, cLat, cLon, cLat, cLon, simHour)
+  if (centerV < def.level) return null
 
-type Pt = { x: number; y: number; lon: number; lat: number }
+  const pts: Pt[] = []
+  const steps = 72
+  const cosLat = Math.cos((cLat * Math.PI) / 180)
 
-function marchingSquaresLoops(layer: HazardLayerId, threshold: number, simHour: number, width: number, height: number) {
-  const values: Float32Array = new Float32Array((GRID_COLS + 1) * (GRID_ROWS + 1))
-  const idx = (c: number, r: number) => r * (GRID_COLS + 1) + c
-
-  for (let r = 0; r <= GRID_ROWS; r++) {
-    for (let c = 0; c <= GRID_COLS; c++) {
-      const lat = gridToLat(r)
-      const lon = gridToLon(c)
-      values[idx(c, r)] = layerField(layer, lat, lon, simHour)
+  for (let i = 0; i < steps; i++) {
+    const ang = (i / steps) * Math.PI * 2
+    const mod = irregularMod(def, ang)
+    let lo = 0.35
+    let hi = 28
+    for (let k = 0; k < 18; k++) {
+      const r = (lo + hi) / 2
+      const dLat = (r * Math.cos(ang) * 0.88) / mod
+      const dLon = (r * Math.sin(ang) * def.elongLon) / mod / Math.max(0.45, cosLat)
+      const lat = Math.max(-84, Math.min(84, cLat + dLat))
+      const lon = wrapLon(cLon + dLon)
+      const v = regionScalar(def, lat, lon, cLat, cLon, simHour)
+      if (v >= def.level) lo = r
+      else hi = r
     }
+    const r = lo
+    const dLat = (r * Math.cos(ang) * 0.88) / mod
+    const dLon = (r * Math.sin(ang) * def.elongLon) / mod / Math.max(0.45, cosLat)
+    const lat = Math.max(-84, Math.min(84, cLat + dLat))
+    const lon = wrapLon(cLon + dLon)
+    pts.push({ lat, lon, x: lonToPx(lon, width), y: latToPy(lat, height) })
   }
-
-  const segKey = (x1: number, y1: number, x2: number, y2: number) => {
-    const a = `${x1.toFixed(3)},${y1.toFixed(3)}`
-    const b = `${x2.toFixed(3)},${y2.toFixed(3)}`
-    return a < b ? `${a}|${b}` : `${b}|${a}`
-  }
-
-  const segments: [Pt, Pt][] = []
-
-  for (let r = 0; r < GRID_ROWS; r++) {
-    for (let c = 0; c < GRID_COLS; c++) {
-      const v0 = values[idx(c, r)] >= threshold ? 1 : 0
-      const v1 = values[idx(c + 1, r)] >= threshold ? 1 : 0
-      const v2 = values[idx(c + 1, r + 1)] >= threshold ? 1 : 0
-      const v3 = values[idx(c, r + 1)] >= threshold ? 1 : 0
-      const caseId = v0 | (v1 << 1) | (v2 << 2) | (v3 << 3)
-      if (caseId === 0 || caseId === 15) continue
-
-      const lonL = gridToLon(c)
-      const lonR = gridToLon(c + 1)
-      const latT = gridToLat(r)
-      const latB = gridToLat(r + 1)
-
-      const interpH = (vA: number, vB: number, lonA: number, lonB: number) => {
-        const t = (threshold - vA) / (vB - vA + 1e-8)
-        const lon = lonA + t * (lonB - lonA)
-        return lon
-      }
-      const interpV = (vA: number, vB: number, latA: number, latB: number) => {
-        const t = (threshold - vA) / (vB - vA + 1e-8)
-        return latA + t * (latB - latA)
-      }
-
-      const tl = values[idx(c, r)]
-      const tr = values[idx(c + 1, r)]
-      const br = values[idx(c + 1, r + 1)]
-      const bl = values[idx(c, r + 1)]
-
-      const addSeg = (lonA: number, latA: number, lonB: number, latB: number) => {
-        const a: Pt = { lon: lonA, lat: latA, x: lonToPx(lonA, width), y: latToPy(latA, height) }
-        const b: Pt = { lon: lonB, lat: latB, x: lonToPx(lonB, width), y: latToPy(latB, height) }
-        segments.push([a, b])
-      }
-
-      const top: Pt = { lon: interpH(tl, tr, lonL, lonR), lat: latT, x: 0, y: 0 }
-      top.x = lonToPx(top.lon, width)
-      top.y = latToPy(top.lat, height)
-      const right: Pt = { lon: lonR, lat: interpV(tr, br, latT, latB), x: 0, y: 0 }
-      right.x = lonToPx(right.lon, width)
-      right.y = latToPy(right.lat, height)
-      const bottom: Pt = { lon: interpH(bl, br, lonL, lonR), lat: latB, x: 0, y: 0 }
-      bottom.x = lonToPx(bottom.lon, width)
-      bottom.y = latToPy(bottom.lat, height)
-      const left: Pt = { lon: lonL, lat: interpV(tl, bl, latT, latB), x: 0, y: 0 }
-      left.x = lonToPx(left.lon, width)
-      left.y = latToPy(left.lat, height)
-
-      switch (caseId) {
-        case 1:
-        case 14:
-          addSeg(left.lon, left.lat, top.lon, top.lat)
-          break
-        case 2:
-        case 13:
-          addSeg(top.lon, top.lat, right.lon, right.lat)
-          break
-        case 3:
-        case 12:
-          addSeg(left.lon, left.lat, right.lon, right.lat)
-          break
-        case 4:
-        case 11:
-          addSeg(right.lon, right.lat, bottom.lon, bottom.lat)
-          break
-        case 5:
-          addSeg(left.lon, left.lat, top.lon, top.lat)
-          addSeg(right.lon, right.lat, bottom.lon, bottom.lat)
-          break
-        case 6:
-        case 9:
-          addSeg(top.lon, top.lat, bottom.lon, bottom.lat)
-          break
-        case 7:
-        case 8:
-          addSeg(left.lon, left.lat, bottom.lon, bottom.lat)
-          break
-        case 10:
-          addSeg(left.lon, left.lat, bottom.lon, bottom.lat)
-          addSeg(top.lon, top.lat, right.lon, right.lat)
-          break
-        default:
-          break
-      }
-      void segKey
-    }
-  }
-
-  const adj = new Map<string, Pt[]>()
-  const ptKey = (p: Pt) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`
-  for (const [a, b] of segments) {
-    const ka = ptKey(a)
-    const kb = ptKey(b)
-    if (!adj.has(ka)) adj.set(ka, [])
-    if (!adj.has(kb)) adj.set(kb, [])
-    adj.get(ka)!.push(b)
-    adj.get(kb)!.push(a)
-  }
-
-  const usedSeg = new Set<string>()
-  const loops: Pt[][] = []
-
-  for (const [a, b] of segments) {
-    const sk = segKey(a.x, a.y, b.x, b.y)
-    if (usedSeg.has(sk)) continue
-    const loop: Pt[] = [a, b]
-    usedSeg.add(sk)
-    let tail = b
-    let head = a
-    for (let guard = 0; guard < 8000; guard++) {
-      const neighbors = adj.get(ptKey(tail)) ?? []
-      let next: Pt | null = null
-      for (const n of neighbors) {
-        const k = segKey(tail.x, tail.y, n.x, n.y)
-        if (usedSeg.has(k)) continue
-        next = n
-        usedSeg.add(k)
-        break
-      }
-      if (!next) break
-      if (ptKey(next) === ptKey(head)) {
-        loops.push(loop)
-        break
-      }
-      loop.push(next)
-      tail = next
-    }
-  }
-
-  return { loops: loops.filter((l) => l.length >= 6), segments }
+  return pts
 }
 
 function timeTint(simHour: number, rgb: [number, number, number]) {
@@ -353,28 +220,28 @@ function timeTint(simHour: number, rgb: [number, number, number]) {
   ] as [number, number, number]
 }
 
-function paintLoop(
+function paintRegion(
   ctx: CanvasRenderingContext2D,
-  loop: Pt[],
+  pts: Pt[],
   layer: HazardLayerId,
+  level: number,
   simHour: number,
   width: number,
 ) {
   const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[layer] ?? [255, 80, 60])
-  const pulse = 0.78 + 0.22 * Math.sin(simHour * 1.25)
-  const level = DISPLAY_LEVEL[layer] ?? 1
-  const fillA = (0.36 + (level > 1 ? 0.06 : 0.1)) * pulse
+  const pulse = 0.78 + 0.22 * Math.sin(simHour * 1.25 + level)
+  const fillA = (0.34 + (level > 1 ? 0.08 : 0.12)) * pulse
   const tLine = Math.min(1, simHour / 24)
   const lineW = 0.75 + 2.45 * (1 - tLine)
 
   const draw = (ox: number) => {
     ctx.beginPath()
-    ctx.moveTo(loop[0].x + ox, loop[0].y)
-    for (let i = 1; i < loop.length; i++) ctx.lineTo(loop[i].x + ox, loop[i].y)
+    ctx.moveTo(pts[0].x + ox, pts[0].y)
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x + ox, pts[i].y)
     ctx.closePath()
     ctx.fillStyle = `rgba(${cr},${cg},${cb},${fillA})`
     ctx.fill()
-    ctx.strokeStyle = `rgba(${cr},${cg},${cb},${0.98 - tLine * 0.22})`
+    ctx.strokeStyle = `rgba(${cr},${cg},${cb},${0.98 - tLine * 0.2})`
     ctx.lineWidth = lineW
     ctx.stroke()
   }
@@ -383,43 +250,81 @@ function paintLoop(
   draw(width)
 }
 
-function visibleLon(lat: number, lon: number) {
-  return Math.abs(wrapLon(lon)) < 58 && Math.abs(lat) < 62
+function labelEdgeForRegion(
+  pts: Pt[],
+  anchor: { lat: number; lon: number },
+  width: number,
+  height: number,
+  used: { x: number; y: number }[],
+) {
+  const ax = lonToPx(anchor.lon, width)
+  const ay = latToPy(anchor.lat, height)
+  const n = pts.length
+  const candidates: { ax: number; ay: number; bx: number; by: number; mx: number; my: number; cost: number }[] = []
+
+  for (let i = 0; i < n; i++) {
+    const a = pts[i]
+    const b = pts[(i + 1) % n]
+    const mx = (a.x + b.x) / 2
+    const my = (a.y + b.y) / 2
+    const latM = (a.lat + b.lat) / 2
+    const lonM = wrapLon((a.lon + b.lon) / 2)
+    if (Math.abs(lonM) > 34 || Math.abs(latM) > 38) continue
+    const dLon = wrapLon(lonM - anchor.lon)
+    const dLat = latM - anchor.lat
+    if (Math.hypot(dLon, dLat) > 14) continue
+    const len = Math.hypot(b.x - a.x, b.y - a.y)
+    if (len < 12) continue
+    const cost = Math.hypot(dLon, dLat) + Math.hypot(mx - ax, my - ay) * 0.002
+    candidates.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, mx, my, cost })
+  }
+
+  candidates.sort((p, q) => p.cost - q.cost)
+  const minDist = 118
+  for (const c of candidates) {
+    if (used.every((u) => Math.hypot(u.x - c.mx, u.y - c.my) >= minDist)) return c
+  }
+  return null
 }
 
 function paintLabelOnContour(
   ctx: CanvasRenderingContext2D,
-  edge: { ax: number; ay: number; bx: number; by: number },
+  edge: { ax: number; ay: number; bx: number; by: number; mx: number; my: number },
   text: string,
   ink: string,
-  stroke: string,
 ) {
-  const mx = (edge.ax + edge.bx) / 2
-  const my = (edge.ay + edge.by) / 2
+  const tx = edge.bx - edge.ax
+  const ty = edge.by - edge.ay
+  let angle = Math.atan2(ty, tx)
+  if (angle > Math.PI / 2) angle -= Math.PI
+  if (angle < -Math.PI / 2) angle += Math.PI
 
-  ctx.strokeStyle = stroke
-  ctx.lineWidth = 2.5
+  ctx.save()
+  ctx.strokeStyle = ink
+  ctx.globalAlpha = 0.95
+  ctx.lineWidth = 2.2
   ctx.beginPath()
   ctx.moveTo(edge.ax, edge.ay)
   ctx.lineTo(edge.bx, edge.by)
   ctx.stroke()
 
-  ctx.font = '700 18px IBM Plex Mono, ui-monospace, monospace'
+  ctx.translate(edge.mx, edge.my)
+  ctx.rotate(angle)
+  ctx.font = '700 16px IBM Plex Mono, ui-monospace, monospace'
   const tw = ctx.measureText(text).width
-  const boxW = tw + 14
-  const boxH = 24
-  const x = mx - boxW / 2
-  const top = my - boxH / 2
-
-  ctx.fillStyle = 'rgba(4, 6, 10, 0.92)'
+  const boxW = tw + 12
+  const boxH = 22
+  ctx.fillStyle = 'rgba(4, 6, 10, 0.94)'
   ctx.strokeStyle = ink
-  ctx.lineWidth = 1.5
+  ctx.lineWidth = 1.4
   ctx.beginPath()
-  ctx.roundRect(x, top, boxW, boxH, 5)
+  ctx.roundRect(-boxW / 2, -boxH / 2, boxW, boxH, 4)
   ctx.fill()
   ctx.stroke()
   ctx.fillStyle = ink
-  ctx.fillText(text, x + 7, top + 17)
+  ctx.fillText(text, -tw / 2, 5)
+  ctx.restore()
+
 }
 
 type CanvasPack = { canvas: HTMLCanvasElement; textureKey: string }
@@ -439,41 +344,38 @@ export function buildHazardCanvas(
   const active = (Object.keys(layers) as HazardLayerId[]).filter((k) => layers[k])
   ctx.clearRect(0, 0, canvas.width, canvas.height)
 
+  const regions = HAZARD_REGIONS.filter((r) => layers[r.layer]).sort(
+    (a, b) => DRAW_ORDER.indexOf(a.layer) - DRAW_ORDER.indexOf(b.layer),
+  )
+
+  const painted: { def: RegionDef; pts: Pt[] }[] = []
+
+  for (const def of regions) {
+    const cLon = regionLongitude(def, simHour)
+    const pts = regionContour(def, cLon, simHour, canvas.width, canvas.height)
+    if (!pts) continue
+    paintRegion(ctx, pts, def.layer, def.level, simHour, canvas.width)
+    painted.push({ def, pts })
+  }
+
   const labelUsed: { x: number; y: number }[] = []
+  const labelQueue = painted
+    .filter((p) => p.def.label)
+    .sort((a, b) => {
+      const da = Math.hypot(a.def.lat, a.def.lon)
+      const db = Math.hypot(b.def.lat, b.def.lon)
+      return db - da
+    })
 
-  for (const layer of DRAW_ORDER) {
-    if (!layers[layer]) continue
-    const thr = FIELD_THRESH[layer] ?? 0.35
-    const { loops, segments } = marchingSquaresLoops(layer, thr, simHour, canvas.width, canvas.height)
-    for (const loop of loops) {
-      paintLoop(ctx, loop, layer, simHour, canvas.width)
-    }
-    const level = DISPLAY_LEVEL[layer] ?? 1
-    const text = formatWeatherLabel(layer, level)
-    const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[layer] ?? [255, 255, 255])
+  for (const { def, pts } of labelQueue) {
+    const anchor = LABEL_ANCHOR[def.id] ?? { lat: def.lat, lon: def.lon }
+    const edge = labelEdgeForRegion(pts, anchor, canvas.width, canvas.height, labelUsed)
+    if (!edge) continue
+    const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 255, 255])
+    const text = formatWeatherLabel(def.layer, def.level)
     const ink = `rgb(${cr},${cg},${cb})`
-    const stroke = `rgba(${cr},${cg},${cb},0.95)`
-
-    const segRank = segments
-      .map(([a, b]) => {
-        const latM = (a.lat + b.lat) / 2
-        const lonM = wrapLon((a.lon + b.lon) / 2)
-        const mx = (a.x + b.x) / 2
-        const my = (a.y + b.y) / 2
-        const len = Math.hypot(b.x - a.x, b.y - a.y)
-        return { ax: a.x, ay: a.y, bx: b.x, by: b.y, latM, lonM, mx, my, len }
-      })
-      .filter((s) => visibleLon(s.latM, s.lonM) && Math.abs(s.lonM) < 42 && s.len >= 6)
-      .sort((p, q) => Math.abs(p.lonM) - Math.abs(q.lonM) + q.len * 0.001 - p.len * 0.001)
-
-    let placed = 0
-    for (const s of segRank) {
-      if (placed >= 4) break
-      if (labelUsed.some((u) => Math.hypot(u.x - s.mx, u.y - s.my) < 48)) continue
-      labelUsed.push({ x: s.mx, y: s.my })
-      paintLabelOnContour(ctx, { ax: s.ax, ay: s.ay, bx: s.bx, by: s.by }, text, ink, stroke)
-      placed++
-    }
+    paintLabelOnContour(ctx, edge, text, ink)
+    labelUsed.push({ x: edge.mx, y: edge.my })
   }
 
   return { canvas, textureKey: `${simMinutes}-${active.join(',')}` }
