@@ -58,8 +58,8 @@ const HAZARD_REGIONS: RegionDef[] = [
     id: 'dust-g',
     layer: 'dust',
     level: 1.1,
-    lat: 18,
-    lon: 12,
+    lat: 20,
+    lon: 11,
     spreadLat: 320,
     spreadLon: 320,
     amp: 0.58,
@@ -81,8 +81,8 @@ const HAZARD_REGIONS: RegionDef[] = [
     id: 'micro-g',
     layer: 'micrometeorites',
     level: 1.6,
-    lat: 12,
-    lon: 8,
+    lat: 8,
+    lon: 13,
     spreadLat: 300,
     spreadLon: 300,
     amp: 1.22,
@@ -105,7 +105,7 @@ const HAZARD_REGIONS: RegionDef[] = [
     layer: 'solar_storms',
     level: 0.05,
     lat: 16,
-    lon: 14,
+    lon: 7,
     spreadLat: 310,
     spreadLon: 310,
     amp: 0.098,
@@ -127,8 +127,8 @@ const HAZARD_REGIONS: RegionDef[] = [
     id: 'rad-g',
     layer: 'radiation',
     level: 0.05,
-    lat: 10,
-    lon: 6,
+    lat: 12,
+    lon: 15,
     spreadLat: 295,
     spreadLon: 295,
     amp: 0.1,
@@ -143,10 +143,10 @@ const HAZARD_REGIONS: RegionDef[] = [
 
 /** Preferred lat/lon on each region contour for its metric label (defaults to region center). */
 const LABEL_ANCHOR: Partial<Record<string, { lat: number; lon: number }>> = {
-  'dust-g': { lat: 15, lon: 11 },
-  'micro-g': { lat: 11, lon: 7 },
-  'solar-g': { lat: 14, lon: 13 },
-  'rad-g': { lat: 9, lon: 5 },
+  'dust-g': { lat: 18, lon: 10 },
+  'micro-g': { lat: 7, lon: 12 },
+  'solar-g': { lat: 15, lon: 6 },
+  'rad-g': { lat: 11, lon: 14 },
 }
 
 /** Keep metric pills on the near-side disk (avoids 3D limb clipping). */
@@ -412,7 +412,7 @@ function labelEdgeForRegion(
   }
 
   candidates.sort((p, q) => p.cost - q.cost)
-  const minDist = 92
+  const minDist = 108
   const ok: typeof candidates = []
   for (const c of candidates) {
     if (used.every((u) => Math.hypot(u.x - c.mx, u.y - c.my) >= minDist)) ok.push(c)
