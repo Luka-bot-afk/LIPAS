@@ -22,12 +22,11 @@ export function MoonLegend() {
   return (
     <aside className="moon-legend glass-strong">
       <div className="moon-panel-head">
-        <h3>Lunar hazards</h3>
+        <h3>Hazards</h3>
         <button type="button" className="icon-btn" onClick={() => setLegendOpen(false)} aria-label="Close legend">
           ✕
         </button>
       </div>
-      <p className="demo-tag">Contour labels use channel units (e.g. mSv/h)</p>
       <ul className="moon-legend-list">
         {ITEMS.map((item) => (
           <li key={item.label}>

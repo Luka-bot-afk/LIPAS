@@ -409,19 +409,7 @@
             align-items: stretch;
         }
         html.lipas-split-embed .sidebar {
-            position: relative !important;
-            top: auto !important;
-            left: auto !important;
-            width: 40% !important;
-            min-width: 0 !important;
-            max-width: 42% !important;
-            height: 100% !important;
-            max-height: none !important;
-            transform: none !important;
-            flex: 0 0 40% !important;
-            border-radius: 14px;
-            box-shadow: none !important;
-            z-index: 1 !important;
+            display: none !important;
         }
         html.lipas-split-embed .sidebar.hidden,
         html.lipas-split-embed .sidebar.loading {
@@ -437,11 +425,22 @@
             display: none !important;
         }
         html.lipas-split-embed .main-panel {
-            width: 60% !important;
-            flex: 1 1 60% !important;
+            width: 100% !important;
+            flex: 1 1 auto !important;
             min-height: 0;
             overflow-y: auto;
             border-radius: 14px;
+        }
+        html.lipas-split-embed .container {
+            flex-direction: column !important;
+        }
+        html.lipas-split-embed .metric-button::before {
+            display: none !important;
+            content: none !important;
+            background: none !important;
+        }
+        html.lipas-split-embed .metrics-panel .metric-ico {
+            display: none !important;
         }
         html.lipas-split-embed #mainContent {
             opacity: 1 !important;

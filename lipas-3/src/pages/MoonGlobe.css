@@ -82,25 +82,83 @@
 .moon-legend,
 .moon-filters {
   position: absolute;
-  right: 12px;
-  width: min(240px, calc(100vw - 24px));
+  width: min(240px, calc(100vw - 80px));
   padding: 12px 14px;
   border-radius: 16px;
 }
 
 .moon-legend {
   top: 64px;
+  left: 12px;
+  right: auto;
+}
+
+.moon-right-timeline {
+  position: absolute;
+  top: 72px;
+  right: 12px;
+  bottom: 24px;
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  z-index: 9;
+}
+
+.moon-tl-date {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  max-height: 42%;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.moon-tl-ahead {
+  font-size: 10px;
+  color: var(--muted);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.moon-tl-range-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 140px;
+}
+
+.moon-tl-range {
+  width: min(52vh, 480px);
+  height: 28px;
+  margin: 0;
+  transform: rotate(-90deg);
+  accent-color: #e4c27a;
+  cursor: ns-resize;
 }
 
 .moon-filters {
-  bottom: 78px;
+  bottom: 24px;
+  left: 12px;
+  right: auto;
   max-height: min(48vh, 360px);
   overflow: auto;
 }
 
 .moon-corner-btn {
   position: absolute;
-  right: 12px;
+  left: 12px;
+  right: auto;
   border-radius: 999px;
   border: 1px solid var(--border-soft);
   padding: 8px 14px;
@@ -113,7 +171,7 @@
 }
 
 .moon-corner-btn.bottom {
-  bottom: 78px;
+  bottom: 24px;
 }
 
 .moon-panel-head {
@@ -149,14 +207,6 @@
   height: 12px;
   border-radius: 4px;
   box-shadow: 0 0 12px currentColor;
-}
-
-.moon-globe-chrome .bottom-timeline {
-  left: 12px;
-  right: 12px;
-  width: auto;
-  max-width: none;
-  transform: none;
 }
 
 .legacy-dashboard-wrap {

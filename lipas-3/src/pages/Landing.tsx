@@ -35,7 +35,7 @@ export function Landing() {
               Open dashboard
             </Link>
             <Link className="btn btn-ghost" to="/moon">
-              View the moon globe
+              Open forecast view
             </Link>
           </div>
           <nav className="wordmarks" aria-label="Worlds">

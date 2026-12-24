@@ -44,7 +44,7 @@ function lunarOrbitPosition(orb: LunarOrbiter, tHours: number, moonR = MOON_R) {
 function roverPosition(rover: LunarRover, tHours: number) {
   const pts = rover.waypoints
   if (pts.length < 2) return pts[0] ?? { lat: 0, lon: 0 }
-  const progress = ((tHours % 48) / 48) * (pts.length - 1)
+  const progress = ((tHours % 24) / 24) * (pts.length - 1)
   const i0 = Math.floor(progress)
   const i1 = Math.min(pts.length - 1, i0 + 1)
   const f = progress - i0
@@ -77,12 +77,18 @@ function LunarSpaceGrid() {
   )
 }
 
-function HazardOverlay({ simHour, layers }: { simHour: number; layers: Record<HazardLayerId, boolean> }) {
+function HazardOverlay({
+  simMinutes,
+  layers,
+}: {
+  simMinutes: number
+  layers: Record<HazardLayerId, boolean>
+}) {
   const matRef = useRef<THREE.MeshBasicMaterial>(null)
   const texRef = useRef<THREE.CanvasTexture | null>(null)
 
   useEffect(() => {
-    const { canvas, textureKey } = buildHazardCanvas(layers, simHour)
+    const { canvas, textureKey } = buildHazardCanvas(layers, simMinutes)
     if (!texRef.current) texRef.current = new THREE.CanvasTexture(canvas)
     else {
       texRef.current.image = canvas
@@ -98,7 +104,7 @@ function HazardOverlay({ simHour, layers }: { simHour: number; layers: Record<Ha
     return () => {
       void textureKey
     }
-  }, [layers, simHour])
+  }, [layers, simMinutes])
 
   return (
     <mesh scale={1.0015}>
@@ -241,9 +247,10 @@ function CameraRig({
   return null
 }
 
-function SceneInner() {
+function SceneInner({ simMinutes }: { simMinutes: number }) {
   const map = useTextureSafe(MOON_TEX)
-  const { simTime, layers, selection, requestTeleport, setFocus, detailSplit, teleportRequest } = useStore()
+  const simHour = simMinutes / 60
+  const { layers, selection, requestTeleport, setFocus, detailSplit, teleportRequest } = useStore()
   const [teleportVec, setTeleportVec] = useState<THREE.Vector3 | null>(null)
 
   useEffect(() => {
@@ -260,7 +267,7 @@ function SceneInner() {
       setTeleportVec(new THREE.Vector3(local.x, local.y, local.z))
     } else if (t.kind === 'satellite') {
       const orb = LUNAR_ORBITERS.find((o) => o.id === t.id)
-      if (orb) setTeleportVec(lunarOrbitPosition(orb, simTime))
+      if (orb) setTeleportVec(lunarOrbitPosition(orb, simHour))
       else setTeleportVec(null)
     } else setTeleportVec(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -302,9 +309,9 @@ function SceneInner() {
           <sphereGeometry args={[MOON_R, 96, 96]} />
           <meshStandardMaterial map={map} color="#cfc9bc" roughness={0.95} metalness={0.03} />
         </mesh>
-        <HazardOverlay simHour={simTime} layers={layers} />
+        <HazardOverlay simMinutes={simMinutes} layers={layers} />
         <MoversLayer
-          simHour={simTime}
+          simHour={simHour}
           selectedId={selection?.id}
           onSelect={(sel) => requestTeleport(sel, 'moon')}
         />
@@ -348,12 +355,12 @@ function SceneInner() {
   )
 }
 
-export function MoonGlobeScene() {
+export function MoonGlobeScene({ simMinutes }: { simMinutes: number }) {
   return (
     <div className="moon-globe-canvas">
       <Canvas camera={{ position: [0, 0.2, 3.4], fov: 42, near: 0.02, far: 120 }} dpr={[1, 1.75]}>
         <Suspense fallback={null}>
-          <SceneInner />
+          <SceneInner simMinutes={simMinutes} />
         </Suspense>
       </Canvas>
     </div>
