@@ -1,54 +1,42 @@
 import { Link } from 'react-router-dom'
 
-/** Moon-ops mark: crescent globe + orbit arc (not a plain text pill). */
+/** Icon-only LIPAS mark (no text pill, no subtitle). */
 export function LipasLogo() {
   return (
     <Link to="/" className="lipas-logo" aria-label="LIPAS home">
-      <svg className="lipas-logo-svg" viewBox="0 0 148 40" role="img" aria-hidden="true">
+      <svg className="lipas-logo-svg" viewBox="0 0 52 52" role="img" aria-hidden="true">
         <defs>
-          <linearGradient id="lipas-orbit" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#7ee8ff" />
-            <stop offset="55%" stopColor="#6eb6ff" />
-            <stop offset="100%" stopColor="#e4c27a" />
+          <linearGradient id="lipas-ring" x1="8%" y1="12%" x2="92%" y2="88%">
+            <stop offset="0%" stopColor="#8ef4ff" />
+            <stop offset="45%" stopColor="#6eb6ff" />
+            <stop offset="100%" stopColor="#e8c06a" />
           </linearGradient>
-          <radialGradient id="lipas-moon-core" cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#d8dee8" />
-            <stop offset="100%" stopColor="#5a6478" />
+          <radialGradient id="lipas-sphere" cx="38%" cy="34%" r="68%">
+            <stop offset="0%" stopColor="#e8eef6" />
+            <stop offset="55%" stopColor="#9aa6ba" />
+            <stop offset="100%" stopColor="#3d4556" />
           </radialGradient>
-          <filter id="lipas-glow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="1.2" result="b" />
+          <filter id="lipas-mark-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="1.4" result="blur" />
             <feMerge>
-              <feMergeNode in="b" />
+              <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
         </defs>
-        <g filter="url(#lipas-glow)">
-          <circle cx="20" cy="20" r="15" fill="url(#lipas-moon-core)" opacity="0.95" />
-          <circle cx="26" cy="16" r="13" fill="#070a10" />
+        <g filter="url(#lipas-mark-glow)">
+          <circle cx="26" cy="26" r="22" fill="none" stroke="url(#lipas-ring)" strokeWidth="1.6" opacity="0.85" />
           <path
-            d="M6 26c5-8 12-12 20-12 6 0 11 3 14 8"
+            d="M12 34c7-10 18-15 28-11.5 5.5 1.8 9.5 5.8 11.8 10.2"
             fill="none"
-            stroke="url(#lipas-orbit)"
-            strokeWidth="1.8"
+            stroke="url(#lipas-ring)"
+            strokeWidth="2"
             strokeLinecap="round"
           />
-          <circle cx="34" cy="9" r="2.2" fill="#e4c27a" />
+          <circle cx="26" cy="26" r="13.5" fill="url(#lipas-sphere)" />
+          <circle cx="31.5" cy="21.5" r="11.5" fill="#05080e" />
+          <circle cx="37.5" cy="14.5" r="2.8" fill="#e8c06a" />
         </g>
-        <text
-          x="46"
-          y="26"
-          fill="#eef3fa"
-          fontFamily="Syne, IBM Plex Sans, system-ui, sans-serif"
-          fontSize="17"
-          fontWeight="800"
-          letterSpacing="0.14em"
-        >
-          LIPAS
-        </text>
-        <text x="46" y="36" fill="#8fa3b8" fontFamily="IBM Plex Sans, system-ui, sans-serif" fontSize="8" letterSpacing="0.22em">
-          LUNAR OPS
-        </text>
       </svg>
     </Link>
   )

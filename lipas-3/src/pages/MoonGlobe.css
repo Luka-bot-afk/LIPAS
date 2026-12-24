@@ -61,23 +61,22 @@
 
 .lipas-logo {
   display: inline-flex;
-  padding: 6px 10px 4px;
-  border-radius: 14px;
-  background: rgba(8, 12, 18, 0.72);
-  border: 1px solid rgba(232, 238, 248, 0.12);
-  backdrop-filter: blur(14px);
+  padding: 0;
+  border: 0;
+  background: transparent;
   text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  border-radius: 50%;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .lipas-logo:hover {
-  border-color: rgba(110, 182, 255, 0.45);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 14px rgba(110, 182, 255, 0.45));
 }
 
 .lipas-logo-svg {
-  width: min(148px, 36vw);
-  height: auto;
+  width: 46px;
+  height: 46px;
   display: block;
 }
 

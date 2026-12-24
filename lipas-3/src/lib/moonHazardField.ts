@@ -9,8 +9,8 @@ const LAYER_UNITS: Partial<Record<HazardLayerId, string>> = {
   moonquakes: 'index',
 }
 
-const CONTOUR_LEVELS: Record<string, number[]> = {
-  radiation: [0.05, 0.08, 0.11],
+export const CONTOUR_LEVELS: Record<string, number[]> = {
+  radiation: [0.05, 0.08],
   solar_storms: [0.05, 0.08],
   micrometeorites: [1.6, 2.2],
   dust: [1.1, 1.5],
@@ -27,7 +27,35 @@ const LAYER_COLORS: Record<string, [number, number, number]> = {
   moonquakes: [168, 98, 255],
 }
 
-const FILL_LAYER_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation', 'temperature', 'moonquakes']
+type BlobDef = {
+  layer: HazardLayerId
+  level: number
+  lat: number
+  lon: number
+  drift: number
+  spread: number
+  amp: number
+  floor: number
+  label?: boolean
+}
+
+/** Each entry is one enclosed hazard blob (contour level + peak). */
+const HAZARD_BLOBS: BlobDef[] = [
+  { layer: 'radiation', level: 0.05, lat: 12, lon: -10, drift: 9, spread: 480, amp: 0.095, floor: 0.028, label: true },
+  { layer: 'radiation', level: 0.08, lat: 12, lon: -10, drift: 9, spread: 480, amp: 0.095, floor: 0.028 },
+  { layer: 'radiation', level: 0.05, lat: -4, lon: 32, drift: 7.5, spread: 420, amp: 0.082, floor: 0.028, label: true },
+  { layer: 'solar_storms', level: 0.05, lat: 8, lon: 48, drift: 10, spread: 460, amp: 0.1, floor: 0.025, label: true },
+  { layer: 'solar_storms', level: 0.08, lat: 8, lon: 48, drift: 10, spread: 460, amp: 0.1, floor: 0.025 },
+  { layer: 'solar_storms', level: 0.05, lat: -16, lon: -82, drift: 9, spread: 500, amp: 0.088, floor: 0.025 },
+  { layer: 'micrometeorites', level: 1.6, lat: 5, lon: 16, drift: 8, spread: 400, amp: 1.32, floor: 1.05, label: true },
+  { layer: 'micrometeorites', level: 2.2, lat: 5, lon: 16, drift: 8, spread: 400, amp: 1.32, floor: 1.05 },
+  { layer: 'micrometeorites', level: 1.6, lat: -22, lon: -44, drift: 8.5, spread: 460, amp: 1.15, floor: 1.05, label: true },
+  { layer: 'dust', level: 1.1, lat: 36, lon: -22, drift: 7, spread: 540, amp: 0.58, floor: 0.72, label: true },
+  { layer: 'dust', level: 1.5, lat: 36, lon: -22, drift: 7, spread: 540, amp: 0.58, floor: 0.72 },
+  { layer: 'dust', level: 1.1, lat: -38, lon: 58, drift: 7.2, spread: 580, amp: 0.52, floor: 0.72 },
+]
+
+const DRAW_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation']
 
 function wrapLon(lon: number) {
   let x = lon
@@ -42,62 +70,27 @@ function dist2(lat: number, lon: number, cLat: number, cLon: number) {
   return dLat * dLat + dLon * dLon
 }
 
-function blob(lat: number, lon: number, cLat: number, cLon: number, spread: number) {
+function blobField(lat: number, lon: number, cLat: number, cLon: number, spread: number) {
   return Math.exp(-dist2(lat, lon, cLat, cLon) / spread)
 }
 
-function noise2(lat: number, lon: number, seed: number) {
-  const x = Math.sin((lat + seed) * 0.11) * 43758.5453
-  const y = Math.cos((wrapLon(lon) - seed * 7) * 0.09) * 24634.6345
-  return (x - Math.floor(x) + (y - Math.floor(y)) * 0.5) * 0.02
+function localScalar(def: BlobDef, lat: number, lon: number, cLat: number, cLon: number, simHour: number) {
+  const pulse = 0.84 + 0.16 * Math.sin(simHour * 1.18 + def.lon * 0.02)
+  const wobble = Math.sin(simHour * 2.1 + def.lat) * 0.006
+  return def.floor + pulse * def.amp * blobField(lat, lon, cLat, cLon, def.spread) + wobble
 }
 
+/** Global scalar (export for tooling). */
 export function hazardScalar(layer: HazardLayerId, lat: number, lon: number, simHour: number): number {
-  const drift = simHour * 9 + Math.sin(simHour * 0.7) * 4
-  const pulse = 0.88 + 0.12 * Math.sin(simHour * 1.15 + 0.35)
-  switch (layer) {
-    case 'radiation':
-      return (
-        0.028 +
-        pulse * 0.09 * blob(lat, lon, 14, -12 + drift, 520) +
-        0.075 * blob(lat, lon, -6, 28 + drift * 0.85, 480) +
-        0.055 * blob(lat, lon, 22, 95 + drift * 0.6, 620) +
-        noise2(lat, lon, 1)
-      )
-    case 'solar_storms':
-      return (
-        0.025 +
-        pulse * 0.1 * blob(lat, lon, 8, 52 + drift * 1.1, 500) +
-        0.07 * blob(lat, lon, -18, -88 + drift, 560) +
-        0.05 * blob(lat, lon, 32, 150 + drift * 0.7, 700) +
-        noise2(lat, lon, 2)
-      )
-    case 'micrometeorites':
-      return (
-        1.05 +
-        1.35 * blob(lat, lon, 6, 18 + drift * 0.9, 420) +
-        1.1 * blob(lat, lon, -24, -48 + drift, 500) +
-        0.9 * blob(lat, lon, 18, 132 + drift * 0.5, 550) +
-        noise2(lat, lon, 3) * 4
-      )
-    case 'dust':
-      return (
-        0.72 +
-        0.55 * blob(lat, lon, 38, -24 + drift * 0.75, 580) +
-        0.48 * blob(lat, lon, -42, 62 + drift, 640) +
-        0.4 * blob(lat, lon, 5, -152 + drift * 0.65, 720) +
-        (simHour / 24) * 0.25 +
-        noise2(lat, lon, 4) * 3
-      )
-    case 'temperature': {
-      const day = Math.cos(((wrapLon(lon + drift * 2) + 180) / 360) * Math.PI * 2)
-      return 195 + Math.max(0, day) * 85
-    }
-    case 'moonquakes':
-      return 0.55 + 0.9 * blob(lat, lon, 26, 4 + drift * 0.4, 800) + noise2(lat, lon, 5) * 2
-    default:
-      return 0
+  const drift = simHour * 9
+  let max = 0
+  for (const def of HAZARD_BLOBS) {
+    if (def.layer !== layer) continue
+    const cLon = wrapLon(def.lon + drift * (def.drift / 9))
+    const v = localScalar(def, lat, lon, def.lat, cLon, simHour)
+    if (v > max) max = v
   }
+  return max
 }
 
 export function layerUnit(layer: HazardLayerId) {
@@ -111,7 +104,7 @@ export function contourLevels(layer: HazardLayerId) {
 export function formatWeatherLabel(layer: HazardLayerId, level: number) {
   if (layerUnit(layer).includes('mSv')) return `${level.toFixed(2)} mSv`
   const unit = layerUnit(layer)
-  if (unit === 'index' || unit === 'K swing') return `${level.toFixed(1)}`
+  if (unit === 'index' || unit === 'hits/m²/d') return `${level.toFixed(1)}`
   return unit ? `${level} ${unit}` : String(level)
 }
 
@@ -123,176 +116,109 @@ function latToPy(lat: number, height: number) {
   return ((90 - lat) / 180) * height
 }
 
-/** Raster fill inside the outer contour (scalar ≥ lowest level for that layer). */
-function paintLayerFill(
-  ctx: CanvasRenderingContext2D,
-  layer: HazardLayerId,
+function radialContourPolygon(
+  def: BlobDef,
+  cLat: number,
+  cLon: number,
   simHour: number,
   width: number,
   height: number,
 ) {
-  const levels = CONTOUR_LEVELS[layer] ?? []
-  if (!levels.length) return
-  const floor = Math.min(...levels)
-  const cap = Math.max(...levels) * 1.12
-  const [cr, cg, cb] = LAYER_COLORS[layer] ?? [255, 80, 60]
-  const pulse = 0.86 + 0.14 * Math.sin(simHour * 1.15 + layer.length * 0.3)
+  const centerV = localScalar(def, cLat, cLon, cLat, cLon, simHour)
+  if (centerV < def.level) return null
 
-  const cols = 360
-  const rows = 180
-  const off = document.createElement('canvas')
-  off.width = cols
-  off.height = rows
-  const octx = off.getContext('2d')
-  if (!octx) return
-  const img = octx.createImageData(cols, rows)
-  for (let j = 0; j < rows; j++) {
-    const lat = 90 - (j / (rows - 1)) * 180
-    for (let i = 0; i < cols; i++) {
-      const lon = -180 + (i / cols) * 360
-      const v = hazardScalar(layer, lat, lon, simHour)
-      if (v < floor) continue
-      const t = Math.min(1, (v - floor) / (cap - floor))
-      const a = Math.round((0.18 + t * 0.55) * pulse * 255)
-      const idx = (j * cols + i) * 4
-      img.data[idx] = cr
-      img.data[idx + 1] = cg
-      img.data[idx + 2] = cb
-      img.data[idx + 3] = a
+  const pts: { x: number; y: number; lat: number; lon: number }[] = []
+  const steps = 56
+  const cosLat = Math.cos((cLat * Math.PI) / 180)
+
+  for (let i = 0; i < steps; i++) {
+    const ang = (i / steps) * Math.PI * 2
+    let lo = 0.4
+    let hi = 26
+    for (let k = 0; k < 16; k++) {
+      const r = (lo + hi) / 2
+      const dLat = r * Math.cos(ang) * 0.95
+      const dLon = (r * Math.sin(ang)) / Math.max(0.4, cosLat)
+      const lat = Math.max(-82, Math.min(82, cLat + dLat))
+      const lon = wrapLon(cLon + dLon)
+      const v = localScalar(def, lat, lon, cLat, cLon, simHour)
+      if (v >= def.level) lo = r
+      else hi = r
     }
+    const r = lo
+    const dLat = r * Math.cos(ang) * 0.95
+    const dLon = (r * Math.sin(ang)) / Math.max(0.4, cosLat)
+    const lat = Math.max(-82, Math.min(82, cLat + dLat))
+    const lon = wrapLon(cLon + dLon)
+    pts.push({ lat, lon, x: lonToPx(lon, width), y: latToPy(lat, height) })
   }
-  octx.putImageData(img, 0, 0)
-  ctx.save()
-  ctx.globalCompositeOperation = 'source-over'
-  ctx.drawImage(off, 0, 0, width, height)
-  ctx.restore()
+  return pts
 }
 
-function isoLatitudeAtLon(
-  layer: HazardLayerId,
-  level: number,
-  lon: number,
-  simHour: number,
-  preferLat: number,
-): number | null {
-  const scan = (latMin: number, latMax: number) => {
-    const v0 = hazardScalar(layer, latMin, lon, simHour) - level
-    const v1 = hazardScalar(layer, latMax, lon, simHour) - level
-    if (v0 * v1 > 0) return null
-    let lo = latMin
-    let hi = latMax
-    for (let k = 0; k < 14; k++) {
-      const mid = (lo + hi) / 2
-      const vm = hazardScalar(layer, mid, lon, simHour) - level
-      if (vm * v0 <= 0) hi = mid
-      else lo = mid
-    }
-    return (lo + hi) / 2
-  }
-  const north = scan(preferLat, 72)
-  if (north != null) return north
-  return scan(-72, preferLat)
+function timeTint(simHour: number, rgb: [number, number, number]) {
+  const t = 0.5 + 0.5 * Math.sin(simHour * 1.2 + 0.3)
+  return [
+    Math.round(rgb[0] * (0.9 + t * 0.1)),
+    Math.round(rgb[1] * (0.88 + t * 0.12)),
+    Math.round(rgb[2] * (0.86 + t * 0.14)),
+  ] as [number, number, number]
 }
 
-function drawGlobalIsoline(
+function paintClosedBlob(
   ctx: CanvasRenderingContext2D,
-  layer: HazardLayerId,
-  level: number,
+  def: BlobDef,
+  pts: { x: number; y: number }[],
   simHour: number,
   width: number,
-  height: number,
-  preferLat: number,
 ) {
-  const [cr, cg, cb] = LAYER_COLORS[layer] ?? [255, 80, 60]
-  const pts: { x: number; y: number }[] = []
-  for (let lon = -180; lon <= 180; lon += 2.2) {
-    const lat = isoLatitudeAtLon(layer, level, lon, simHour, preferLat)
-    if (lat == null) continue
-    pts.push({ x: lonToPx(lon, width), y: latToPy(lat, height) })
-  }
-  if (pts.length < 4) return
+  const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 80, 60])
+  const pulse = 0.78 + 0.22 * Math.sin(simHour * 1.25 + def.lat * 0.05)
+  const fillA = (0.32 + (def.level > 1 ? 0.08 : 0.12)) * pulse
 
-  const stroke = () => {
+  const draw = (ox: number) => {
     ctx.beginPath()
-    ctx.moveTo(pts[0].x, pts[0].y)
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y)
-    ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.98)`
+    ctx.moveTo(pts[0].x + ox, pts[0].y)
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x + ox, pts[i].y)
+    ctx.closePath()
+    ctx.fillStyle = `rgba(${cr},${cg},${cb},${fillA})`
+    ctx.fill()
+    ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.97)`
     ctx.lineWidth = 1.05
-    ctx.lineJoin = 'round'
-    ctx.lineCap = 'round'
     ctx.stroke()
   }
-  stroke()
-  ctx.save()
-  ctx.translate(-width, 0)
-  stroke()
-  ctx.restore()
-  ctx.save()
-  ctx.translate(width, 0)
-  stroke()
-  ctx.restore()
+  draw(0)
+  draw(-width)
+  draw(width)
 }
 
-const CONTOUR_STYLE: { layer: HazardLayerId; level: number; preferLat: number }[] = [
-  { layer: 'radiation', level: 0.05, preferLat: 16 },
-  { layer: 'radiation', level: 0.08, preferLat: -4 },
-  { layer: 'radiation', level: 0.11, preferLat: 28 },
-  { layer: 'solar_storms', level: 0.05, preferLat: 10 },
-  { layer: 'solar_storms', level: 0.08, preferLat: -14 },
-  { layer: 'micrometeorites', level: 1.6, preferLat: 8 },
-  { layer: 'micrometeorites', level: 2.2, preferLat: -20 },
-  { layer: 'dust', level: 1.1, preferLat: 34 },
-  { layer: 'dust', level: 1.5, preferLat: -36 },
-]
-
-function paintContourLabel(
+function paintBlobLabel(
   ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  ink: string,
+  def: BlobDef,
+  pts: { x: number; y: number }[],
+  simHour: number,
 ) {
-  ctx.font = '700 22px IBM Plex Mono, ui-monospace, monospace'
+  if (!def.label) return
+  const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 255, 255])
+  let sx = 0
+  let sy = 0
+  for (const p of pts) {
+    sx += p.x
+    sy += p.y
+  }
+  const cx = sx / pts.length
+  const cy = sy / pts.length - 6
+  const text = formatWeatherLabel(def.layer, def.level)
+  ctx.font = '700 21px IBM Plex Mono, ui-monospace, monospace'
   const w = ctx.measureText(text).width
-  const padX = 8
-  const boxH = 26
-  ctx.fillStyle = 'rgba(4, 6, 10, 0.84)'
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)'
+  ctx.fillStyle = 'rgba(4, 6, 10, 0.86)'
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)'
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.roundRect(x - padX, y - boxH + 5, w + padX * 2, boxH, 6)
+  ctx.roundRect(cx - w / 2 - 6, cy - 22, w + 12, 26, 6)
   ctx.fill()
   ctx.stroke()
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)'
-  ctx.lineWidth = 3.5
-  ctx.strokeText(text, x, y)
-  ctx.fillStyle = ink
-  ctx.fillText(text, x, y)
-}
-
-const FACE_LABELS: { layer: HazardLayerId; level: number; lon: number; lat: number }[] = [
-  { layer: 'radiation', level: 0.05, lon: 6, lat: 16 },
-  { layer: 'radiation', level: 0.08, lon: 32, lat: -2 },
-  { layer: 'solar_storms', level: 0.05, lon: -28, lat: 8 },
-  { layer: 'micrometeorites', level: 1.6, lon: 14, lat: -22 },
-  { layer: 'dust', level: 1.1, lon: -8, lat: 30 },
-]
-
-function paintFaceLabels(
-  ctx: CanvasRenderingContext2D,
-  layers: Record<HazardLayerId, boolean>,
-  simHour: number,
-  width: number,
-  height: number,
-) {
-  const labelLonShift = simHour * 2.4
-  for (const tag of FACE_LABELS) {
-    if (!layers[tag.layer]) continue
-    const [cr, cg, cb] = LAYER_COLORS[tag.layer] ?? [255, 255, 255]
-    const x = lonToPx(tag.lon + labelLonShift, width)
-    const y = latToPy(tag.lat, height)
-    paintContourLabel(ctx, formatWeatherLabel(tag.layer, tag.level), x, y, `rgb(${cr},${cg},${cb})`)
-  }
+  ctx.fillStyle = `rgb(${cr},${cg},${cb})`
+  ctx.fillText(text, cx - w / 2, cy)
 }
 
 type CanvasPack = { canvas: HTMLCanvasElement; textureKey: string }
@@ -312,26 +238,25 @@ export function buildHazardCanvas(
   const active = (Object.keys(layers) as HazardLayerId[]).filter((k) => layers[k])
   ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-  for (const layer of FILL_LAYER_ORDER) {
-    if (!layers[layer]) continue
-    paintLayerFill(ctx, layer, simHour, canvas.width, canvas.height)
-  }
+  const blobs = HAZARD_BLOBS.filter((b) => layers[b.layer]).sort(
+    (a, b) => DRAW_ORDER.indexOf(a.layer) - DRAW_ORDER.indexOf(b.layer),
+  )
 
-  for (const spec of CONTOUR_STYLE) {
-    if (!layers[spec.layer]) continue
-    if (!CONTOUR_LEVELS[spec.layer]?.includes(spec.level)) continue
-    drawGlobalIsoline(
-      ctx,
-      spec.layer,
-      spec.level,
-      simHour,
-      canvas.width,
-      canvas.height,
-      spec.preferLat,
-    )
-  }
+  const painted: { x: number; y: number; layer: HazardLayerId }[] = []
 
-  paintFaceLabels(ctx, layers, simHour, canvas.width, canvas.height)
+  for (const def of blobs) {
+    const cLon = wrapLon(def.lon + simHour * def.drift)
+    const pts = radialContourPolygon(def, def.lat, cLon, simHour, canvas.width, canvas.height)
+    if (!pts || pts.length < 8) continue
+
+    const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length
+    const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length
+    if (painted.some((p) => p.layer === def.layer && Math.hypot(p.x - cx, p.y - cy) < 28)) continue
+    if (def.label) painted.push({ x: cx, y: cy, layer: def.layer })
+
+    paintClosedBlob(ctx, def, pts, simHour, canvas.width)
+    paintBlobLabel(ctx, def, pts, simHour)
+  }
 
   return { canvas, textureKey: `${simMinutes}-${active.join(',')}` }
 }
