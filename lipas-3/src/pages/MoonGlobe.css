@@ -189,6 +189,21 @@
   background: #07080c;
 }
 
+.contour-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(8, 6, 10, 0.82);
+  border: 1px solid rgba(255, 120, 90, 0.65);
+  color: #fff1e8;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
 .moon-clear-selection {
   border-radius: 999px;
   border: 1px solid var(--border-soft);

@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Line, Stars } from '@react-three/drei'
+import { Html, OrbitControls, Line, Stars } from '@react-three/drei'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -7,7 +7,7 @@ import { latLonToScene } from '../../adapters/coords'
 import type { Selection } from '../../adapters/forecast'
 import { LUNAR_SITES } from '../../data/lunarSites'
 import { LUNAR_ORBITERS, LUNAR_ROVERS, type LunarOrbiter, type LunarRover } from '../../data/lunarMovers'
-import { buildContourSegments, buildHazardCanvas } from '../../lib/moonHazardField'
+import { buildContourSegments, buildHazardCanvas, contourLevels, hazardScalar, layerUnit } from '../../lib/moonHazardField'
 import { useStore, type HazardLayerId } from '../../state/store'
 
 const MOON_TEX = 'https://threejs.org/examples/textures/planets/moon_1024.jpg'
@@ -104,6 +104,39 @@ function HazardOverlay({ simHour, layers }: { simHour: number; layers: Record<Ha
       <sphereGeometry args={[MOON_R, 128, 128]} />
       <meshBasicMaterial ref={matRef} transparent opacity={0.94} depthWrite={false} />
     </mesh>
+  )
+}
+
+function SurfaceContourLabels({ simHour, layers }: { simHour: number; layers: Record<HazardLayerId, boolean> }) {
+  const anchors = useMemo(
+    () => [
+      { lat: 5, lon: 24, layer: 'radiation' as const },
+      { lat: 26, lon: 3.6, layer: 'radiation' as const },
+      { lat: -8, lon: 15.5, layer: 'radiation' as const },
+      { lat: 12, lon: 62, layer: 'solar_storms' as const },
+      { lat: -43.3, lon: -11.4, layer: 'micrometeorites' as const },
+    ],
+    [],
+  )
+
+  return (
+    <group>
+      {anchors.map((a) => {
+        if (!layers[a.layer]) return null
+        const levels = contourLevels(a.layer)
+        const v = hazardScalar(a.layer, a.lat, a.lon, simHour)
+        const level = levels.find((l) => Math.abs(v - l) < 0.03) ?? levels[1] ?? levels[0]
+        if (level == null) return null
+        const unit = layerUnit(a.layer)
+        const label = unit.includes('mSv') ? `${level.toFixed(2)} mSv/h` : `${level} ${unit}`
+        const p = latLonToScene(a.lat, a.lon, 8, MOON_R * 1.004, MOON_KM)
+        return (
+          <Html key={`${a.lat}-${a.lon}`} position={[p.x, p.y, p.z]} center distanceFactor={7.5} zIndexRange={[40, 0]}>
+            <span className="contour-tag">{label}</span>
+          </Html>
+        )
+      })}
+    </group>
   )
 }
 
@@ -331,6 +364,7 @@ function SceneInner() {
       </mesh>
       <HazardOverlay simHour={simTime} layers={layers} />
       <SurfaceContourLines simHour={simTime} layers={layers} />
+      <SurfaceContourLabels simHour={simTime} layers={layers} />
       <MoversLayer
         simHour={simTime}
         selectedId={selection?.id}
