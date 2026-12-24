@@ -75,9 +75,10 @@
 }
 
 .lipas-logo-svg {
-  width: min(178px, 44vw);
+  width: min(72px, 18vw);
   height: auto;
   display: block;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55));
 }
 
 .moon-legend,
@@ -94,8 +95,9 @@
 }
 
 .moon-filters {
-  top: 200px;
-  max-height: min(42vh, 320px);
+  bottom: 52px;
+  top: auto;
+  max-height: min(38vh, 300px);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -115,7 +117,9 @@
 }
 
 .moon-corner-btn.filters {
-  top: 56px;
+  top: auto;
+  bottom: 12px;
+  z-index: 11;
 }
 
 .moon-bottom-timeline {

@@ -28,7 +28,6 @@ export function MoonFilters() {
           ✕
         </button>
       </div>
-      <p className="demo-tag">Separate blobs · narrow passages allowed</p>
       {LUNAR_LAYERS.map((l) => (
         <label key={l.id} className="layer-row">
           <input type="checkbox" checked={!!layers[l.id]} onChange={() => toggleLayer(l.id)} />
