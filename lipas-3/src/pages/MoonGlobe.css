@@ -168,19 +168,6 @@
   overflow: hidden;
 }
 
-.legacy-dashboard-head {
-  padding: 10px 14px 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.legacy-dashboard-head .kicker {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 .legacy-dashboard-frame {
   border: 0;
   width: 100%;

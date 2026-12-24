@@ -83,15 +83,15 @@ type Store = {
 }
 
 const DEFAULT_LAYERS: Record<HazardLayerId, boolean> = {
-  solar_wind: true,
-  geomagnetic: true,
+  solar_wind: false,
+  geomagnetic: false,
   particles: false,
   radiation: true,
   solar_storms: true,
   micrometeorites: true,
-  temperature: true,
+  temperature: false,
   dust: true,
-  moonquakes: true,
+  moonquakes: false,
 }
 
 const Ctx = createContext<Store | null>(null)

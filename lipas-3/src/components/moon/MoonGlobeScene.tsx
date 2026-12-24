@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Html, OrbitControls, Line, Stars } from '@react-three/drei'
+import { OrbitControls, Line, Stars } from '@react-three/drei'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -7,7 +7,7 @@ import { latLonToScene } from '../../adapters/coords'
 import type { Selection } from '../../adapters/forecast'
 import { LUNAR_SITES } from '../../data/lunarSites'
 import { LUNAR_ORBITERS, LUNAR_ROVERS, type LunarOrbiter, type LunarRover } from '../../data/lunarMovers'
-import { buildContourSegments, buildHazardCanvas, contourLevels, hazardScalar, layerUnit } from '../../lib/moonHazardField'
+import { buildHazardCanvas } from '../../lib/moonHazardField'
 import { useStore, type HazardLayerId } from '../../state/store'
 
 const MOON_TEX = 'https://threejs.org/examples/textures/planets/moon_1024.jpg'
@@ -90,6 +90,7 @@ function HazardOverlay({ simHour, layers }: { simHour: number; layers: Record<Ha
     }
     texRef.current.wrapS = THREE.RepeatWrapping
     texRef.current.wrapT = THREE.ClampToEdgeWrapping
+    texRef.current.offset.set(0, 0)
     if (matRef.current) {
       matRef.current.map = texRef.current
       matRef.current.needsUpdate = true
@@ -102,70 +103,8 @@ function HazardOverlay({ simHour, layers }: { simHour: number; layers: Record<Ha
   return (
     <mesh scale={1.0015}>
       <sphereGeometry args={[MOON_R, 128, 128]} />
-      <meshBasicMaterial ref={matRef} transparent opacity={0.94} depthWrite={false} />
+      <meshBasicMaterial ref={matRef} transparent opacity={0.98} depthWrite={false} toneMapped={false} />
     </mesh>
-  )
-}
-
-function SurfaceContourLabels({ simHour, layers }: { simHour: number; layers: Record<HazardLayerId, boolean> }) {
-  const anchors = useMemo(
-    () => [
-      { lat: 5, lon: 24, layer: 'radiation' as const },
-      { lat: 26, lon: 3.6, layer: 'radiation' as const },
-      { lat: -8, lon: 15.5, layer: 'radiation' as const },
-      { lat: 12, lon: 62, layer: 'solar_storms' as const },
-      { lat: -43.3, lon: -11.4, layer: 'micrometeorites' as const },
-    ],
-    [],
-  )
-
-  return (
-    <group>
-      {anchors.map((a) => {
-        if (!layers[a.layer]) return null
-        const levels = contourLevels(a.layer)
-        const v = hazardScalar(a.layer, a.lat, a.lon, simHour)
-        const level = levels.find((l) => Math.abs(v - l) < 0.03) ?? levels[1] ?? levels[0]
-        if (level == null) return null
-        const unit = layerUnit(a.layer)
-        const label = unit.includes('mSv') ? `${level.toFixed(2)} mSv/h` : `${level} ${unit}`
-        const p = latLonToScene(a.lat, a.lon, 8, MOON_R * 1.004, MOON_KM)
-        return (
-          <Html key={`${a.lat}-${a.lon}`} position={[p.x, p.y, p.z]} center distanceFactor={7.5} zIndexRange={[40, 0]}>
-            <span className="contour-tag">{label}</span>
-          </Html>
-        )
-      })}
-    </group>
-  )
-}
-
-function SurfaceContourLines({ simHour, layers }: { simHour: number; layers: Record<HazardLayerId, boolean> }) {
-  const segments = useMemo(() => buildContourSegments(layers, simHour), [layers, simHour])
-  const colors: Record<string, string> = {
-    radiation: '#ffe2dc',
-    solar_storms: '#ffd4b8',
-    micrometeorites: '#fff0b0',
-    dust: '#e8d4a8',
-    temperature: '#b8dcff',
-    moonquakes: '#dcc8ff',
-  }
-
-  return (
-    <group>
-      {segments.map((seg, i) => {
-        const linePts = seg.points.map((p) => {
-          const v = latLonToScene(p.lat, p.lon, 4, MOON_R * 1.002, MOON_KM)
-          return new THREE.Vector3(v.x, v.y, v.z)
-        })
-        if (linePts.length < 2) return null
-        return (
-          <group key={`${seg.layer}-${seg.level}-${i}`}>
-            <Line points={linePts} color={colors[seg.layer] ?? '#ffe8dc'} lineWidth={1.2} transparent opacity={0.92} />
-          </group>
-        )
-      })}
-    </group>
   )
 }
 
@@ -350,54 +289,54 @@ function SceneInner() {
       <directionalLight position={[4, 2, 3]} intensity={1.45} color="#fff4e0" />
       <Stars radius={90} depth={45} count={4500} factor={2.8} saturation={0} fade speed={0.2} />
       <LunarSpaceGrid />
-      <mesh
-        onClick={(e) => {
-          e.stopPropagation()
-          const n = e.point.clone().normalize()
-          const lat = 90 - (Math.acos(THREE.MathUtils.clamp(n.y / MOON_R, -1, 1)) * 180) / Math.PI
-          const lon = (Math.atan2(n.z, n.x) * 180) / Math.PI
-          pick(lat, lon, 0, e.point)
-        }}
-      >
-        <sphereGeometry args={[MOON_R, 96, 96]} />
-        <meshStandardMaterial map={map} color="#cfc9bc" roughness={0.95} metalness={0.03} />
-      </mesh>
-      <HazardOverlay simHour={simTime} layers={layers} />
-      <SurfaceContourLines simHour={simTime} layers={layers} />
-      <SurfaceContourLabels simHour={simTime} layers={layers} />
-      <MoversLayer
-        simHour={simTime}
-        selectedId={selection?.id}
-        onSelect={(sel) => requestTeleport(sel, 'moon')}
-      />
-      {LUNAR_SITES.map((s) => {
-        const p = latLonToScene(s.lat, s.lon, 10, MOON_R * 1.008, MOON_KM)
-        return (
-          <mesh
-            key={s.id}
-            position={[p.x, p.y, p.z]}
-            onClick={(e) => {
-              e.stopPropagation()
-              requestTeleport(
-                {
-                  id: s.id,
-                  kind: 'lunar-site',
-                  name: s.name,
-                  lat: s.lat,
-                  lon: s.lon,
-                  altKm: 0,
-                  body: 'moon',
-                  meta: { terrain: s.terrain, note: s.note },
-                },
-                'moon',
-              )
-            }}
-          >
-            <sphereGeometry args={[selection?.id === s.id ? 0.028 : 0.014, 10, 10]} />
-            <meshBasicMaterial color={selection?.id === s.id ? '#e4c27a' : '#f7f3ea'} />
-          </mesh>
-        )
-      })}
+      <group rotation={[0, -Math.PI / 2, 0]}>
+        <mesh
+          onClick={(e) => {
+            e.stopPropagation()
+            const n = e.point.clone().normalize()
+            const lat = 90 - (Math.acos(THREE.MathUtils.clamp(n.y / MOON_R, -1, 1)) * 180) / Math.PI
+            const lon = (Math.atan2(n.z, n.x) * 180) / Math.PI
+            pick(lat, lon, 0, e.point)
+          }}
+        >
+          <sphereGeometry args={[MOON_R, 96, 96]} />
+          <meshStandardMaterial map={map} color="#cfc9bc" roughness={0.95} metalness={0.03} />
+        </mesh>
+        <HazardOverlay simHour={simTime} layers={layers} />
+        <MoversLayer
+          simHour={simTime}
+          selectedId={selection?.id}
+          onSelect={(sel) => requestTeleport(sel, 'moon')}
+        />
+        {LUNAR_SITES.map((s) => {
+          const p = latLonToScene(s.lat, s.lon, 10, MOON_R * 1.008, MOON_KM)
+          return (
+            <mesh
+              key={s.id}
+              position={[p.x, p.y, p.z]}
+              onClick={(e) => {
+                e.stopPropagation()
+                requestTeleport(
+                  {
+                    id: s.id,
+                    kind: 'lunar-site',
+                    name: s.name,
+                    lat: s.lat,
+                    lon: s.lon,
+                    altKm: 0,
+                    body: 'moon',
+                    meta: { terrain: s.terrain, note: s.note },
+                  },
+                  'moon',
+                )
+              }}
+            >
+              <sphereGeometry args={[selection?.id === s.id ? 0.028 : 0.014, 10, 10]} />
+              <meshBasicMaterial color={selection?.id === s.id ? '#e4c27a' : '#f7f3ea'} />
+            </mesh>
+          )
+        })}
+      </group>
       <MoonPickShell onPick={pick} />
       <CameraRig
         detailSplit={detailSplit}
