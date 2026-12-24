@@ -53,6 +53,9 @@ const HAZARD_BLOBS: BlobDef[] = [
   { layer: 'dust', level: 1.1, lat: 36, lon: -22, drift: 7, spread: 540, amp: 0.58, floor: 0.72, label: true },
   { layer: 'dust', level: 1.5, lat: 36, lon: -22, drift: 7, spread: 540, amp: 0.58, floor: 0.72 },
   { layer: 'dust', level: 1.1, lat: -38, lon: 58, drift: 7.2, spread: 580, amp: 0.52, floor: 0.72 },
+  { layer: 'radiation', level: 0.05, lat: -18, lon: -48, drift: 8, spread: 440, amp: 0.08, floor: 0.028, label: true },
+  { layer: 'micrometeorites', level: 1.6, lat: 22, lon: -28, drift: 7, spread: 420, amp: 1.2, floor: 1.05 },
+  { layer: 'dust', level: 1.1, lat: 8, lon: 42, drift: 6.5, spread: 520, amp: 0.5, floor: 0.72, label: true },
 ]
 
 const DRAW_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation']
@@ -82,11 +85,10 @@ function localScalar(def: BlobDef, lat: number, lon: number, cLat: number, cLon:
 
 /** Global scalar (export for tooling). */
 export function hazardScalar(layer: HazardLayerId, lat: number, lon: number, simHour: number): number {
-  const drift = simHour * 9
   let max = 0
   for (const def of HAZARD_BLOBS) {
     if (def.layer !== layer) continue
-    const cLon = wrapLon(def.lon + drift * (def.drift / 9))
+    const cLon = blobLongitude(def, simHour)
     const v = localScalar(def, lat, lon, def.lat, cLon, simHour)
     if (v > max) max = v
   }
@@ -102,10 +104,20 @@ export function contourLevels(layer: HazardLayerId) {
 }
 
 export function formatWeatherLabel(layer: HazardLayerId, level: number) {
-  if (layerUnit(layer).includes('mSv')) return `${level.toFixed(2)} mSv`
+  if (layer === 'radiation' || layer === 'solar_storms') return `${level.toFixed(2)} mSv`
+  if (layer === 'micrometeorites') return `${level.toFixed(1)} hits/m2/d`
+  if (layer === 'dust') return `${level.toFixed(1)} dust idx`
+  if (layer === 'temperature') return `${Math.round(level)} K`
+  if (layer === 'moonquakes') return `${level.toFixed(1)} seismic`
   const unit = layerUnit(layer)
-  if (unit === 'index' || unit === 'hits/m²/d') return `${level.toFixed(1)}`
   return unit ? `${level} ${unit}` : String(level)
+}
+
+/** Keep blobs on the camera-facing hemisphere while timeline runs. */
+function blobLongitude(def: BlobDef, simHour: number) {
+  const wobble = Math.sin(simHour * 0.7 + def.lat * 0.08) * 12
+  const crawl = Math.sin(simHour * 0.25 + def.lon * 0.05) * 16
+  return wrapLon(def.lon + wobble + crawl)
 }
 
 function lonToPx(lon: number, width: number) {
@@ -174,6 +186,7 @@ function paintClosedBlob(
   const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 80, 60])
   const pulse = 0.78 + 0.22 * Math.sin(simHour * 1.25 + def.lat * 0.05)
   const fillA = (0.32 + (def.level > 1 ? 0.08 : 0.12)) * pulse
+  const lineW = Math.max(0.62, 1.06 - (simHour / 24) * 0.38)
 
   const draw = (ox: number) => {
     ctx.beginPath()
@@ -183,7 +196,7 @@ function paintClosedBlob(
     ctx.fillStyle = `rgba(${cr},${cg},${cb},${fillA})`
     ctx.fill()
     ctx.strokeStyle = `rgba(${cr},${cg},${cb},0.97)`
-    ctx.lineWidth = 1.05
+    ctx.lineWidth = lineW
     ctx.stroke()
   }
   draw(0)
@@ -191,34 +204,57 @@ function paintClosedBlob(
   draw(width)
 }
 
+function paintLabelAt(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  cy: number,
+  ink: string,
+  width: number,
+  height: number,
+) {
+  ctx.font = '700 19px IBM Plex Mono, ui-monospace, monospace'
+  const tw = ctx.measureText(text).width
+  const boxW = tw + 16
+  const boxH = 28
+  let x = cx - boxW / 2
+  let y = cy - 4
+  const margin = 4
+  x = Math.max(margin, Math.min(width - boxW - margin, x))
+  y = Math.max(boxH, Math.min(height - margin, y))
+
+  const drawOne = (ox: number) => {
+    const lx = x + ox
+    if (lx + boxW < -40 || lx > width + 40) return
+    ctx.fillStyle = 'rgba(4, 6, 10, 0.9)'
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.roundRect(lx, y - boxH + 6, boxW, boxH, 6)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = ink
+    ctx.fillText(text, lx + 8, y)
+  }
+  drawOne(0)
+  drawOne(-width)
+  drawOne(width)
+}
+
 function paintBlobLabel(
   ctx: CanvasRenderingContext2D,
   def: BlobDef,
   pts: { x: number; y: number }[],
   simHour: number,
+  width: number,
+  height: number,
 ) {
   if (!def.label) return
   const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 255, 255])
-  let sx = 0
-  let sy = 0
-  for (const p of pts) {
-    sx += p.x
-    sy += p.y
-  }
-  const cx = sx / pts.length
-  const cy = sy / pts.length - 6
+  const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length
+  const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length
   const text = formatWeatherLabel(def.layer, def.level)
-  ctx.font = '700 21px IBM Plex Mono, ui-monospace, monospace'
-  const w = ctx.measureText(text).width
-  ctx.fillStyle = 'rgba(4, 6, 10, 0.86)'
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)'
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.roundRect(cx - w / 2 - 6, cy - 22, w + 12, 26, 6)
-  ctx.fill()
-  ctx.stroke()
-  ctx.fillStyle = `rgb(${cr},${cg},${cb})`
-  ctx.fillText(text, cx - w / 2, cy)
+  paintLabelAt(ctx, text, cx, cy, `rgb(${cr},${cg},${cb})`, width, height)
 }
 
 type CanvasPack = { canvas: HTMLCanvasElement; textureKey: string }
@@ -245,7 +281,7 @@ export function buildHazardCanvas(
   const painted: { x: number; y: number; layer: HazardLayerId }[] = []
 
   for (const def of blobs) {
-    const cLon = wrapLon(def.lon + simHour * def.drift)
+    const cLon = blobLongitude(def, simHour)
     const pts = radialContourPolygon(def, def.lat, cLon, simHour, canvas.width, canvas.height)
     if (!pts || pts.length < 8) continue
 
@@ -255,7 +291,7 @@ export function buildHazardCanvas(
     if (def.label) painted.push({ x: cx, y: cy, layer: def.layer })
 
     paintClosedBlob(ctx, def, pts, simHour, canvas.width)
-    paintBlobLabel(ctx, def, pts, simHour)
+    paintBlobLabel(ctx, def, pts, simHour, canvas.width, canvas.height)
   }
 
   return { canvas, textureKey: `${simMinutes}-${active.join(',')}` }
