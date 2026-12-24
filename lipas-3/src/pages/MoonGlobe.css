@@ -119,14 +119,15 @@
 .moon-corner-btn.filters {
   top: auto;
   bottom: 12px;
-  z-index: 11;
+  z-index: 20;
 }
 
 .moon-bottom-timeline {
   position: absolute;
   left: 12px;
-  right: 272px;
+  right: 292px;
   bottom: 12px;
+  z-index: 10;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
