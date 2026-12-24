@@ -27,45 +27,61 @@ const LAYER_COLORS: Record<string, [number, number, number]> = {
   moonquakes: [168, 98, 255],
 }
 
-type LobeDef = {
-  layer: HazardLayerId
-  level: number
-  lat: number
-  lon: number
-  spreadLat: number
-  spreadLon: number
-  amp: number
-  floor: number
-  /** Harmonic wobble amplitudes for sin(2θ), sin(3θ), sin(5θ), sin(7θ). */
-  harm: [number, number, number, number]
-  phase: number
-  elongLon: number
-  armLat?: number
-  armLon?: number
-  label?: boolean
+const DISPLAY_LEVEL: Partial<Record<HazardLayerId, number>> = {
+  radiation: 0.05,
+  solar_storms: 0.05,
+  micrometeorites: 1.6,
+  dust: 1.1,
 }
 
-/** Several irregular lobes per hazard layer; regions overlap by design. */
-const HAZARD_LOBES: LobeDef[] = [
-  { layer: 'dust', level: 1.1, lat: 22, lon: -32, spreadLat: 520, spreadLon: 680, amp: 0.62, floor: 0.7, harm: [0.48, 0.34, 0.22, 0.16], phase: 0.3, elongLon: 1.85, armLat: 6, armLon: 24, label: true },
-  { layer: 'dust', level: 1.1, lat: -8, lon: 8, spreadLat: 480, spreadLon: 720, amp: 0.55, floor: 0.7, harm: [0.44, 0.36, 0.2, 0.14], phase: 1.1, elongLon: 2.05, armLat: -14, armLon: -18, label: true },
-  { layer: 'dust', level: 1.5, lat: -8, lon: 8, spreadLat: 380, spreadLon: 520, amp: 0.5, floor: 0.7, harm: [0.36, 0.18, 0.16, 0.1], phase: 2.4, elongLon: 1.45 },
-  { layer: 'dust', level: 1.1, lat: -28, lon: -68, spreadLat: 500, spreadLon: 800, amp: 0.48, floor: 0.7, harm: [0.34, 0.2, 0.15, 0.09], phase: 0.9, elongLon: 1.85 },
-  { layer: 'micrometeorites', level: 1.6, lat: 6, lon: 14, spreadLat: 420, spreadLon: 640, amp: 1.28, floor: 1.02, harm: [0.46, 0.32, 0.2, 0.14], phase: 0.5, elongLon: 1.95, armLat: 18, armLon: 38, label: true },
-  { layer: 'micrometeorites', level: 1.6, lat: -14, lon: -22, spreadLat: 460, spreadLon: 700, amp: 1.15, floor: 1.02, harm: [0.5, 0.28, 0.18, 0.12], phase: 1.7, elongLon: 2.1, armLat: 4, armLon: 28, label: true },
-  { layer: 'micrometeorites', level: 2.2, lat: 6, lon: 14, spreadLat: 300, spreadLon: 440, amp: 1.1, floor: 1.02, harm: [0.4, 0.22, 0.12, 0.1], phase: 2.8, elongLon: 1.5 },
-  { layer: 'micrometeorites', level: 1.6, lat: 18, lon: 42, spreadLat: 440, spreadLon: 760, amp: 1.05, floor: 1.02, harm: [0.33, 0.25, 0.13, 0.09], phase: 3.2, elongLon: 1.9 },
-  { layer: 'solar_storms', level: 0.05, lat: 10, lon: -6, spreadLat: 450, spreadLon: 700, amp: 0.1, floor: 0.024, harm: [0.52, 0.34, 0.22, 0.14], phase: 0.8, elongLon: 2.0, armLat: -8, armLon: 22, label: true },
-  { layer: 'solar_storms', level: 0.05, lat: -12, lon: 28, spreadLat: 480, spreadLon: 740, amp: 0.092, floor: 0.024, harm: [0.48, 0.36, 0.2, 0.12], phase: 2.1, elongLon: 2.15, armLat: -26, armLon: 8, label: true },
-  { layer: 'solar_storms', level: 0.08, lat: 10, lon: -6, spreadLat: 340, spreadLon: 500, amp: 0.088, floor: 0.024, harm: [0.42, 0.2, 0.16, 0.1], phase: 1.4, elongLon: 1.55 },
-  { layer: 'solar_storms', level: 0.05, lat: -20, lon: -58, spreadLat: 520, spreadLon: 820, amp: 0.08, floor: 0.024, harm: [0.36, 0.24, 0.12, 0.11], phase: 3.6, elongLon: 2.0 },
-  { layer: 'radiation', level: 0.05, lat: 4, lon: -2, spreadLat: 400, spreadLon: 620, amp: 0.094, floor: 0.026, harm: [0.5, 0.36, 0.22, 0.14], phase: 0.2, elongLon: 1.95, armLat: 16, armLon: -28, label: true },
-  { layer: 'radiation', level: 0.05, lat: -10, lon: 18, spreadLat: 430, spreadLon: 680, amp: 0.086, floor: 0.026, harm: [0.52, 0.3, 0.18, 0.11], phase: 1.9, elongLon: 2.05, armLat: 8, armLon: -16, label: true },
-  { layer: 'radiation', level: 0.08, lat: 4, lon: -2, spreadLat: 310, spreadLon: 460, amp: 0.082, floor: 0.026, harm: [0.4, 0.22, 0.13, 0.1], phase: 2.6, elongLon: 1.45 },
-  { layer: 'radiation', level: 0.05, lat: 14, lon: -38, spreadLat: 460, spreadLon: 780, amp: 0.078, floor: 0.026, harm: [0.32, 0.26, 0.14, 0.1], phase: 3.4, elongLon: 1.95 },
+const FIELD_THRESH: Partial<Record<HazardLayerId, number>> = {
+  radiation: 0.34,
+  solar_storms: 0.36,
+  micrometeorites: 0.38,
+  dust: 0.4,
+}
+
+type Seed = {
+  layer: HazardLayerId
+  lat: number
+  lon: number
+  amp: number
+  rLat: number
+  rLon: number
+  drift: number
+}
+
+/** Tight knots: several per layer; overlapping centers → merged weird iso-blobs. */
+const FIELD_SEEDS: Seed[] = [
+  { layer: 'dust', lat: 18, lon: -48, amp: 0.55, rLat: 95, rLon: 140, drift: 11 },
+  { layer: 'dust', lat: 8, lon: -22, amp: 0.48, rLat: 75, rLon: 110, drift: 9 },
+  { layer: 'dust', lat: -4, lon: 6, amp: 0.52, rLat: 88, rLon: 130, drift: 10 },
+  { layer: 'dust', lat: -22, lon: 34, amp: 0.44, rLat: 82, rLon: 155, drift: 8 },
+  { layer: 'dust', lat: 12, lon: 118, amp: 0.4, rLat: 90, rLon: 120, drift: 12 },
+  { layer: 'dust', lat: -30, lon: -118, amp: 0.38, rLat: 85, rLon: 135, drift: 7 },
+  { layer: 'micrometeorites', lat: 10, lon: -12, amp: 0.58, rLat: 72, rLon: 125, drift: 10 },
+  { layer: 'micrometeorites', lat: -6, lon: 18, amp: 0.52, rLat: 80, rLon: 145, drift: 9 },
+  { layer: 'micrometeorites', lat: 20, lon: 42, amp: 0.46, rLat: 70, rLon: 160, drift: 11 },
+  { layer: 'micrometeorites', lat: -18, lon: -38, amp: 0.5, rLat: 78, rLon: 130, drift: 8 },
+  { layer: 'micrometeorites', lat: 4, lon: -132, amp: 0.42, rLat: 86, rLon: 118, drift: 13 },
+  { layer: 'solar_storms', lat: 6, lon: -8, amp: 0.5, rLat: 80, rLon: 135, drift: 10 },
+  { layer: 'solar_storms', lat: -12, lon: 22, amp: 0.48, rLat: 88, rLon: 150, drift: 9 },
+  { layer: 'solar_storms', lat: 16, lon: -42, amp: 0.44, rLat: 76, rLon: 142, drift: 11 },
+  { layer: 'solar_storms', lat: -28, lon: 98, amp: 0.4, rLat: 92, rLon: 128, drift: 12 },
+  { layer: 'solar_storms', lat: 2, lon: 128, amp: 0.38, rLat: 84, rLon: 125, drift: 8 },
+  { layer: 'radiation', lat: 2, lon: 0, amp: 0.54, rLat: 74, rLon: 128, drift: 10 },
+  { layer: 'radiation', lat: -8, lon: -18, amp: 0.5, rLat: 82, rLon: 140, drift: 9 },
+  { layer: 'radiation', lat: 14, lon: 28, amp: 0.46, rLat: 78, rLon: 152, drift: 11 },
+  { layer: 'radiation', lat: -20, lon: -58, amp: 0.42, rLat: 86, rLon: 138, drift: 7 },
+  { layer: 'radiation', lat: 6, lon: -108, amp: 0.4, rLat: 80, rLon: 122, drift: 12 },
 ]
 
 const DRAW_ORDER: HazardLayerId[] = ['dust', 'micrometeorites', 'solar_storms', 'radiation']
+
+const GRID_COLS = 288
+const GRID_ROWS = 144
+const LAT_MIN = -72
+const LAT_MAX = 72
 
 function wrapLon(lon: number) {
   let x = lon
@@ -74,47 +90,70 @@ function wrapLon(lon: number) {
   return x
 }
 
-function lobeLongitude(def: LobeDef, simHour: number) {
-  const wobble = Math.sin(simHour * 0.65 + def.lat * 0.07) * 10
-  const crawl = Math.sin(simHour * 0.22 + def.lon * 0.04) * 14
-  return wrapLon(def.lon + wobble + crawl)
+function hash2(x: number, y: number) {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123
+  return s - Math.floor(s)
 }
 
-function irregularMod(def: LobeDef, ang: number) {
-  const [h2, h3, h5, h7] = def.harm
-  let m = 1
-  m += h2 * Math.sin(2 * ang + def.phase)
-  m += h3 * Math.sin(3 * ang + def.phase * 1.25)
-  m += h5 * Math.sin(5 * ang + def.phase * 0.85)
-  m += h7 * Math.sin(7 * ang + def.phase * 1.6)
-  return Math.max(0.38, m)
+function smoothNoise(lat: number, lon: number) {
+  const x = lat * 0.19
+  const y = lon * 0.17
+  const ix = Math.floor(x)
+  const iy = Math.floor(y)
+  const fx = x - ix
+  const fy = y - iy
+  const a = hash2(ix, iy)
+  const b = hash2(ix + 1, iy)
+  const c = hash2(ix, iy + 1)
+  const d = hash2(ix + 1, iy + 1)
+  const ux = fx * fx * (3 - 2 * fx)
+  const uy = fy * fy * (3 - 2 * fy)
+  return a * (1 - ux) * (1 - uy) + b * ux * (1 - uy) + c * (1 - ux) * uy + d * ux * uy
 }
 
-function lobeScalar(def: LobeDef, lat: number, lon: number, cLat: number, cLon: number, simHour: number) {
-  const pulse = 0.84 + 0.16 * Math.sin(simHour * 1.12 + def.lon * 0.025)
-  const wobble = Math.sin(simHour * 2.0 + def.lat * 0.04) * 0.006
-  const core = (aLat: number, aLon: number, scale = 1) => {
-    const dLat = lat - aLat
-    const dLon = wrapLon(lon - aLon)
-    return Math.exp(-(dLat * dLat) / (def.spreadLat * scale) - (dLon * dLon) / (def.spreadLon * scale))
+function fbm(lat: number, lon: number, simHour: number) {
+  let v = 0
+  let amp = 0.55
+  let f = 1
+  for (let i = 0; i < 4; i++) {
+    v += amp * smoothNoise(lat * f + simHour * 0.35, lon * f + simHour * 0.28)
+    amp *= 0.52
+    f *= 2.05
   }
-  const ell = core(cLat, cLon)
-  const arm =
-    def.armLat != null && def.armLon != null
-      ? core(cLat + def.armLat, wrapLon(cLon + def.armLon), 0.92) * 0.72
-      : 0
-  return def.floor + pulse * def.amp * (ell + arm) + wobble
+  return v
+}
+
+function seedLon(seed: Seed, simHour: number) {
+  const wobble = Math.sin(simHour * 0.6 + seed.lat * 0.09) * seed.drift
+  const crawl = Math.sin(simHour * 0.18 + seed.lon * 0.05) * (seed.drift * 0.85)
+  return wrapLon(seed.lon + wobble + crawl)
+}
+
+function layerField(layer: HazardLayerId, lat: number, lon: number, simHour: number) {
+  const pulse = 0.86 + 0.14 * Math.sin(simHour * 1.1 + layer.charCodeAt(0) * 0.01)
+  const warpLat = lat + 14 * Math.sin(lon * 0.11 + simHour * 0.45) + 9 * Math.sin(lat * 0.08)
+  const warpLon = lon + 18 * Math.sin(lat * 0.1 + simHour * 0.38)
+
+  let sum = 0
+  for (const seed of FIELD_SEEDS) {
+    if (seed.layer !== layer) continue
+    const cLon = seedLon(seed, simHour)
+    const dLat = warpLat - seed.lat
+    const dLon = wrapLon(warpLon - cLon)
+    const b = Math.exp(-(dLat * dLat) / seed.rLat - (dLon * dLon) / seed.rLon)
+    sum += seed.amp * b
+  }
+  const ridge = 1 - Math.abs(fbm(lat, lon, simHour) * 2 - 1)
+  sum += 0.12 * ridge + 0.08 * fbm(lat + 40, lon - 20, simHour + 2)
+  return sum * pulse
 }
 
 export function hazardScalar(layer: HazardLayerId, lat: number, lon: number, simHour: number): number {
-  let max = 0
-  for (const def of HAZARD_LOBES) {
-    if (def.layer !== layer) continue
-    const cLon = lobeLongitude(def, simHour)
-    const v = lobeScalar(def, lat, lon, def.lat, cLon, simHour)
-    if (v > max) max = v
-  }
-  return max
+  const raw = layerField(layer, lat, lon, simHour)
+  const thr = FIELD_THRESH[layer] ?? 0.35
+  const display = DISPLAY_LEVEL[layer] ?? raw
+  if (raw < thr * 0.5) return 0
+  return display * (raw / thr)
 }
 
 export function layerUnit(layer: HazardLayerId) {
@@ -143,48 +182,166 @@ function latToPy(lat: number, height: number) {
   return ((90 - lat) / 180) * height
 }
 
-function pxToLon(x: number, width: number) {
-  return (x / width) * 360 - 180
+function gridToLon(col: number) {
+  return (col / GRID_COLS) * 360 - 180
 }
 
-function irregularContourPolygon(
-  def: LobeDef,
-  cLat: number,
-  cLon: number,
-  simHour: number,
-  width: number,
-  height: number,
-) {
-  const centerV = lobeScalar(def, cLat, cLon, cLat, cLon, simHour)
-  if (centerV < def.level) return null
+function gridToLat(row: number) {
+  return LAT_MAX - (row / GRID_ROWS) * (LAT_MAX - LAT_MIN)
+}
 
-  const pts: { x: number; y: number; lat: number; lon: number }[] = []
-  const steps = 64
-  const cosLat = Math.cos((cLat * Math.PI) / 180)
+type Pt = { x: number; y: number; lon: number; lat: number }
 
-  for (let i = 0; i < steps; i++) {
-    const ang = (i / steps) * Math.PI * 2
-    const mod = irregularMod(def, ang)
-    let lo = 0.35
-    let hi = 32
-    for (let k = 0; k < 17; k++) {
-      const r = (lo + hi) / 2
-      const dLat = (r * Math.cos(ang) * 0.9) / mod
-      const dLon = (r * Math.sin(ang) * def.elongLon) / mod / Math.max(0.45, cosLat)
-      const lat = Math.max(-84, Math.min(84, cLat + dLat))
-      const lon = wrapLon(cLon + dLon)
-      const v = lobeScalar(def, lat, lon, cLat, cLon, simHour)
-      if (v >= def.level) lo = r
-      else hi = r
+function marchingSquaresLoops(layer: HazardLayerId, threshold: number, simHour: number, width: number, height: number) {
+  const values: Float32Array = new Float32Array((GRID_COLS + 1) * (GRID_ROWS + 1))
+  const idx = (c: number, r: number) => r * (GRID_COLS + 1) + c
+
+  for (let r = 0; r <= GRID_ROWS; r++) {
+    for (let c = 0; c <= GRID_COLS; c++) {
+      const lat = gridToLat(r)
+      const lon = gridToLon(c)
+      values[idx(c, r)] = layerField(layer, lat, lon, simHour)
     }
-    const r = lo
-    const dLat = (r * Math.cos(ang) * 0.9) / mod
-    const dLon = (r * Math.sin(ang) * def.elongLon) / mod / Math.max(0.45, cosLat)
-    const lat = Math.max(-84, Math.min(84, cLat + dLat))
-    const lon = wrapLon(cLon + dLon)
-    pts.push({ lat, lon, x: lonToPx(lon, width), y: latToPy(lat, height) })
   }
-  return pts
+
+  const segKey = (x1: number, y1: number, x2: number, y2: number) => {
+    const a = `${x1.toFixed(3)},${y1.toFixed(3)}`
+    const b = `${x2.toFixed(3)},${y2.toFixed(3)}`
+    return a < b ? `${a}|${b}` : `${b}|${a}`
+  }
+
+  const segments: [Pt, Pt][] = []
+
+  for (let r = 0; r < GRID_ROWS; r++) {
+    for (let c = 0; c < GRID_COLS; c++) {
+      const v0 = values[idx(c, r)] >= threshold ? 1 : 0
+      const v1 = values[idx(c + 1, r)] >= threshold ? 1 : 0
+      const v2 = values[idx(c + 1, r + 1)] >= threshold ? 1 : 0
+      const v3 = values[idx(c, r + 1)] >= threshold ? 1 : 0
+      const caseId = v0 | (v1 << 1) | (v2 << 2) | (v3 << 3)
+      if (caseId === 0 || caseId === 15) continue
+
+      const lonL = gridToLon(c)
+      const lonR = gridToLon(c + 1)
+      const latT = gridToLat(r)
+      const latB = gridToLat(r + 1)
+
+      const interpH = (vA: number, vB: number, lonA: number, lonB: number) => {
+        const t = (threshold - vA) / (vB - vA + 1e-8)
+        const lon = lonA + t * (lonB - lonA)
+        return lon
+      }
+      const interpV = (vA: number, vB: number, latA: number, latB: number) => {
+        const t = (threshold - vA) / (vB - vA + 1e-8)
+        return latA + t * (latB - latA)
+      }
+
+      const tl = values[idx(c, r)]
+      const tr = values[idx(c + 1, r)]
+      const br = values[idx(c + 1, r + 1)]
+      const bl = values[idx(c, r + 1)]
+
+      const addSeg = (lonA: number, latA: number, lonB: number, latB: number) => {
+        const a: Pt = { lon: lonA, lat: latA, x: lonToPx(lonA, width), y: latToPy(latA, height) }
+        const b: Pt = { lon: lonB, lat: latB, x: lonToPx(lonB, width), y: latToPy(latB, height) }
+        segments.push([a, b])
+      }
+
+      const top: Pt = { lon: interpH(tl, tr, lonL, lonR), lat: latT, x: 0, y: 0 }
+      top.x = lonToPx(top.lon, width)
+      top.y = latToPy(top.lat, height)
+      const right: Pt = { lon: lonR, lat: interpV(tr, br, latT, latB), x: 0, y: 0 }
+      right.x = lonToPx(right.lon, width)
+      right.y = latToPy(right.lat, height)
+      const bottom: Pt = { lon: interpH(bl, br, lonL, lonR), lat: latB, x: 0, y: 0 }
+      bottom.x = lonToPx(bottom.lon, width)
+      bottom.y = latToPy(bottom.lat, height)
+      const left: Pt = { lon: lonL, lat: interpV(tl, bl, latT, latB), x: 0, y: 0 }
+      left.x = lonToPx(left.lon, width)
+      left.y = latToPy(left.lat, height)
+
+      switch (caseId) {
+        case 1:
+        case 14:
+          addSeg(left.lon, left.lat, top.lon, top.lat)
+          break
+        case 2:
+        case 13:
+          addSeg(top.lon, top.lat, right.lon, right.lat)
+          break
+        case 3:
+        case 12:
+          addSeg(left.lon, left.lat, right.lon, right.lat)
+          break
+        case 4:
+        case 11:
+          addSeg(right.lon, right.lat, bottom.lon, bottom.lat)
+          break
+        case 5:
+          addSeg(left.lon, left.lat, top.lon, top.lat)
+          addSeg(right.lon, right.lat, bottom.lon, bottom.lat)
+          break
+        case 6:
+        case 9:
+          addSeg(top.lon, top.lat, bottom.lon, bottom.lat)
+          break
+        case 7:
+        case 8:
+          addSeg(left.lon, left.lat, bottom.lon, bottom.lat)
+          break
+        case 10:
+          addSeg(left.lon, left.lat, bottom.lon, bottom.lat)
+          addSeg(top.lon, top.lat, right.lon, right.lat)
+          break
+        default:
+          break
+      }
+      void segKey
+    }
+  }
+
+  const adj = new Map<string, Pt[]>()
+  const ptKey = (p: Pt) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`
+  for (const [a, b] of segments) {
+    const ka = ptKey(a)
+    const kb = ptKey(b)
+    if (!adj.has(ka)) adj.set(ka, [])
+    if (!adj.has(kb)) adj.set(kb, [])
+    adj.get(ka)!.push(b)
+    adj.get(kb)!.push(a)
+  }
+
+  const usedSeg = new Set<string>()
+  const loops: Pt[][] = []
+
+  for (const [a, b] of segments) {
+    const sk = segKey(a.x, a.y, b.x, b.y)
+    if (usedSeg.has(sk)) continue
+    const loop: Pt[] = [a, b]
+    usedSeg.add(sk)
+    let tail = b
+    let head = a
+    for (let guard = 0; guard < 8000; guard++) {
+      const neighbors = adj.get(ptKey(tail)) ?? []
+      let next: Pt | null = null
+      for (const n of neighbors) {
+        const k = segKey(tail.x, tail.y, n.x, n.y)
+        if (usedSeg.has(k)) continue
+        next = n
+        usedSeg.add(k)
+        break
+      }
+      if (!next) break
+      if (ptKey(next) === ptKey(head)) {
+        loops.push(loop)
+        break
+      }
+      loop.push(next)
+      tail = next
+    }
+  }
+
+  return { loops: loops.filter((l) => l.length >= 6), segments }
 }
 
 function timeTint(simHour: number, rgb: [number, number, number]) {
@@ -196,23 +353,24 @@ function timeTint(simHour: number, rgb: [number, number, number]) {
   ] as [number, number, number]
 }
 
-function paintClosedLobe(
+function paintLoop(
   ctx: CanvasRenderingContext2D,
-  def: LobeDef,
-  pts: { x: number; y: number }[],
+  loop: Pt[],
+  layer: HazardLayerId,
   simHour: number,
   width: number,
 ) {
-  const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 80, 60])
-  const pulse = 0.78 + 0.22 * Math.sin(simHour * 1.25 + def.lat * 0.05)
-  const fillA = (0.34 + (def.level > 1 ? 0.07 : 0.11)) * pulse
+  const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[layer] ?? [255, 80, 60])
+  const pulse = 0.78 + 0.22 * Math.sin(simHour * 1.25)
+  const level = DISPLAY_LEVEL[layer] ?? 1
+  const fillA = (0.36 + (level > 1 ? 0.06 : 0.1)) * pulse
   const tLine = Math.min(1, simHour / 24)
   const lineW = 0.75 + 2.45 * (1 - tLine)
 
   const draw = (ox: number) => {
     ctx.beginPath()
-    ctx.moveTo(pts[0].x + ox, pts[0].y)
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x + ox, pts[i].y)
+    ctx.moveTo(loop[0].x + ox, loop[0].y)
+    for (let i = 1; i < loop.length; i++) ctx.lineTo(loop[i].x + ox, loop[i].y)
     ctx.closePath()
     ctx.fillStyle = `rgba(${cr},${cg},${cb},${fillA})`
     ctx.fill()
@@ -225,116 +383,43 @@ function paintClosedLobe(
   draw(width)
 }
 
-function onVisibleDisk(px: number, py: number, width: number, height: number) {
-  const lon = pxToLon(px, width)
-  const lat = 90 - (py / height) * 180
-  return Math.abs(lon) < 52 && Math.abs(lat) < 58
+function visibleLon(lat: number, lon: number) {
+  return Math.abs(wrapLon(lon)) < 58 && Math.abs(lat) < 62
 }
 
-function pickLabelVertex(
-  pts: { x: number; y: number }[],
-  width: number,
-  height: number,
-  used: { x: number; y: number }[],
-) {
-  const cx = width * 0.5
-  const cy = height * 0.5
-  let bestI = -1
-  let best = -1e9
-  for (let i = 0; i < pts.length; i += 2) {
-    const p = pts[i]
-    if (p.x < width * 0.14 || p.x > width * 0.86) continue
-    if (p.y < height * 0.1 || p.y > height * 0.9) continue
-    if (!onVisibleDisk(p.x, p.y, width, height)) continue
-    const lon = Math.abs(pxToLon(p.x, width))
-    if (lon > 34) continue
-    let sep = 1e6
-    for (const u of used) {
-      const d = Math.hypot(u.x - p.x, u.y - p.y)
-      if (d < sep) sep = d
-    }
-    const distCenter = Math.hypot(p.x - cx, p.y - cy)
-    const score = sep * 0.55 + (width * 0.4 - distCenter) * 0.35 - lon * 4
-    if (score > best) {
-      best = score
-      bestI = i
-    }
-  }
-  if (bestI < 0) {
-    for (let i = 0; i < pts.length; i += 3) {
-      const p = pts[i]
-      if (p.x < width * 0.2 || p.x > width * 0.8) continue
-      const score = -Math.hypot(p.x - cx, p.y - cy)
-      if (score > best) {
-        best = score
-        bestI = i
-      }
-    }
-  }
-  return bestI
-}
-
-function paintContourLabel(
+function paintLabelOnContour(
   ctx: CanvasRenderingContext2D,
-  pts: { x: number; y: number }[],
-  index: number,
+  edge: { ax: number; ay: number; bx: number; by: number },
   text: string,
   ink: string,
-  width: number,
-  height: number,
+  stroke: string,
 ) {
-  if (index < 0) return
-  const n = pts.length
-  const p = pts[index]
-  const prev = pts[(index - 1 + n) % n]
-  const next = pts[(index + 1) % n]
-  const cx = pts.reduce((s, q) => s + q.x, 0) / n
-  const cy = pts.reduce((s, q) => s + q.y, 0) / n
-  const inx = (cx - p.x) * 0.06
-  const iny = (cy - p.y) * 0.06
-  const tx = next.x - prev.x
-  const ty = next.y - prev.y
-  const len = Math.hypot(tx, ty) || 1
-  const px = (-ty / len) * 10
-  const py = (tx / len) * 10
-  paintLabelAt(ctx, text, p.x + inx + px, p.y + iny + py, ink, width, height)
-}
+  const mx = (edge.ax + edge.bx) / 2
+  const my = (edge.ay + edge.by) / 2
 
-function paintLabelAt(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  cx: number,
-  cy: number,
-  ink: string,
-  width: number,
-  height: number,
-) {
-  ctx.font = '700 17px IBM Plex Mono, ui-monospace, monospace'
+  ctx.strokeStyle = stroke
+  ctx.lineWidth = 2.5
+  ctx.beginPath()
+  ctx.moveTo(edge.ax, edge.ay)
+  ctx.lineTo(edge.bx, edge.by)
+  ctx.stroke()
+
+  ctx.font = '700 18px IBM Plex Mono, ui-monospace, monospace'
   const tw = ctx.measureText(text).width
   const boxW = tw + 14
-  const boxH = 26
-  let x = cx - boxW / 2
-  let y = cy + 6
-  let top = y - boxH + 6
+  const boxH = 24
+  const x = mx - boxW / 2
+  const top = my - boxH / 2
 
-  const minX = lonToPx(-18, width) + 4
-  const maxX = lonToPx(18, width) - boxW - 4
-  const minTop = latToPy(26, height) + 4
-  const maxTop = latToPy(-24, height) - boxH - 4
-  x = Math.max(minX, Math.min(maxX, x))
-  top = Math.max(minTop, Math.min(maxTop, top))
-  y = top + boxH - 6
-
-  if (x + boxW < 0 || x > width) return
-  ctx.fillStyle = 'rgba(4, 6, 10, 0.88)'
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)'
-  ctx.lineWidth = 1
+  ctx.fillStyle = 'rgba(4, 6, 10, 0.92)'
+  ctx.strokeStyle = ink
+  ctx.lineWidth = 1.5
   ctx.beginPath()
   ctx.roundRect(x, top, boxW, boxH, 5)
   ctx.fill()
   ctx.stroke()
   ctx.fillStyle = ink
-  ctx.fillText(text, x + 7, y)
+  ctx.fillText(text, x + 7, top + 17)
 }
 
 type CanvasPack = { canvas: HTMLCanvasElement; textureKey: string }
@@ -354,32 +439,41 @@ export function buildHazardCanvas(
   const active = (Object.keys(layers) as HazardLayerId[]).filter((k) => layers[k])
   ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-  const lobes = HAZARD_LOBES.filter((b) => layers[b.layer]).sort(
-    (a, b) => DRAW_ORDER.indexOf(a.layer) - DRAW_ORDER.indexOf(b.layer),
-  )
+  const labelUsed: { x: number; y: number }[] = []
 
-  const labelPlaced: { x: number; y: number }[] = []
-  const contours: { def: LobeDef; pts: { x: number; y: number }[] }[] = []
+  for (const layer of DRAW_ORDER) {
+    if (!layers[layer]) continue
+    const thr = FIELD_THRESH[layer] ?? 0.35
+    const { loops, segments } = marchingSquaresLoops(layer, thr, simHour, canvas.width, canvas.height)
+    for (const loop of loops) {
+      paintLoop(ctx, loop, layer, simHour, canvas.width)
+    }
+    const level = DISPLAY_LEVEL[layer] ?? 1
+    const text = formatWeatherLabel(layer, level)
+    const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[layer] ?? [255, 255, 255])
+    const ink = `rgb(${cr},${cg},${cb})`
+    const stroke = `rgba(${cr},${cg},${cb},0.95)`
 
-  for (const def of lobes) {
-    const cLon = lobeLongitude(def, simHour)
-    const pts = irregularContourPolygon(def, def.lat, cLon, simHour, canvas.width, canvas.height)
-    if (!pts || pts.length < 10) continue
-    paintClosedLobe(ctx, def, pts, simHour, canvas.width)
-    contours.push({ def, pts })
-  }
+    const segRank = segments
+      .map(([a, b]) => {
+        const latM = (a.lat + b.lat) / 2
+        const lonM = wrapLon((a.lon + b.lon) / 2)
+        const mx = (a.x + b.x) / 2
+        const my = (a.y + b.y) / 2
+        const len = Math.hypot(b.x - a.x, b.y - a.y)
+        return { ax: a.x, ay: a.y, bx: b.x, by: b.y, latM, lonM, mx, my, len }
+      })
+      .filter((s) => visibleLon(s.latM, s.lonM) && Math.abs(s.lonM) < 42 && s.len >= 6)
+      .sort((p, q) => Math.abs(p.lonM) - Math.abs(q.lonM) + q.len * 0.001 - p.len * 0.001)
 
-  for (const { def, pts } of contours) {
-    if (!def.label) continue
-    const idx = pickLabelVertex(pts, canvas.width, canvas.height, labelPlaced)
-    if (idx < 0) continue
-    const p = pts[idx]
-    const minSep = 72
-    if (labelPlaced.some((u) => Math.hypot(u.x - p.x, u.y - p.y) < minSep)) continue
-    labelPlaced.push({ x: p.x, y: p.y })
-    const [cr, cg, cb] = timeTint(simHour, LAYER_COLORS[def.layer] ?? [255, 255, 255])
-    const text = formatWeatherLabel(def.layer, def.level)
-    paintContourLabel(ctx, pts, idx, text, `rgb(${cr},${cg},${cb})`, canvas.width, canvas.height)
+    let placed = 0
+    for (const s of segRank) {
+      if (placed >= 4) break
+      if (labelUsed.some((u) => Math.hypot(u.x - s.mx, u.y - s.my) < 48)) continue
+      labelUsed.push({ x: s.mx, y: s.my })
+      paintLabelOnContour(ctx, { ax: s.ax, ay: s.ay, bx: s.bx, by: s.by }, text, ink, stroke)
+      placed++
+    }
   }
 
   return { canvas, textureKey: `${simMinutes}-${active.join(',')}` }
