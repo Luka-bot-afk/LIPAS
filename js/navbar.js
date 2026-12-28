@@ -38,7 +38,7 @@
     const simple = document.createElement("link");
     simple.id = "lipas-simple-skin";
     simple.rel = "stylesheet";
-    simple.href = "styles/simple.css?v=6";
+    simple.href = "styles/simple.css?v=7";
     document.head.appendChild(simple);
   }
   function installChartSkin() {

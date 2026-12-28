@@ -290,6 +290,12 @@ html body #mainContent .dynamic-alert:empty { display: none !important; }
 
 html.lipas-split-embed body .container { height: calc(100vh - 52px) !important; }
 html.lipas-split-embed body .main-panel { border-radius: 0 !important; padding: 0 !important; }
+html.lipas-split-embed body #mainContent .ops-grid .ops-card {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+html.lipas-split-embed body #particle-section { overflow: visible !important; }
 html body #mainContent :is(.ops-grid, .metrics-panel, .solar-metrics) {
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
 }
