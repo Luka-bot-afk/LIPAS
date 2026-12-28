@@ -116,7 +116,7 @@
   position: absolute;
   top: 10px;
   right: 10px;
-  width: min(300px, calc(100% - 20px));
+  width: min(320px, calc(100% - 20px));
   padding: 10px;
 }
 .moon-legend-title { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin: 8px 0 6px; }
@@ -147,3 +147,8 @@
   .moon-globe.split { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
   .moon-legend { top: auto; bottom: 70px; }
 }
+
+.hazard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.hazard-grid .chip { padding: 4px 2px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; color: var(--text); }
+.theme-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }

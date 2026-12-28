@@ -227,3 +227,4 @@ html body .location-item :is(.li-name, .li-coords, .li-summary, .li-info) { text
 html body .location-item .li-hdr { justify-content: flex-start !important; gap: 6px; }
 html body .location-item .li-name { font-size: 13px !important; }
 html body .location-item .li-info { flex: 1; min-width: 0; }
+html body #mainContent :is(.metric-button, .horizon-btn) { transition: none !important; }

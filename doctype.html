@@ -3086,8 +3086,8 @@
                 solar,
                 moonquakes,
                 illumination: coerceSeries(raw.illumination, n, (i) => Math.max(0, Math.min(100, baseIllum + 12 * Math.sin(i / 12)))),
-                solarOutput: coerceSeries(raw.solarOutput, n, (i) => Math.max(0, Math.min(100, baseIllum + 8 * Math.sin(i / 11)))),
-                cos_z: coerceSeries(raw.cos_z, n, (i) => Math.max(-1, Math.min(1, Math.cos(((i % 24) - 12) / 24 * Math.PI) * Math.cos(lat * Math.PI / 180)))),
+                solarOutput: coerceSeries(raw.solarOutput, n, (i) => raw.illumination ? Math.max(0, Math.min(100, Number(raw.illumination[i]) || 0)) : Math.max(0, Math.min(100, baseIllum + 8 * Math.sin(i / 11)))),
+                cos_z: coerceSeries(raw.cos_z, n, (i) => raw.illumination ? Math.max(0, Math.min(1, (Number(raw.illumination[i]) || 0) / 100)) : Math.max(-1, Math.min(1, Math.cos(((i % 24) - 12) / 24 * Math.PI) * Math.cos(lat * Math.PI / 180)))),
                 sep: coerceSeries(raw.sep, n, (i) => Math.max(0.05, solar[i] * 0.25 + radiation[i] * 12)),
                 protons: coerceSeries(raw.protons, n, (i) => Math.max(0.1, radiation[i] * 35 + solar[i] * 0.15)),
                 flares: coerceSeries(raw.flares, n, (i) => Math.max(0.1, solar[i] * 0.45)),
@@ -3584,6 +3584,11 @@
                 return;
             }
             const key = _activeHourMetric;
+            document.querySelectorAll('#metricButtons .metric-button').forEach((b) => {
+                const on = b.dataset.metric === key;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
             const series = data[key] || [];
             const meta = HAZARD_META[key] || { label: key, unit: '' };
             const n = Math.min(24, series.length || 24);
@@ -3763,7 +3768,7 @@
             const solLvl = riskLevel('solar', solar);
             if (solLvl !== 'go') push(solLvl, 'Solar storms', `Active Sun, proton risk up. Index ${fmtHazard('solar', solar)}.`, 'Disk wide');
             if (riskLevel('dust', dust) !== 'go') push(riskLevel('dust', dust), 'Dust belts', `Elevated dust activity strongest near terminator / mare edges (index ${fmtHazard('dust', dust)}).`, 'Regional');
-            if (temp > 300 || temp < 120) push('caution', 'Thermal extremes', `Worst thermal bands at equator noon / polar night - surface ~${fmtHazard('temperature', temp)} K sample.`, 'Global extremes');
+            if (temp > 80 || temp < -150) push('caution', 'Thermal extremes', `Worst thermal bands at equator noon / polar night - surface ~${fmtHazard('temperature', temp)} °C sample.`, 'Global extremes');
             push('go', 'Best ops bands', 'Polar ridge illumination + lower noon thermal stress - prefer south-polar highlands for EVA staging.', 'Ranking');
             push('caution', 'Avoid / monitor', 'Equatorial noon mare + fresh crater rays - higher thermal + micrometeoroid exposure.', 'Ranking');
             if (cards.length < 6 && radLvl === 'go' && solLvl === 'go') {
@@ -4663,7 +4668,9 @@
             });
             updateInfoForLocation(best);
         });
+        let _infoSeq = 0;
         async function updateInfoForLocation(idx){
+            const seq = ++_infoSeq;
             try{
                 showLoading();
                 setActiveLocationItem(idx);
@@ -4712,6 +4719,7 @@
                         if(resp.ok){ prediction = await resp.json(); }
                     }catch(e){ console.warn('predict endpoint unavailable', e); }
                 }
+                if (seq !== _infoSeq) return;
                 updateHazardDataFromPrediction(idx, loc, data, prediction);
                 if (typeof window.startMoonFactRotator === 'function' && !window.LIPAS_MERCURY) window.startMoonFactRotator();
                 if (prediction?.confidence) window._lastConfidence = prediction.confidence;
@@ -4762,6 +4770,13 @@
                 }
                 _forecastCache = data;
                 window._forecastCache = data;
+                window._forecastCycle = null;
+                const illumNow = scalarAt(data.illumination, 0);
+                if (illumNow != null && !window.LIPAS_MERCURY && (idx !== 0 || pick)) {
+                    const phase = typeof getLunarPhase === 'function' ? getLunarPhase() : 'Lunar phase';
+                    window._forecastCycle = `${phase} · ${Math.round(illumNow)}% illumination`;
+                    document.getElementById('cycleInfo').innerText = window._forecastCycle;
+                }
                 buildMetricButtons();
                 renderHourStrip(data);
                 renderWarnings(data, prediction);
@@ -5131,7 +5146,7 @@
                 card(illumHost, [
                     { key: 'illumination', raw: illum, label: 'Usable sunlight', value: `${fmtHazard('illumination', illum)}%`, meta: 'Surface illumination fraction' },
                     { key: 'solarOutput', raw: solOut, label: 'Solar power', value: `${fmtHazard('solarOutput', solOut)}%`, meta: 'Relative array output' },
-                    { key: 'temperature', raw: temp, label: 'Surface temp', value: `${fmtHazard('temperature', temp)} K`, meta: 'Thermal load band' },
+                    { key: 'temperature', raw: temp, label: 'Surface temp', value: `${fmtHazard('temperature', temp)} °C`, meta: 'Thermal load band' },
                     { key: 'evaRisk', raw: data.evaRisk?.[0], label: 'EVA risk', value: `${fmtHazard('evaRisk', data.evaRisk?.[0])}%`, meta: 'Composite exposure score' },
                     { ...link, linkCard: true },
                     { key: 'illumination', raw: psr.level === 'High' ? 8 : psr.level === 'Medium' ? 25 : 55, label: 'PSR access', value: psr.level, meta: psr.meta, lvl: psr.level === 'High' ? 'go' : psr.level.startsWith('Low') ? 'caution' : 'go' },
@@ -5145,7 +5160,7 @@
                     { key: 'illumination', raw: illum, label: 'Illumination', value: `${fmtHazard('illumination', illum)}%`, meta: 'Surface sunlight fraction' },
                     { key: 'solarOutput', raw: solOut, label: 'Solar power', value: `${fmtHazard('solarOutput', solOut)}%`, meta: 'Relative array output' },
                     { key: 'cos_z', raw: cosz, label: 'Solar zenith', value: fmtHazard('cos_z', cosz), meta: 'cos(z) geometry term' },
-                    { key: 'temperature', raw: temp, label: 'Surface temp', value: `${fmtHazard('temperature', temp)} K`, meta: 'Thermal load band' },
+                    { key: 'temperature', raw: temp, label: 'Surface temp', value: `${fmtHazard('temperature', temp)} °C`, meta: 'Thermal load band' },
                     { key: 'evaRisk', raw: data.evaRisk?.[0], label: 'EVA risk', value: `${fmtHazard('evaRisk', data.evaRisk?.[0])}%`, meta: 'Composite exposure score' },
                     { ...link, linkCard: true },
                     { key: 'plausibility', raw: prediction?.plausibility ?? data.plausibility?.[0], label: 'Model confidence', value: fmtHazard('plausibility', prediction?.plausibility ?? data.plausibility?.[0]), meta: 'Physics ↔ ML agreement' },

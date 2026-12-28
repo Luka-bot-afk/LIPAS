@@ -15,8 +15,8 @@ export const MOON_HAZARDS: MoonHazard[] = [
   { id: 'solar', label: 'Solar', unit: 'index', digits: 1, stops: [[255, 244, 200], [255, 190, 80], [240, 110, 40], [150, 40, 20]] },
   { id: 'temperature', label: 'Temperature', unit: '°C', digits: 0, stops: [[40, 70, 170], [90, 170, 230], [235, 225, 190], [235, 130, 60], [180, 40, 30]] },
   { id: 'dust', label: 'Dust', unit: 'index', digits: 1, stops: [[245, 230, 200], [205, 165, 105], [140, 95, 55], [70, 45, 25]] },
-  { id: 'micrometeorites', label: 'Impacts', unit: '/m²·d', digits: 2, stops: [[215, 240, 255], [120, 190, 240], [50, 110, 200], [20, 40, 110]] },
-  { id: 'moonquakes', label: 'Quakes', unit: 'M eq.', digits: 2, stops: [[220, 245, 230], [120, 200, 160], [40, 130, 110], [15, 60, 60]] },
+  { id: 'micrometeorites', label: 'Micrometeorites', unit: '/m²·d', digits: 2, stops: [[215, 240, 255], [120, 190, 240], [50, 110, 200], [20, 40, 110]] },
+  { id: 'moonquakes', label: 'Moonquakes', unit: 'M eq.', digits: 2, stops: [[220, 245, 230], [120, 200, 160], [40, 130, 110], [15, 60, 60]] },
 ]
 
 export function hazardById(id: MoonHazardId) {

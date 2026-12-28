@@ -1913,7 +1913,7 @@ function updateMainPanel() {
   if (cycleEl) {
     if (document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY) {
     } else {
-      cycleEl.textContent = `${getLunarPhase()} · ${loc.illumination}% illumination`;
+      cycleEl.textContent = window._forecastCycle || `${getLunarPhase()} · ${loc.illumination}% illumination`;
     }
   }
   document.title = `L.I.P.A.S. - ${loc.name}`;
@@ -2159,7 +2159,7 @@ function startMoonFactRotator() {
   const show = (i) => {
     el.style.opacity = '0';
     setTimeout(() => {
-      el.textContent = `Did you know… ${MOON_FACTS[i % MOON_FACTS.length]}`;
+      el.textContent = MOON_FACTS[i % MOON_FACTS.length];
       el.style.opacity = '1';
     }, 250);
   };

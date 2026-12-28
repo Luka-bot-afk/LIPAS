@@ -84,6 +84,17 @@ export function MoonGlobe() {
   const [pick, setPick] = useState<MoonPick | null>(null)
   const [showGrid, setShowGrid] = useState(true)
   const [listOpen, setListOpen] = useState(false)
+  const [theme, setTheme] = useState(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'))
+  const applyTheme = useCallback((next: string) => {
+    const t = next === 'light' ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+    try {
+      localStorage.setItem('lipas-theme', t)
+    } catch {
+      /* storage unavailable */
+    }
+    setTheme(t)
+  }, [])
 
   useEffect(() => {
     let live = true
@@ -99,11 +110,11 @@ export function MoonGlobe() {
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || !e.data) return
       if (e.data.type === 'lipas-home') navigate('/')
-      if (e.data.type === 'lipas-theme') document.documentElement.dataset.theme = e.data.theme
+      if (e.data.type === 'lipas-theme') applyTheme(e.data.theme)
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
-  }, [navigate])
+  }, [navigate, applyTheme])
 
   const onPick = useCallback((p: MoonPick) => {
     setPick(p)
@@ -125,7 +136,29 @@ export function MoonGlobe() {
         <MoonGlobeScene grid={grid} hazard={hazard} simMinutes={simMinutes} clock={clock} pick={pick} showGrid={showGrid} onPick={onPick} />
         <div className="moon-globe-chrome">
           <header className="moon-top glass-strong">
-            {!split && <LipasLogo />}
+            {!split && (
+              <>
+                <LipasLogo />
+                <button
+                  type="button"
+                  className="chip theme-btn"
+                  aria-pressed={theme === 'light'}
+                  aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+                  onClick={() => applyTheme(theme === 'light' ? 'dark' : 'light')}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    {theme === 'light' ? (
+                      <>
+                        <circle cx="8" cy="8" r="2.3" />
+                        <path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.3 3.3l1.2 1.2M11.5 11.5l1.2 1.2M12.7 3.3l-1.2 1.2M4.5 11.5l-1.2 1.2" />
+                      </>
+                    ) : (
+                      <path d="M10.2 2.2A5.6 5.6 0 1 0 13.8 9 4.4 4.4 0 0 1 10.2 2.2Z" />
+                    )}
+                  </svg>
+                </button>
+              </>
+            )}
             <button type="button" className={`chip ${showGrid ? 'on' : ''}`} aria-pressed={showGrid} onClick={() => setShowGrid((v) => !v)}>
               Grid
             </button>

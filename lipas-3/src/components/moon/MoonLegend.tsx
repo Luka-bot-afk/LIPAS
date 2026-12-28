@@ -14,7 +14,7 @@ export function MoonLegend({ grid, failed, hazard, onHazard }: Props) {
 
   return (
     <aside className="moon-legend glass-strong" aria-label="Hazard legend">
-      <div className="chip-row" role="radiogroup" aria-label="Hazard layer">
+      <div className="hazard-grid" role="radiogroup" aria-label="Hazard layer">
         {MOON_HAZARDS.map((x) => (
           <button
             key={x.id}
