@@ -461,6 +461,21 @@
             min-height: 96px;
             background-size: cover !important;
         }
+        .fact-section, #rp-fact { display: none !important; }
+        .location-header-wrap.craft-placeholder {
+            background:
+                linear-gradient(180deg, rgba(18, 24, 36, 0.2), rgba(7, 8, 12, 0.55)),
+                repeating-linear-gradient(135deg, #243044 0 14px, #151c28 14px 28px);
+        }
+        .location-header-wrap.craft-placeholder::after {
+            content: 'No image';
+            position: absolute;
+            right: 12px;
+            bottom: 8px;
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            color: rgba(232, 238, 248, 0.72);
+        }
         .location-header {
             text-align: center;
             font-size: 36px;
@@ -2616,7 +2631,7 @@
                         <div class="map-title" id="mapTitle">Lunar map</div>
                     </div>
                 </div>
-                <div class="fact-section">
+                <div class="fact-section" hidden>
                     <div class="fact-title">Did you know…</div>
                     <div class="dynamic-fact" id="dynamicFact"></div>
                 </div>
@@ -4655,17 +4670,63 @@
                 });
             }
         }
+        function safeCraftImage(url) {
+            if (typeof url !== 'string' || !url) return '';
+            try {
+                const parsed = new URL(url, location.href);
+                if (parsed.origin !== location.origin) return '';
+                return parsed.pathname;
+            } catch (_) {
+                return '';
+            }
+        }
+        function applyPickHero() {
+            const hero = document.getElementById('locationHeaderWrap');
+            const pick = window._lipasPick;
+            if (!hero || !pick) return;
+            if (pick.craft) {
+                const img = safeCraftImage(pick.image);
+                hero.classList.toggle('craft-placeholder', !img);
+                hero.style.backgroundImage = img
+                    ? `linear-gradient(180deg, rgba(7, 8, 12, 0.28), rgba(7, 8, 12, 0.78)), url('${img}')`
+                    : 'linear-gradient(180deg, rgba(18, 24, 36, 0.2), rgba(7, 8, 12, 0.55)), repeating-linear-gradient(135deg, #243044 0 14px, #151c28 14px 28px)';
+                hero.style.backgroundPosition = 'center';
+                hero.style.backgroundSize = 'cover';
+                return;
+            }
+            hero.classList.remove('craft-placeholder');
+            if (Number.isFinite(pick.lat) && Number.isFinite(pick.lon)) {
+                const x = ((pick.lon + 180) / 360) * 100;
+                const y = ((90 - pick.lat) / 180) * 100;
+                hero.style.backgroundImage =
+                    `linear-gradient(180deg, rgba(7, 8, 12, 0.25), rgba(7, 8, 12, 0.82)), url('assets/ui/moon.jpg')`;
+                hero.style.backgroundPosition = `${x}% ${y}%`;
+            }
+        }
         window.addEventListener('message', (e) => {
             if (e.origin !== location.origin || !e.data || e.data.type !== 'lipas-select') return;
             const { name, lat, lon } = e.data;
             if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-            window._lipasPick = { name: String(name || 'Selected point'), lat, lon };
+            const craft = !!e.data.craft;
+            const image = craft ? safeCraftImage(e.data.image) : '';
+            const prev = window._lipasPick;
+            const sameCraft = craft && prev && prev.craft && prev.name === String(name || '');
+            window._lipasPick = { name: String(name || 'Selected point'), lat, lon, craft, image };
+            document.getElementById('locationName').innerText = window._lipasPick.name;
+            applyPickHero();
             let best = 1, bestD = Infinity;
             LOCS.forEach((l, i) => {
                 if (i === 0) return;
                 const d = Math.hypot(l.lat - lat, l.lon - lon);
                 if (d < bestD) { bestD = d; best = i; }
             });
+            if (sameCraft) {
+                const moved = Math.hypot((prev.lat || 0) - lat, (prev.lon || 0) - lon);
+                const age = Date.now() - (window._lipasFollowAt || 0);
+                document.getElementById('cycleInfo').innerText = `Lat: ${lat.toFixed(2)}°  Lon: ${lon.toFixed(2)}°`;
+                if (moved < 1.2 && age < 8000) return;
+            }
+            window._lipasFollowAt = Date.now();
             updateInfoForLocation(best);
         });
         let _infoSeq = 0;
@@ -4678,13 +4739,17 @@
                 const pick = window._lipasPick;
                 const loc = pick ? { ...(LOCS[idx] || LOCS[0]), name: pick.name, lat: pick.lat, lon: pick.lon } : (LOCS[idx] || LOCS[0]);
                 document.getElementById('locationName').innerText = pick ? pick.name : (LOCS[idx] ? LOCS[idx].name : 'Unknown');
-                const hero = document.getElementById('locationHeaderWrap');
-                if (hero && loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
-                    const x = ((loc.lon + 180) / 360) * 100;
-                    const y = ((90 - loc.lat) / 180) * 100;
-                    hero.style.backgroundImage =
-                        `linear-gradient(180deg, rgba(7, 8, 12, 0.25), rgba(7, 8, 12, 0.82)), url('assets/ui/moon.jpg')`;
-                    hero.style.backgroundPosition = `${x}% ${y}%`;
+                if (pick) applyPickHero();
+                else {
+                    const hero = document.getElementById('locationHeaderWrap');
+                    if (hero && loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
+                        hero.classList.remove('craft-placeholder');
+                        const x = ((loc.lon + 180) / 360) * 100;
+                        const y = ((90 - loc.lat) / 180) * 100;
+                        hero.style.backgroundImage =
+                            `linear-gradient(180deg, rgba(7, 8, 12, 0.25), rgba(7, 8, 12, 0.82)), url('assets/ui/moon.jpg')`;
+                        hero.style.backgroundPosition = `${x}% ${y}%`;
+                    }
                 }
                 initTopoMap(idx, { name: loc.name, lat: loc.lat, lon: loc.lon, type: LOC_TYPES[idx] || 'highland' });
                 if (!(document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY)) {
@@ -4721,7 +4786,6 @@
                 }
                 if (seq !== _infoSeq) return;
                 updateHazardDataFromPrediction(idx, loc, data, prediction);
-                if (typeof window.startMoonFactRotator === 'function' && !window.LIPAS_MERCURY) window.startMoonFactRotator();
                 if (prediction?.confidence) window._lastConfidence = prediction.confidence;
                 if (window.LIPAS_MERCURY) {
                 } else if(prediction && prediction.refined_estimate){

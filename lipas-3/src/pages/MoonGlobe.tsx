@@ -2,75 +2,36 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MoonGlobeScene, pickToSelection, type MoonPick } from '../components/moon/MoonGlobeScene'
 import { MoonLegend } from '../components/moon/MoonLegend'
+import { DEFAULT_HAZARD_LAYERS, MoonFilters } from '../components/moon/MoonFilters'
 import { MoonBottomTimeline } from '../components/moon/MoonBottomTimeline'
 import { LipasLogo } from '../components/moon/LipasLogo'
 import { LegacyDashboardFrame } from '../components/moon/LegacyDashboardFrame'
-import { LUNAR_MOVERS, clockMinutes, formatLunar, formatSpace, kmToLatLon, moverPosition, type LunarMover, type SimClock } from '../data/lunarMovers'
-import { loadHazardGrid, type HazardGrid, type MoonHazardId } from '../lib/moonHazardField'
+import { LUNAR_MOVERS, clockMinutes, kmToLatLon, moverPosition, type LunarMover, type SimClock } from '../data/lunarMovers'
+import { MOON_HAZARDS, loadHazardGrid, type HazardGrid, type MoonHazardId } from '../lib/moonHazardField'
+import type { Selection } from '../adapters/forecast'
 import './MoonGlobe.css'
 
 const KIND_LABEL: Record<LunarMover['kind'], string> = { orbiter: 'Orbiter', satellite: 'Satellite', rover: 'Rover' }
 
-function MoverImage({ mover }: { mover: LunarMover }) {
-  const [broken, setBroken] = useState(false)
-  if (mover.image && !broken) {
-    return <img className="mover-img" src={mover.image} alt={mover.name} onError={() => setBroken(true)} />
-  }
-  return (
-    <div className="mover-img placeholder" role="img" aria-label={`No image for ${mover.name}`}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        {mover.kind === 'rover' ? (
-          <path d="M4 13h16v-3l-3-3H8l-4 3zM7 17a2 2 0 1 0 0-.1M17 17a2 2 0 1 0 0-.1" />
-        ) : (
-          <path d="M10 10h4v4h-4zM3 9h5v6H3zM16 9h5v6h-5zM12 10V6" />
-        )}
-      </svg>
-      <span>No image</span>
-    </div>
-  )
+function shownHazard(layers: Record<MoonHazardId, boolean>, preferred: MoonHazardId | null): MoonHazardId | null {
+  if (preferred && layers[preferred]) return preferred
+  return MOON_HAZARDS.find((h) => layers[h.id])?.id ?? null
 }
 
-function MoverCard({ mover, clock, onClose }: { mover: LunarMover; clock: SimClock; onClose: () => void }) {
-  const [minutes, setMinutes] = useState(() => clockMinutes(clock))
-  useEffect(() => {
-    const tick = () => setMinutes(clockMinutes(clock))
-    tick()
-    const id = window.setInterval(tick, 1000)
-    return () => window.clearInterval(id)
-  }, [clock])
+function moverSelection(mover: LunarMover, minutes: number): Selection {
   const xyz = moverPosition(mover, minutes)
   const ll = kmToLatLon(xyz)
-  return (
-    <section className="mover-card glass-strong" aria-label="Followed craft">
-      <MoverImage key={mover.id} mover={mover} />
-      <div className="mover-body">
-        <div className="mover-head">
-          <div>
-            <div className="muted">{KIND_LABEL[mover.kind]} · following</div>
-            <h3>{mover.name}</h3>
-          </div>
-          <button type="button" className="chip" onClick={onClose} aria-label="Stop following">
-            ✕
-          </button>
-        </div>
-        <dl className="mover-stats">
-          <dt>Over</dt>
-          <dd>{formatLunar(ll.lat, ll.lon)}</dd>
-          {mover.orbit ? (
-            <>
-              <dt>Altitude</dt>
-              <dd>{mover.orbit.altKm.toLocaleString('en-US')} km</dd>
-              <dt>Period</dt>
-              <dd>{mover.orbit.periodMin} min</dd>
-              <dt>Position</dt>
-              <dd>{formatSpace(xyz)}</dd>
-            </>
-          ) : null}
-        </dl>
-        <p className="moon-note">Simulated position</p>
-      </div>
-    </section>
-  )
+  return {
+    id: mover.id,
+    kind: 'satellite',
+    name: mover.name,
+    lat: ll.lat,
+    lon: ll.lon,
+    altKm: ll.altKm,
+    xyzKm: xyz,
+    body: 'moon',
+    meta: { image: mover.image ? `${import.meta.env.BASE_URL}${mover.image}` : undefined, craft: 1 },
+  }
 }
 
 export function MoonGlobe() {
@@ -78,10 +39,13 @@ export function MoonGlobe() {
   const [clock, setClock] = useState<SimClock>(() => ({ base: 0, started: performance.now() }))
   const simMinutes = clock.base
   const setSimMinutes = useCallback((m: number) => setClock({ base: m, started: performance.now() }), [])
-  const [hazard, setHazard] = useState<MoonHazardId>('radiation')
+  const [layers, setLayers] = useState(DEFAULT_HAZARD_LAYERS)
+  const [hazard, setHazard] = useState<MoonHazardId | null>('radiation')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [grid, setGrid] = useState<HazardGrid | null>(null)
   const [failed, setFailed] = useState(false)
   const [pick, setPick] = useState<MoonPick | null>(null)
+  const [followTick, setFollowTick] = useState(0)
   const [showGrid, setShowGrid] = useState(true)
   const [listOpen, setListOpen] = useState(false)
   const [theme, setTheme] = useState(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'))
@@ -116,14 +80,37 @@ export function MoonGlobe() {
     return () => window.removeEventListener('message', onMsg)
   }, [navigate, applyTheme])
 
+  useEffect(() => {
+    if (pick?.kind !== 'mover') return
+    const id = window.setInterval(() => setFollowTick((n) => n + 1), 1000)
+    return () => window.clearInterval(id)
+  }, [pick])
+
   const onPick = useCallback((p: MoonPick) => {
     setPick(p)
     setListOpen(false)
   }, [])
 
-  const pointPick = pick && pick.kind !== 'mover' ? pick : null
-  const selection = useMemo(() => (pointPick ? pickToSelection(pointPick) : null), [pointPick])
+  const toggleLayer = useCallback((id: MoonHazardId) => {
+    setLayers((prev) => {
+      const next = { ...prev, [id]: !prev[id] }
+      setHazard((cur) => shownHazard(next, next[id] ? id : cur))
+      return next
+    })
+  }, [])
+
+  const onHazard = useCallback((id: MoonHazardId) => {
+    setLayers((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
+    setHazard(id)
+  }, [])
+
+  const selection = useMemo(() => {
+    if (!pick) return null
+    if (pick.kind === 'mover') return moverSelection(pick.mover, clockMinutes(clock))
+    return pickToSelection(pick)
+  }, [pick, clock, followTick])
   const split = !!selection
+  const layer = shownHazard(layers, hazard)
 
   return (
     <div className={`moon-globe ${split ? 'split' : ''}`}>
@@ -133,7 +120,7 @@ export function MoonGlobe() {
         </div>
       )}
       <div className="moon-globe-stage">
-        <MoonGlobeScene grid={grid} hazard={hazard} simMinutes={simMinutes} clock={clock} pick={pick} showGrid={showGrid} onPick={onPick} />
+        <MoonGlobeScene grid={grid} hazard={layer} simMinutes={simMinutes} clock={clock} pick={pick} showGrid={showGrid} onPick={onPick} />
         <div className="moon-globe-chrome">
           <header className="moon-top glass-strong">
             {!split && (
@@ -165,6 +152,7 @@ export function MoonGlobe() {
             <button type="button" className={`chip ${listOpen ? 'on' : ''}`} aria-expanded={listOpen} onClick={() => setListOpen((v) => !v)}>
               Craft
             </button>
+            <MoonFilters open={filtersOpen} onOpen={setFiltersOpen} layers={layers} onToggle={toggleLayer} />
             {split && (
               <button type="button" className="chip" onClick={() => setPick(null)}>
                 Close selection
@@ -183,9 +171,8 @@ export function MoonGlobe() {
               ))}
             </ul>
           )}
-          {selection && <div className="moon-pick glass-strong">{selection.name}</div>}
-          {pick?.kind === 'mover' && <MoverCard mover={pick.mover} clock={clock} onClose={() => setPick(null)} />}
-          <MoonLegend grid={grid} failed={failed} hazard={hazard} onHazard={setHazard} />
+          {selection && pick?.kind !== 'mover' && <div className="moon-pick glass-strong">{selection.name}</div>}
+          <MoonLegend grid={grid} failed={failed} hazard={layer} onHazard={onHazard} />
           <MoonBottomTimeline simMinutes={simMinutes} onChange={setSimMinutes} />
         </div>
       </div>

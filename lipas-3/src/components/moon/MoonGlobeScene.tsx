@@ -59,7 +59,7 @@ export type MoonPick =
 
 type Props = {
   grid: HazardGrid | null
-  hazard: MoonHazardId
+  hazard: MoonHazardId | null
   simMinutes: number
   clock: SimClock
   pick: MoonPick | null
@@ -270,12 +270,19 @@ export function MoonGlobeScene({ grid, hazard, simMinutes, clock, pick, showGrid
     if (!viewer || !grid) return
     if (homeLon.current == null) {
       // Start with the strongest part of the first layer in view.
-      const field = grid.frames[0].fields[hazard]
+      const field = grid.frames[0].fields[hazard ?? 'radiation']
       let best = -Infinity
       let lon = 10
       field?.forEach((row) => row.forEach((v, j) => { if (v > best) { best = v; lon = grid.lons[j] } }))
       homeLon.current = lon - 50
       homeView(viewer, homeLon.current)
+    }
+    if (!hazard) {
+      if (layerRef.current) {
+        viewer.imageryLayers.remove(layerRef.current, true)
+        layerRef.current = null
+      }
+      return
     }
     const canvas = paintHazard(grid, hazard, frameTime * 60)
     if (!canvas) return

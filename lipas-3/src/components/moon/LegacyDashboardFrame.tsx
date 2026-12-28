@@ -12,7 +12,18 @@ export function LegacyDashboardFrame({ selection }: { selection: Selection | nul
     const s = latest.current
     const win = frame.current?.contentWindow
     if (!loaded.current || !win || !s || s.lat == null || s.lon == null) return
-    win.postMessage({ type: 'lipas-select', name: s.name, lat: s.lat, lon: s.lon }, window.location.origin)
+    const image = typeof s.meta?.image === 'string' ? s.meta.image : ''
+    win.postMessage(
+      {
+        type: 'lipas-select',
+        name: s.name,
+        lat: s.lat,
+        lon: s.lon,
+        craft: s.meta?.craft === 1,
+        image,
+      },
+      window.location.origin,
+    )
   }, [])
 
   useEffect(() => {

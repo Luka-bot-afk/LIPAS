@@ -148,6 +148,34 @@
   .moon-legend { top: auto; bottom: 70px; }
 }
 
+.moon-top { overflow: visible; }
+.moon-top .moon-filter-btn { margin: 0; }
+.moon-filters {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 4;
+  width: 240px;
+  padding: 8px;
+}
+.moon-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
 .hazard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .hazard-grid .chip { padding: 4px 2px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 .theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; color: var(--text); }

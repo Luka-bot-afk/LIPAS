@@ -4,6 +4,12 @@
 
 [[redirects]]
   from = "/"
-  to = "/landing.html"
+  to = "/lipas-3/dist/index.html"
   status = 200
+  force = true
+
+[[redirects]]
+  from = "/landing.html"
+  to = "/lipas-3/dist/index.html"
+  status = 302
   force = true

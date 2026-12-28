@@ -228,3 +228,10 @@ html body .location-item .li-hdr { justify-content: flex-start !important; gap: 
 html body .location-item .li-name { font-size: 13px !important; }
 html body .location-item .li-info { flex: 1; min-width: 0; }
 html body #mainContent :is(.metric-button, .horizon-btn) { transition: none !important; }
+html body .fact-section,
+html body #rp-fact { display: none !important; }
+html body .location-header-wrap.craft-placeholder {
+  background:
+    linear-gradient(180deg, rgba(7, 8, 12, 0.35), rgba(7, 8, 12, 0.82)),
+    repeating-linear-gradient(135deg, #1a2230 0 12px, #121821 12px 24px) !important;
+}

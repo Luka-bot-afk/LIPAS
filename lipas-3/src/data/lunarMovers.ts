@@ -14,16 +14,17 @@ export type LunarMover = {
 
 /** Demo lunar craft. Positions are simulated, not live tracking. */
 export const LUNAR_MOVERS: LunarMover[] = [
-  { id: 'lro', name: 'Lunar Reconnaissance Orbiter', kind: 'orbiter', orbit: { altKm: 50, inclinationDeg: 89.2, raanDeg: 12, periodMin: 113, phase0: 0.2 } },
-  { id: 'chandrayaan2', name: 'Chandrayaan-2 orbiter', kind: 'orbiter', orbit: { altKm: 100, inclinationDeg: 90, raanDeg: 120, periodMin: 118, phase0: 1.6 } },
+  { id: 'lro', name: 'Lunar Reconnaissance Orbiter', kind: 'orbiter', image: 'craft/lro.jpg', orbit: { altKm: 50, inclinationDeg: 89.2, raanDeg: 12, periodMin: 113, phase0: 0.2 } },
+  { id: 'chandrayaan2', name: 'Chandrayaan-2 orbiter', kind: 'orbiter', image: 'craft/chandrayaan2.jpg', orbit: { altKm: 100, inclinationDeg: 90, raanDeg: 120, periodMin: 118, phase0: 1.6 } },
   { id: 'danuri', name: 'Danuri (KPLO)', kind: 'orbiter', orbit: { altKm: 100, inclinationDeg: 90, raanDeg: 220, periodMin: 118, phase0: 3.1 } },
-  { id: 'capstone', name: 'CAPSTONE', kind: 'satellite', orbit: { altKm: 1600, inclinationDeg: 70, raanDeg: 210, periodMin: 420, phase0: 1.1 } },
+  { id: 'capstone', name: 'CAPSTONE', kind: 'satellite', image: 'craft/capstone.jpg', orbit: { altKm: 1600, inclinationDeg: 70, raanDeg: 210, periodMin: 420, phase0: 1.1 } },
   { id: 'relay', name: 'Lunar relay satellite', kind: 'satellite', orbit: { altKm: 600, inclinationDeg: 55, raanDeg: 44, periodMin: 180, phase0: 0.7 } },
   { id: 'artemis-p1', name: 'THEMIS-B (ARTEMIS P1)', kind: 'satellite', orbit: { altKm: 2200, inclinationDeg: 12, raanDeg: 300, periodMin: 600, phase0: 2.4 } },
   {
     id: 'yutu-2',
     name: "Yutu-2 (Chang'e-4)",
     kind: 'rover',
+    image: 'craft/yutu-2.jpg',
     waypoints: [
       { lat: -45.44, lon: 177.6 },
       { lat: -45.42, lon: 177.72 },
@@ -35,6 +36,7 @@ export const LUNAR_MOVERS: LunarMover[] = [
     id: 'pragyan',
     name: 'Pragyan (Chandrayaan-3)',
     kind: 'rover',
+    image: 'craft/pragyan.jpg',
     waypoints: [
       { lat: -69.37, lon: 32.32 },
       { lat: -69.36, lon: 32.38 },
@@ -45,6 +47,7 @@ export const LUNAR_MOVERS: LunarMover[] = [
     id: 'apollo17-lrv',
     name: 'Apollo 17 LRV',
     kind: 'rover',
+    image: 'craft/apollo17-lrv.jpg',
     waypoints: [
       { lat: 20.19, lon: 30.77 },
       { lat: 20.18, lon: 30.79 },

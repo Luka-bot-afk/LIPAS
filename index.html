@@ -1300,7 +1300,8 @@
             color: #007aff;
             font-weight: 600;
         }
-        .fact-section {
+        .fact-section { display: none !important; }
+        .fact-section-unused {
             margin-bottom: 30px;
             background: linear-gradient(165deg, rgba(28, 37, 51, 0.94), rgba(18, 24, 33, 0.97));
             padding: 18px 20px;
@@ -2513,7 +2514,7 @@
                         <div class="map-title" id="mapTitle">Mercury magnetosphere</div>
                     </div>
                 </div>
-                <div class="fact-section">
+                <div class="fact-section" hidden>
                     <div class="fact-title">Did you know…</div>
                     <div class="dynamic-fact" id="dynamicFact"></div>
                 </div>
@@ -4621,7 +4622,6 @@
                     }catch(e){ console.warn('predict endpoint unavailable', e); }
                 }
                 updateHazardDataFromPrediction(idx, loc, data, prediction);
-                if (typeof window.startMoonFactRotator === 'function' && !window.LIPAS_MERCURY) window.startMoonFactRotator();
                 if (prediction?.confidence) window._lastConfidence = prediction.confidence;
                 if (window.LIPAS_MERCURY) {
                 } else if(prediction && prediction.refined_estimate){
