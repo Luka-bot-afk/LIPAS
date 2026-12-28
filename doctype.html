@@ -2381,18 +2381,15 @@
         }
         .evo-modal.open { display: flex; }
         .evo-panel {
-            width: min(640px, 100%);
-            background: linear-gradient(165deg, rgba(28, 37, 51, 0.98), #121821);
-            border: 1px solid rgba(140, 170, 200, 0.22);
-            padding: 18px 18px 14px;
+            width: min(680px, 100%);
+            background: #0c1016;
+            border: 1px solid rgba(180, 196, 214, 0.28);
+            border-radius: 8px;
+            padding: 16px 16px 14px;
             position: relative;
-            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+            box-shadow: none;
         }
-        .evo-panel::after {
-            content: "";
-            position: absolute; top: 0; left: 0; right: 0; height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(110, 182, 255, 0.4), transparent);
-        }
+        .evo-panel::after { display: none; }
         .evo-close {
             position: absolute; top: 8px; right: 12px;
             background: none; border: none; color: var(--muted, #8fa3b8);
@@ -3086,8 +3083,8 @@
             const solar = coerceSeries(raw.solar, n, (i) => 2 + 0.8 * Math.sin(i / 8));
             const dust = coerceSeries(raw.dust, n, (i) => Math.max(0.2, radiation[i] * 8 + 0.4 * Math.sin(i / 4)));
             const temperature = coerceSeries(raw.temperature, n, (i) => 180 + 40 * Math.sin(i / 7) + radiation[i] * 80);
-            const micrometeorites = coerceSeries(raw.micrometeorites, n, (i) => 1.2 + 0.4 * Math.sin(i / 6));
-            const moonquakes = coerceSeries(raw.moonquakes, n, (i) => 0.8 + 0.5 * Math.abs(Math.sin(i / 9)));
+            const micrometeorites = Array.isArray(raw.micrometeorites) ? raw.micrometeorites.slice(0, n).map(Number) : [];
+            const moonquakes = Array.isArray(raw.moonquakes) ? raw.moonquakes.slice(0, n).map(Number) : [];
             const lat = locHint?.lat ?? 0;
             const lon = locHint?.lon ?? 0;
             const baseIllum = locHint?.illumination != null ? Number(locHint.illumination) : Math.max(5, 55 + Math.cos(lat * Math.PI / 180) * 40);
@@ -3144,7 +3141,7 @@
                         const hasRealChannels = hourly.length > 0 && hourly[0].dust != null;
                         const dust = hasRealChannels ? hourly.map(h=>h.dust) : radiation.map(v=>Math.max(0.2, v*0.3));
                         const temperature = hasRealChannels ? hourly.map(h=>h.temperature) : radiation.map(v=>200 + v*100);
-                        const micrometeorites = hasRealChannels ? hourly.map(h=>h.micrometeorites) : radiation.map(v=>Math.max(0.01, v*0.02));
+                        const micrometeorites = hourly.length && hourly[0].micrometeorites != null ? hourly.map(h=>h.micrometeorites) : undefined;
                         const solar = hasRealChannels ? hourly.map(h=>h.solar) : undefined;
                         const moonquakes = hasRealChannels ? hourly.map(h=>h.moonquakes) : undefined;
                         const pick = (k) => (hourly.length && hourly[0][k] != null) ? hourly.map(h => h[k]) : undefined;
@@ -3180,9 +3177,7 @@
                     radiation: t.map((i) => radBase + 0.012 * Math.sin((i + lst) / 6)),
                     dust: t.map((i) => 1.2 + 0.35 * Math.sin((i + lst) / 8)),
                     temperature: t.map((i) => -30 + 90 * Math.sin(((i + lst - 6) / 12) * Math.PI)),
-                    micrometeorites: t.map((i) => 1.6 + 0.25 * Math.sin(i / 10)),
                     solar: t.map((i) => 2.5 + 1.2 * Math.sin(i / 14)),
-                    moonquakes: t.map(() => 1.2),
                 }, hours, { lat: la, lon: lo });
             }
         }
@@ -3256,15 +3251,12 @@
             let values = [];
             let pointRadius = [];
             if (mode === 'multiday') {
-                const len = (data?.time || series).length || 0;
-                const wantDays = (_forecastDays === 'all' || _forecastDays > 20) ? 30 : Math.max(1, Number(_forecastDays) || 7);
-                const hoursPerDay = Math.max(1, Math.floor(Math.max(len, 1) / wantDays));
-                const count = Math.min(wantDays, Math.max(1, Math.ceil(Math.max(len, 1) / hoursPerDay)));
-                for (let d = 0; d < count; d++) {
-                    const i = Math.min(Math.max(len, 1) - 1, d * hoursPerDay + Math.floor(hoursPerDay / 2));
-                    labels.push(`Day ${d + 1}`);
+                const n = series.length || 0;
+                for (let i = 0; i < n; i++) {
+                    labels.push(i % 24 === 0 ? `Day ${Math.floor(i / 24) + 1}` : '');
                     values.push(Number(series[i]));
-                    pointRadius.push(_evoState.dayIndex === d ? 5 : 3);
+                    const day = Math.floor(i / 24);
+                    pointRadius.push(_evoState.dayIndex === day && i % 24 === 12 ? 4 : 0);
                 }
             } else {
                 const n = Math.min(24, series.length || 24);
@@ -3280,15 +3272,7 @@
             const avg = finite.length ? finite.reduce((a, b) => a + b, 0) / finite.length : null;
             const min = finite.length ? Math.min(...finite) : null;
             const max = finite.length ? Math.max(...finite) : null;
-            if (metaEl) {
-                const fmt = (v) => (key === 'thermalStress' ? Number(v).toFixed(0) : fmtHazard(key, v));
-                metaEl.textContent = [
-                    `${label}${unit ? ` (${unit})` : ''}`,
-                    avg != null ? `avg ${fmt(avg)}` : null,
-                    min != null ? `min ${fmt(min)}` : null,
-                    max != null ? `max ${fmt(max)}` : null,
-                ].filter(Boolean).join(' · ');
-            }
+            if (metaEl) metaEl.textContent = '';
             if (evoChart) { evoChart.destroy(); evoChart = null; }
             evoChart = new Chart(canvas.getContext('2d'), {
                 type: 'line',
@@ -3297,11 +3281,11 @@
                     datasets: [{
                         label,
                         data: values,
-                        borderColor: '#6eb6ff',
-                        backgroundColor: 'rgba(110, 182, 255, 0.12)',
-                        borderWidth: 2,
+                        borderColor: '#d7e4f2',
+                        backgroundColor: 'rgba(158, 190, 220, 0.16)',
+                        borderWidth: 1.5,
                         fill: true,
-                        tension: 0.25,
+                        tension: 0.35,
                         pointRadius,
                         pointHoverRadius: 6,
                         pointBackgroundColor: values.map((_, i) =>
@@ -3327,12 +3311,23 @@
                     },
                     scales: {
                         x: {
-                            ticks: { color: '#8fa3b8', maxRotation: 0, autoSkip: true, maxTicksLimit: 12 },
-                            grid: { color: 'rgba(140,170,200,0.08)' },
+                            ticks: {
+                                color: '#8fa3b8',
+                                maxRotation: 0,
+                                autoSkip: mode !== 'multiday',
+                                maxTicksLimit: mode === 'multiday' ? 8 : 12,
+                                callback(value) {
+                                    const text = this.getLabelForValue(value);
+                                    return text ? text : '';
+                                },
+                            },
+                            grid: { display: false },
+                            border: { display: false },
                         },
                         y: {
                             ticks: { color: '#8fa3b8' },
-                            grid: { color: 'rgba(140,170,200,0.1)' },
+                            grid: { color: 'rgba(140,170,200,0.08)' },
+                            border: { display: false },
                             title: { display: !!unit, text: unit, color: '#5c7088' },
                         },
                     },
@@ -3554,7 +3549,7 @@
             if (value == null || Number.isNaN(num)) return '-';
             if (key === 'temperature' || key === 'illumination' || key === 'solarOutput' || key === 'evaRisk' || key === 'comms') return num.toFixed(0);
             if (key === 'radiation' || key === 'micrometeorites' || key === 'plausibility' || key === 'cos_z') return num.toFixed(2);
-            if (key === 'storm' || key === 'kp') return num.toFixed(1);
+            if (key === 'storm' || key === 'kp' || key === 'moonquakes') return num.toFixed(2);
             return num.toFixed(1);
         }
         function setActiveHourMetric(key) {
@@ -3626,11 +3621,7 @@
                 });
                 hourItems.appendChild(div);
             }
-            if (acc) {
-                const slice = series.slice(0, n).map(Number).filter(Number.isFinite);
-                const avg = slice.length ? slice.reduce((a, b) => a + b, 0) / slice.length : 0;
-                acc.textContent = `${meta.label} · next ${n}h · avg ${fmtHazard(key, avg)} ${meta.unit}`;
-            }
+            if (acc) acc.textContent = '';
         }
         function getActiveHazardOverlays() {
             const boxes = document.querySelectorAll('.hazard-overlay-cb:checked');
@@ -3798,9 +3789,9 @@
             const rad = Number(est ? est.radiation : (data?.radiation?.[0] ?? 0.06));
             const dust = Number(est ? est.dust : (data?.dust?.[0] ?? 1.2));
             const temp = Number(est ? est.temperature : (data?.temperature?.[0] ?? 214));
-            const mets = Number(est ? est.micrometeorites : (data?.micrometeorites?.[0] ?? 1.6));
+            const mets = Number(data?.micrometeorites?.[0]);
             const solar = Number(data?.solar?.[0] ?? 2.2);
-            const quakes = Number(est ? est.moonquakes : (data?.moonquakes?.[0] ?? 1.2));
+            const quakes = Number(data?.moonquakes?.[0]);
             const site = loc?.name || 'this site';
             const items = [];
             const radLvl = riskLevel('radiation', rad);
@@ -3824,12 +3815,12 @@
             if (riskLevel('dust', dust) !== 'go') {
                 items.push({ lvl: riskLevel('dust', dust), title: 'Dust mitigation', text: `Dust index ${fmtHazard('dust', dust)}. Prefer sealed sample transfers; wipe seals before repress.` });
             }
-            if (riskLevel('micrometeorites', mets) !== 'go') {
+            if (Number.isFinite(mets) && riskLevel('micrometeorites', mets) !== 'go') {
                 items.push({ lvl: riskLevel('micrometeorites', mets), title: 'Hardened posture', text: `Micrometeoroid flux elevated (${fmtHazard('micrometeorites', mets)} /m²·d). Keep long EVA under canopy/rover cover when possible.` });
             }
-            if (riskLevel('moonquakes', quakes) === 'go') {
+            if (Number.isFinite(quakes) && riskLevel('moonquakes', quakes) === 'go') {
                 items.push({ lvl: 'go', title: 'Seismic background', text: `Quake channel quiet (${fmtHazard('moonquakes', quakes)} M eq.). Precision instrument deploy is low risk.` });
-            } else {
+            } else if (Number.isFinite(quakes)) {
                 items.push({ lvl: riskLevel('moonquakes', quakes), title: 'Seismic caution', text: `Elevated seismic activity. Postpone delicate alignment work and re-check habitat mounts.` });
             }
             items.push({
@@ -3977,7 +3968,30 @@
                         const hc = channelConfidencePct(h.key, data, { plausibility: data.plausibility?.[i] ?? data.plausibility?.[0] });
                         return `<div class="forecast-value" data-haz="${h.key}">${lab}<strong>${fmtHazard(h.key, h.val)}</strong><em class="fv-conf">${hc}%</em></div>`;
                     }).join('')}
-                  </div>`;
+                  </div>
+                  <canvas class="forecast-spark" width="152" height="36" aria-hidden="true"></canvas>`;
+                const spark = el.querySelector('.forecast-spark');
+                const series = lead?.key ? data[lead.key] : null;
+                if (spark && Array.isArray(series)) {
+                    const ctx = spark.getContext('2d');
+                    const start = d * hoursPerDay;
+                    const slice = series.slice(start, start + hoursPerDay).map(Number).filter(Number.isFinite);
+                    if (ctx && slice.length > 1) {
+                        const min = Math.min(...slice);
+                        const max = Math.max(...slice);
+                        const span = max - min || 1;
+                        ctx.strokeStyle = '#c5d4e4';
+                        ctx.lineWidth = 1.25;
+                        ctx.beginPath();
+                        slice.forEach((v, n) => {
+                            const x = (n / (slice.length - 1)) * 152;
+                            const y = 32 - ((v - min) / span) * 26;
+                            if (n === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        });
+                        ctx.stroke();
+                    }
+                }
                 const dayKeys = top.map((h) => h.key);
                 el.addEventListener('click', (ev) => {
                     const cell = ev.target.closest('.forecast-value');
@@ -4711,7 +4725,7 @@
             const image = craft ? safeCraftImage(e.data.image) : '';
             const prev = window._lipasPick;
             const sameCraft = craft && prev && prev.craft && prev.name === String(name || '');
-            window._lipasPick = { name: String(name || 'Selected point'), lat, lon, craft, image };
+            window._lipasPick = { name: String(name || 'Selected point'), lat, lon, craft, image, space: !!e.data.space, altKm: Number(e.data.altKm) || 0 };
             document.getElementById('locationName').innerText = window._lipasPick.name;
             applyPickHero();
             let best = 1, bestD = Infinity;
@@ -4723,7 +4737,8 @@
             if (sameCraft) {
                 const moved = Math.hypot((prev.lat || 0) - lat, (prev.lon || 0) - lon);
                 const age = Date.now() - (window._lipasFollowAt || 0);
-                document.getElementById('cycleInfo').innerText = `Lat: ${lat.toFixed(2)}°  Lon: ${lon.toFixed(2)}°`;
+                const alt = Number(e.data.altKm) || 0;
+                document.getElementById('cycleInfo').innerText = alt > 5 ? `Altitude ${Math.round(alt)} km` : `Lat: ${lat.toFixed(2)}°  Lon: ${lon.toFixed(2)}°`;
                 if (moved < 1.2 && age < 8000) return;
             }
             window._lipasFollowAt = Date.now();
@@ -4757,7 +4772,38 @@
                         ? 'Global lunar conditions · full-disk map · best vs worst sites'
                         : `Lat: ${loc.lat.toFixed(2)}°  Lon: ${loc.lon.toFixed(2)}°`;
                 }
-                const data = await fetchForecast(loc.lat, loc.lon, 48);
+                if (pick?.space || (pick?.craft && Number(pick.altKm) > 5)) {
+                    const orbital = !!pick.craft;
+                    const note = document.getElementById('currentConditions');
+                    if (note) note.textContent = orbital
+                        ? 'Orbital craft. Moon surface hazards, including moonquakes, are not shown.'
+                        : 'Space point. Moon surface hazards, including moonquakes, are not shown.';
+                    document.getElementById('cycleInfo').innerText = pick.altKm ? `Altitude ${Math.round(pick.altKm)} km` : 'Space point';
+                    const alert = document.getElementById('dynamicAlert');
+                    if (alert) alert.textContent = '';
+                    ['slider-section', 'eva-windows-section', 'illumination-section', 'particle-section', 'solar-section', 'terminator-section', 'nearfar-section', 'graph-section'].forEach((id) => {
+                        const el = document.getElementById(id);
+                        if (el) el.style.display = 'none';
+                    });
+                    const accuracy = document.getElementById('generalAccuracy');
+                    if (accuracy) accuracy.textContent = '';
+                    document.querySelectorAll('.lipas-group').forEach((el) => { el.style.display = 'none'; });
+                    const metrics = document.getElementById('metricsPanel');
+                    if (metrics) metrics.innerHTML = '';
+                    const warnings = document.getElementById('warningsContainer');
+                    if (warnings) warnings.innerHTML = '';
+                    const forecast = document.getElementById('forecastContainer');
+                    if (forecast) forecast.innerHTML = '';
+                    hideLoading();
+                    return;
+                }
+                document.querySelectorAll('.lipas-group').forEach((el) => { el.style.display = ''; });
+                ['slider-section', 'eva-windows-section', 'illumination-section', 'particle-section', 'solar-section', 'terminator-section', 'nearfar-section', 'graph-section'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.style.display = '';
+                });
+                const horizonHours = (_forecastDays === 'all' || Number(_forecastDays) >= 30) ? 720 : Number(_forecastDays) >= 14 ? 336 : 168;
+                const data = await fetchForecast(loc.lat, loc.lon, horizonHours);
                 const currentRadiation = scalarAt(data.radiation, 0) ?? 0.057;
                 const currentTemp = scalarAt(data.temperature, 0) ?? 120.0;
                 const currentDust = scalarAt(data.dust, 0) ?? 0.5;
@@ -4785,6 +4831,7 @@
                     }catch(e){ console.warn('predict endpoint unavailable', e); }
                 }
                 if (seq !== _infoSeq) return;
+                if (window._lipasPick && (window._lipasPick.space || (window._lipasPick.craft && Number(window._lipasPick.altKm) > 5))) return;
                 updateHazardDataFromPrediction(idx, loc, data, prediction);
                 if (prediction?.confidence) window._lastConfidence = prediction.confidence;
                 if (window.LIPAS_MERCURY) {
@@ -4874,8 +4921,8 @@
                 { key: 'solar', label: 'Solar', value: fmtHazard('solar', data.solar?.[0] ?? 2.2), unit: 'index' },
                 { key: 'dust', label: 'Dust', value: fmtHazard('dust', est?.dust ?? currentDust), unit: 'index' },
                 { key: 'temperature', label: 'Temperature', value: fmtHazard('temperature', est?.temperature ?? currentTemp), unit: '°C' },
-                { key: 'micrometeorites', label: 'Micrometeoroids', value: fmtHazard('micrometeorites', est?.micrometeorites ?? data.micrometeorites?.[0] ?? 1.6), unit: '/m²·d' },
-                { key: 'moonquakes', label: 'Seismic', value: fmtHazard('moonquakes', est?.moonquakes ?? data.moonquakes?.[0] ?? 1.2), unit: 'M eq.' },
+                { key: 'micrometeorites', label: 'Micrometeoroids', value: data.micrometeorites?.[0] == null ? '—' : fmtHazard('micrometeorites', data.micrometeorites[0]), unit: '/m²·d' },
+                { key: 'moonquakes', label: 'Seismic', value: data.moonquakes?.[0] == null ? '—' : fmtHazard('moonquakes', data.moonquakes[0]), unit: 'M eq.' },
                 { key: 'illumination', label: 'Illumination', value: fmtHazard('illumination', data.illumination?.[0] ?? loc?.illumination ?? 50), unit: '%' },
                 { key: 'sep', label: 'SEP flux', value: fmtHazard('sep', data.sep?.[0]), unit: 'idx' },
                 { key: 'protons', label: 'Protons', value: fmtHazard('protons', data.protons?.[0]), unit: 'idx' },

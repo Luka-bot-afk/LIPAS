@@ -44,7 +44,7 @@ export function MoonLegend({ grid, failed, hazard, onHazard }: Props) {
               <span key={i}>{t}</span>
             ))}
           </div>
-          <p className="moon-note">LIPAS live model · {grid!.step_deg}° grid</p>
+          <p className="moon-note">{grid!.step_deg}° grid</p>
         </>
       ) : h ? (
         <p className="moon-note">{failed ? 'Hazard data unavailable.' : 'Loading hazard data…'}</p>

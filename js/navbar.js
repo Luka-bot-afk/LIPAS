@@ -2,8 +2,7 @@
   "use strict";
   const COPYRIGHT = "© 2026 LIPAS Research";
   try {
-    const saved = localStorage.getItem("lipas-theme");
-    document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = "dark";
   } catch (_) {
     document.documentElement.dataset.theme = "dark";
   }
@@ -39,7 +38,7 @@
     const simple = document.createElement("link");
     simple.id = "lipas-simple-skin";
     simple.rel = "stylesheet";
-    simple.href = "styles/simple.css?v=1";
+    simple.href = "styles/simple.css?v=4";
     document.head.appendChild(simple);
   }
   function installChartSkin() {
@@ -171,10 +170,6 @@
   <div class="ops-switch" id="lipasOps">
     <button type="button" class="brand-mark" id="lipasOpsBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="lipasOpsMenu">
       LIPAS
-    </button>
-    <button type="button" class="theme-toggle" id="lipasTheme" aria-pressed="${light ? "true" : "false"}" aria-label="${light ? "Switch to dark theme" : "Switch to light theme"}">
-      <svg class="ico-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.3 3.3l1.2 1.2M11.5 11.5l1.2 1.2M12.7 3.3l-1.2 1.2M4.5 11.5l-1.2 1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-      <svg class="ico-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.2 2.2A5.6 5.6 0 1 0 13.8 9 4.4 4.4 0 0 1 10.2 2.2Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
     </button>
     <div class="ops-menu" id="lipasOpsMenu" role="listbox" hidden>
       <a href="landing.html"><span><strong>Home</strong><small>Back to the landing</small></span></a>

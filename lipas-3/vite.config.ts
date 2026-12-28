@@ -28,6 +28,25 @@ const MIME: Record<string, string> = {
   '.wasm': 'application/wasm',
 }
 
+async function craftTrack(req: { url?: string }, res: import('node:http').ServerResponse, next: () => void) {
+  const url = (req.url ?? '').split('?')[0]
+  if (url !== `${BASE}api/craft-track` && url !== '/api/craft-track') return next()
+  try {
+    const load = new Function('specifier', 'return import(specifier)') as (
+      specifier: string,
+    ) => Promise<{ handler: () => Promise<{ statusCode: number; headers: Record<string, string>; body: string }> }>
+    const mod = await load(new URL('../netlify/functions/horizons.mjs', import.meta.url).href)
+    const out = await mod.handler()
+    res.statusCode = out.statusCode
+    for (const [k, v] of Object.entries(out.headers)) res.setHeader(k, String(v))
+    res.end(out.body)
+  } catch (e) {
+    res.statusCode = 502
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify({ error: e instanceof Error ? e.message : 'track failed' }))
+  }
+}
+
 /** Serves Cesium's static assets and the LIPAS dashboard from inside this app. */
 function bundledStatics(): Plugin {
   const serve = (req: { url?: string }, res: import('node:http').ServerResponse, next: () => void) => {
@@ -48,6 +67,10 @@ function bundledStatics(): Plugin {
     name: 'lipas-bundled-statics',
     configureServer(server) {
       server.middlewares.use(serve)
+      server.middlewares.use(craftTrack)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(craftTrack)
     },
     writeBundle(options) {
       const out = options.dir ?? path.join(root, 'dist')

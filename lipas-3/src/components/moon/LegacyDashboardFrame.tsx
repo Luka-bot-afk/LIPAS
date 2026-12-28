@@ -20,6 +20,8 @@ export function LegacyDashboardFrame({ selection }: { selection: Selection | nul
         lat: s.lat,
         lon: s.lon,
         craft: s.meta?.craft === 1,
+        space: s.meta?.space === 1,
+        altKm: s.altKm ?? 0,
         image,
       },
       window.location.origin,

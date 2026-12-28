@@ -83,11 +83,9 @@ html body #mainContent :is(.slider-title, .ops-title, .ov-title, .fact-title, .s
   padding: 0 !important;
   text-align: left !important;
 }
-html body #mainContent :is(.slider-sub, .ops-sub, .ov-sub, .solar-sub, .graph-sub, .forecast-header) {
-  font-size: 12px !important;
-  color: var(--muted) !important;
-  margin: 0 0 10px !important;
-  text-align: left !important;
+html body #mainContent :is(.slider-sub, .ops-sub, .ov-sub, .solar-sub, .graph-sub, .forecast-header, .evo-sub, .accuracy-text, .evo-meta, .graph-accuracy, .norm-hint, .driver-viz-caption),
+html body :is(.evo-sub, .evo-meta, .solar-card-meta) {
+  display: none !important;
 }
 html body #mainContent .advice-head { margin: 0 0 6px !important; }
 
@@ -113,8 +111,61 @@ html body #mainContent :is(.ops-grid, .metrics-panel, .solar-metrics, .warnings-
 html body #mainContent .ops-card-value { font-size: 15px !important; }
 html body #mainContent .solar-card-value { font-size: 16px !important; }
 html body #mainContent :is(.ops-card-conf, .solar-card-conf) { display: none !important; }
-html body #mainContent .forecast-container { gap: 6px !important; margin: 0 !important; }
-html body #mainContent .forecast-value { border-radius: 4px !important; }
+html body #mainContent .forecast-container {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  max-height: none !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 4px 0 8px !important;
+}
+html body #mainContent .forecast-day {
+  display: flex !important;
+  flex: 0 0 176px !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  border: 1px solid var(--line) !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding: 8px !important;
+  min-height: 0 !important;
+  gap: 4px !important;
+}
+html body #mainContent .forecast-day .day-name {
+  flex: none !important;
+  width: auto !important;
+}
+html body #mainContent .forecast-day .hazard-dot,
+html body #mainContent .day-conf,
+html body #mainContent .fv-conf { display: none !important; }
+html body #mainContent .forecast-spark {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 6px;
+}
+html body #mainContent .forecast-values {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  align-items: stretch !important;
+  gap: 2px !important;
+}
+html body #mainContent .forecast-value {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  border-radius: 4px !important;
+}
+html body #mainContent .forecast-value strong {
+  display: inline !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+}
 html body #mainContent .warnings-container { margin: 0 !important; }
 
 /* Compact one-line button rows. */
@@ -160,6 +211,26 @@ html body #mainContent .horizon-btn.active {
   border-color: var(--text) !important;
 }
 html body #mainContent .metric-button::before { display: none !important; }
+html body #mainContent .metric-box {
+  min-height: 0 !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+}
+html body #mainContent .metric-box .metric-value { font-size: 13px !important; margin: 0 !important; }
+html body #mainContent .metric-box :is(.metric-accuracy, .metric-conf, .metric-ico) { display: none !important; }
+html body #mainContent .metric-box .metric-label { font-size: 11px !important; margin: 0 !important; }
+html body #mainContent .hour-item {
+  min-width: 52px !important;
+  height: 64px !important;
+  margin: 0 2px !important;
+  padding: 4px !important;
+  border-color: var(--line) !important;
+  background: transparent !important;
+}
+html body #mainContent .hour-item .value-number { font-size: 13px !important; font-weight: 600 !important; }
+html body #mainContent .hour-slider-container { min-height: 0 !important; padding: 4px !important; border: 0 !important; background: transparent !important; }
+html body #mainContent .evo-panel { background: #0c1016 !important; }
+html body #mainContent .evo-canvas-wrap { background: transparent !important; border-color: var(--line) !important; height: 220px !important; }
 html body #mainContent .hour-slider-container {
   padding: 6px !important;
   margin-top: 0 !important;
@@ -201,7 +272,8 @@ html body #mainContent :is(.cycle-info, .current-conditions, .dynamic-alert, .ge
   border: 0 !important;
   box-shadow: none !important;
 }
-html body #mainContent .general-accuracy { margin-bottom: 10px !important; color: var(--dim) !important; }
+html body #mainContent .general-accuracy,
+html body #mainContent .ops-card-meta { display: none !important; }
 html body #mainContent .dynamic-alert:empty { display: none !important; }
 
 html.lipas-split-embed body .container { height: calc(100vh - 52px) !important; }
