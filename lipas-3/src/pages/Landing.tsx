@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { LipasLogo } from '../components/moon/LipasLogo'
 import './Landing.css'
 
 const UI_BASE = import.meta.env.BASE_URL
@@ -7,13 +8,10 @@ export function Landing() {
   return (
     <div className="landing lipas-landing">
       <header className="landing-nav glass-nav">
-        <Link to="/" className="nav-brand">
-          <b>LIPAS</b>
-          <span>3</span>
-        </Link>
+        <LipasLogo />
         <nav className="nav-links" aria-label="Primary">
-          <Link to="/moon">Globe</Link>
-          <Link to="/moon">Forecast</Link>
+          <Link to="/moon">Moon</Link>
+          <Link to="/command">Earth</Link>
         </nav>
       </header>
 
@@ -33,9 +31,6 @@ export function Landing() {
           <div className="cta-row">
             <Link className="btn btn-primary" to="/moon">
               Open dashboard
-            </Link>
-            <Link className="btn btn-ghost" to="/moon">
-              Open forecast view
             </Link>
           </div>
           <nav className="wordmarks" aria-label="Worlds">
@@ -146,7 +141,6 @@ export function Landing() {
         <footer className="footer">
           <div>
             <Link to="/moon">Moon</Link>
-            <Link to="/moon">Open dashboard</Link>
             <Link to="/command">Earth</Link>
           </div>
           <div>© 2026 LIPAS Research</div>

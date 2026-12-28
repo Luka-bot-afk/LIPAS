@@ -6,7 +6,7 @@
     <title>LIPAS Mercury · Magnetosphere</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles/theme.css">
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/mercury.css?v=9">
@@ -1025,28 +1025,6 @@
             margin-bottom: 12px; flex-wrap: wrap;
         }
         .advice-head .advice-title { margin-bottom: 0; }
-        .ask-luna-btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            appearance: none; cursor: pointer;
-            background: rgba(224, 122, 61, 0.08);
-            border: 1px solid rgba(224, 122, 61, 0.35);
-            color: var(--steel, #e07a3d);
-            font-family: inherit; font-size: 12px; font-weight: 600;
-            letter-spacing: 0.04em; padding: 8px 12px;
-            transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-        }
-        .ask-luna-btn:hover {
-            background: rgba(224, 122, 61, 0.16);
-            border-color: rgba(224, 122, 61, 0.55);
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(196, 93, 44, 0.2);
-        }
-        .ask-luna-btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
-        .ask-luna-moon {
-            width: 18px; height: 18px; flex-shrink: 0;
-            animation: lunaSpin 8s linear infinite;
-        }
-        .ask-luna-btn:hover .ask-luna-moon { animation-duration: 2.5s; }
         @keyframes lunaSpin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -2525,19 +2503,10 @@
                     </div>
                     <div class="accuracy-text" id="accuracyText"></div>
                 </div>
-                <div class="eva-now-strip" id="evaNowStrip" aria-live="polite">
-                    <div class="eva-dial">
-                        <div class="eva-dial-inner">
-                            <div class="eva-dial-label" id="evaNowLabel">-</div>
-                            <div class="eva-dial-score" id="evaNowScore">-</div>
-                        </div>
-                    </div>
-                    <div class="eva-now-copy">
-                        <h4 id="evaNowTitle">EVA status (now)</h4>
-                        <p id="evaNowSub">Awaiting site data…</p>
-                        <ul class="eva-now-reasons" id="evaNowReasons"></ul>
-                    </div>
-                    <a class="eva-plan-btn" id="evaPlanBtn" href="mission_planning.html">Open Mission Planner</a>
+                <div class="ops-section" id="eva-windows-section">
+                    <div class="ops-title">EVA windows</div>
+                    <div class="ops-sub" id="evaWindowsSub">Workable stretches in the next 24 hours.</div>
+                    <div class="ops-grid" id="evaWindowsGrid"></div>
                 </div>
                 <div class="map-container" id="mapContainer" style="display: block;">
                     <div class="map-header">
@@ -2630,22 +2599,6 @@
                 <div class="forecast-container" id="forecastContainer"></div>
                 <div class="advice-head">
                     <div class="advice-title">Suggested Activities</div>
-                    <button type="button" class="ask-luna-btn" id="askLunaAdviceBtn" title="Ask Luna for suggested activities">
-                        <svg class="ask-luna-moon" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <radialGradient id="askLunaGrad" cx="32%" cy="28%" r="70%">
-                                    <stop offset="0%" stop-color="#f2f5fa"/>
-                                    <stop offset="55%" stop-color="#8fa3b8"/>
-                                    <stop offset="100%" stop-color="#3d5270"/>
-                                </radialGradient>
-                            </defs>
-                            <circle cx="32" cy="32" r="28" fill="url(#askLunaGrad)"/>
-                            <circle cx="22" cy="24" r="4" fill="rgba(20,30,45,0.35)"/>
-                            <circle cx="40" cy="38" r="5.5" fill="rgba(20,30,45,0.28)"/>
-                            <circle cx="44" cy="22" r="2.5" fill="rgba(20,30,45,0.3)"/>
-                        </svg>
-                        Ask Luna
-                    </button>
                 </div>
                 <div class="advice-box">
                     <ul class="advice-list" id="adviceList"></ul>
@@ -3725,7 +3678,7 @@
                 items.push({ lvl: 'nogo', title: 'Hold EVA (radiation)', text: `Dose too high at ${site}. Wait for calmer numbers.` });
             }
             if (riskLevel('solar', solar) !== 'go') {
-                items.push({ lvl: riskLevel('solar', solar), title: 'Watch the Sun', text: `Solar index ${fmtHazard('solar', solar)}. Check mission planner before a long EVA.` });
+                items.push({ lvl: riskLevel('solar', solar), title: 'Watch the Sun', text: `Solar index ${fmtHazard('solar', solar)}. Check the EVA windows before a long EVA.` });
             } else {
                 items.push({ lvl: 'go', title: 'Solar quiet', text: 'No big flare signal right now.' });
             }
@@ -3749,12 +3702,12 @@
                 lvl: 'go',
                 title: 'Next step',
                 action: 'planner',
-                text: `Open Mission Planner with ${site} coordinates to compute a full GO / CAUTION / NO-GO EVA window and PDF report.`,
-                cta: 'Open Mission Planner →'
+                text: `Review the EVA windows for ${site} over the next 24 hours.`,
+                cta: 'See EVA windows →'
             });
             list.innerHTML = items.map((it) => {
                 const action = it.action || (it.lvl === 'nogo' ? 'shelter' : it.title.toLowerCase().includes('eva') ? 'eva' : 'focus');
-                const cta = it.cta || (action === 'planner' ? 'Open Mission Planner →' : action === 'eva' ? 'Scrub EVA window →' : 'Highlight on map →');
+                const cta = it.cta || (action === 'planner' ? 'See EVA windows →' : action === 'eva' ? 'Scrub EVA window →' : 'Highlight on map →');
                 return `<li class="advice-item ${it.lvl}" data-action="${action}" data-title="${it.title.replace(/"/g, '')}" role="button" tabindex="0"><strong>${it.title}</strong>${it.text}<span class="advice-cta">${cta}</span></li>`;
             }).join('');
             list.querySelectorAll('.advice-item').forEach((el) => {
@@ -3801,8 +3754,7 @@
             const title = (el.dataset.title || '').toLowerCase();
             const loc = LOCS[window._topoLocIdx || 0] || LOCS[0];
             if (action === 'planner') {
-                const url = `mission_planning.html?lat=${encodeURIComponent(loc.lat)}&lon=${encodeURIComponent(loc.lon)}&name=${encodeURIComponent(loc.name)}`;
-                window.location.href = url;
+                document.getElementById('eva-windows-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 return;
             }
             let channel = 'radiation';
@@ -4342,7 +4294,7 @@
                 } else if (storm === 'red') {
                     banner.innerHTML = `<strong>Solar storm alert.</strong> High proton / flare risk at ${loc?.name || 'this site'}. Hold long EVA and verify storm shelter readiness.`;
                 } else if (storm === 'yellow') {
-                    banner.innerHTML = `<strong>Elevated solar drivers.</strong> Shorten open-field exposure and re-check Mission Planner before multi-hour traverses.`;
+                    banner.innerHTML = `<strong>Elevated solar drivers.</strong> Shorten open-field exposure and re-check the EVA windows before multi-hour traverses.`;
                 } else {
                     banner.innerHTML = `<strong>Solar quiet.</strong> No major flare or CME drivers indicated for ${loc?.name || 'the current site'}.`;
                 }
@@ -4425,13 +4377,13 @@
             ctx.fillStyle = 'rgba(11,14,19,0.7)';
             ctx.fillRect(10, 10, 168, 64);
             ctx.fillStyle = '#8fa3b8';
-            ctx.font = '600 10px IBM Plex Sans, system-ui, sans-serif';
+            ctx.font = '600 10px Inter, system-ui, sans-serif';
             ctx.fillText('PARTICLE FLUX (derived)', 20, 28);
             ctx.fillStyle = '#e6eef8';
-            ctx.font = '700 16px Syne, sans-serif';
+            ctx.font = '700 16px Inter, sans-serif';
             ctx.fillText(`SEP ${fmtHazard('sep', sep)}`, 20, 50);
             ctx.fillStyle = '#8fa3b8';
-            ctx.font = '600 10px IBM Plex Sans, system-ui, sans-serif';
+            ctx.font = '600 10px Inter, system-ui, sans-serif';
             ctx.fillText(`Conf ${conf}% · viz only`, 20, 66);
         }
         function drawSolarMap(solarIndex, storm, nowMs) {
@@ -4592,13 +4544,13 @@
             ctx.roundRect(panelX, 10, narrow ? 8 : Math.max(120, W - panelX - 10), H - 20, 12);
             ctx.fill();
             ctx.fillStyle = lightDisk ? '#7a756b' : '#a9b7c7';
-            ctx.font = '600 10px Outfit, system-ui, sans-serif';
+            ctx.font = '600 10px Inter, system-ui, sans-serif';
             ctx.fillText('SOLAR DISK', panelX + 12, 30);
             ctx.fillStyle = lightDisk ? '#1a1916' : '#eef3f8';
-            ctx.font = '650 16px Outfit, system-ui, sans-serif';
+            ctx.font = '650 16px Inter, system-ui, sans-serif';
             ctx.fillText(`Index ${fmtHazard('solar', solarIndex)}`, panelX + 12, 52);
             ctx.fillStyle = storm === 'red' ? '#e25b5b' : storm === 'yellow' ? '#e0b14a' : (window.LIPAS_MERCURY ? '#e0a060' : '#3ecf8e');
-            ctx.font = '600 11px Outfit, system-ui, sans-serif';
+            ctx.font = '600 11px Inter, system-ui, sans-serif';
             ctx.fillText(storm.toUpperCase() + ' STORM', panelX + 12, 72);
             ctx.fillStyle = lightDisk ? '#7a756b' : '#a9b7c7';
             const diskDate = window.LIPAS_MERCURY ? (window._solarDisk?.observed_date || '') : '';
@@ -4728,7 +4680,7 @@
                 renderSuggestedActivities(data, prediction, loc);
                 renderSolarActivityPanel(data, prediction, loc);
                 renderExtendedOpsPanels(data, prediction, loc);
-                renderEvaNowStrip(data, prediction, loc, idx);
+                renderEvaWindows(data);
                 applyTimelapseFrame(_timelapse.hour || 0, 24);
                 renderExpandedMetrics(data, prediction, loc, currentRadiation, currentTemp, currentDust);
                 await renderGraph();
@@ -4818,77 +4770,63 @@
             if (Math.abs(lat) >= 80) return { level: 'Low-Med', meta: 'High latitude · seasonal shadow pockets' };
             return { level: '-', meta: 'Not a polar PSR target' };
         }
-        function scoreEvaNow(data, prediction, loc) {
-            const est = prediction && (prediction.refined_estimate || prediction.fast_estimate);
-            const rad = Number(est?.radiation ?? data?.radiation?.[0] ?? 0.06);
-            const dust = Number(est?.dust ?? data?.dust?.[0] ?? 1.2);
-            const solar = Number(data?.solar?.[0] ?? 2.2);
-            const temp = Number(est?.temperature ?? data?.temperature?.[0] ?? 200);
-            const mets = Number(est?.micrometeorites ?? data?.micrometeorites?.[0] ?? 1.5);
-            const sep = Number(data?.sep?.[0] ?? solar * 0.4);
-            const evaRisk = Number(data?.evaRisk?.[0] ?? Math.min(100, rad * 180 + dust * 8));
+        function scoreEvaHour(data, i) {
+            const at = (k, d) => scalarAt(data?.[k], i) ?? d;
+            const rad = at('radiation', 0.06);
+            const dust = at('dust', 1.2);
+            const solar = at('solar', 2.2);
+            const temp = at('temperature', 0);
+            const mets = at('micrometeorites', 1.5);
+            const sep = at('sep', 0);
             const reasons = [];
             let penalty = 0;
-            const push = (lvl, text, pts) => { reasons.push({ lvl, text }); penalty += pts; };
-            if (riskLevel('radiation', rad) === 'nogo') push('nogo', 'Radiation critical', 40);
-            else if (riskLevel('radiation', rad) === 'caution') push('caution', 'Radiation elevated', 18);
-            if (riskLevel('sep', sep) !== 'go') push(riskLevel('sep', sep), 'SEP / particle drivers up', 16);
-            if (riskLevel('solar', solar) !== 'go') push(riskLevel('solar', solar), 'Solar storm posture', 14);
-            if (riskLevel('dust', dust) !== 'go') push(riskLevel('dust', dust), 'Dust / terminator stress', 12);
-            if (temp < 100 || temp > 340) push('nogo', 'Thermal extreme', 22);
-            else if (temp < 140 || temp > 300) push('caution', 'Thermal stress', 10);
-            if (riskLevel('micrometeorites', mets) !== 'go') push(riskLevel('micrometeorites', mets), 'Micrometeoroid flux', 8);
-            if (evaRisk >= 55) push('nogo', 'Composite EVA risk high', 20);
-            else if (evaRisk >= 35) push('caution', 'Composite EVA risk moderate', 10);
-            const score = Math.max(0, Math.min(100, Math.round(100 - penalty - evaRisk * 0.25)));
-            const reds = reasons.filter((r) => r.lvl === 'nogo').length;
-            const yellows = reasons.filter((r) => r.lvl === 'caution').length;
-            const status = reds || score < 35 ? 'nogo' : (yellows || score < 62 ? 'caution' : 'go');
-            const label = status === 'go' ? 'GO' : status === 'caution' ? 'CAUTION' : 'NO-GO';
-            return { status, label, score, reasons: reasons.slice(0, 3), site: loc?.name || 'Site' };
+            const check = (key, value, text, pts) => {
+                const lvl = riskLevel(key, value);
+                if (lvl === 'go') return;
+                reasons.push({ lvl, text });
+                penalty += lvl === 'nogo' ? pts * 2 : pts;
+            };
+            check('radiation', rad, 'Radiation', 20);
+            check('sep', sep, 'SEP', 16);
+            check('solar', solar, 'Solar', 14);
+            check('dust', dust, 'Dust', 12);
+            check('micrometeorites', mets, 'Impacts', 8);
+            // Forecast temperature is in °C.
+            if (temp < -170 || temp > 110) { reasons.push({ lvl: 'nogo', text: 'Thermal' }); penalty += 30; }
+            else if (temp < -120 || temp > 80) { reasons.push({ lvl: 'caution', text: 'Thermal' }); penalty += 12; }
+            const score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
+            const status = reasons.some((r) => r.lvl === 'nogo') || score < 35 ? 'nogo' : (reasons.length || score < 62 ? 'caution' : 'go');
+            return { status, score, reasons };
         }
-        function renderEvaNowStrip(data, prediction, loc, idx) {
-            const strip = document.getElementById('evaNowStrip');
-            if (!strip) return;
-            const isOverview = (idx | 0) === 0;
-            if (isOverview) {
-                strip.classList.remove('visible', 'go', 'caution', 'nogo');
-                return;
+        function renderEvaWindows(data) {
+            const grid = document.getElementById('evaWindowsGrid');
+            const sub = document.getElementById('evaWindowsSub');
+            if (!grid || !data) return;
+            const runs = [];
+            for (let i = 0; i < 24; i++) {
+                const h = scoreEvaHour(data, i);
+                const last = runs[runs.length - 1];
+                if (last && last.status === h.status) {
+                    last.end = i + 1;
+                    last.score = Math.min(last.score, h.score);
+                    h.reasons.forEach((r) => last.reasons.add(r.text));
+                } else {
+                    runs.push({ status: h.status, start: i, end: i + 1, score: h.score, reasons: new Set(h.reasons.map((r) => r.text)) });
+                }
             }
-            const scored = scoreEvaNow(data, prediction, loc);
-            strip.className = `eva-now-strip visible ${scored.status}`;
-            void strip.offsetWidth;
-            strip.style.animation = 'none';
-            void strip.offsetWidth;
-            strip.style.animation = '';
-            const lab = document.getElementById('evaNowLabel');
-            const sc = document.getElementById('evaNowScore');
-            const title = document.getElementById('evaNowTitle');
-            const sub = document.getElementById('evaNowSub');
-            const reasons = document.getElementById('evaNowReasons');
-            const btn = document.getElementById('evaPlanBtn');
-            if (lab) lab.textContent = scored.label;
-            if (sc) sc.textContent = `${scored.score}/100`;
-            if (title) title.textContent = `EVA status - ${scored.site}`;
-            if (sub) {
-                sub.textContent = scored.status === 'go'
-                    ? 'Surface window looks workable. Confirm duration and equipment in Mission Planner.'
-                    : scored.status === 'caution'
-                        ? 'Proceed only with shortened EVA and active monitoring.'
-                        : 'Hold open-field EVA until drivers settle - plan contingencies in Mission Planner.';
-            }
-            if (reasons) {
-                reasons.innerHTML = scored.reasons.length
-                    ? scored.reasons.map((r) => `<li>${r.text}</li>`).join('')
-                    : '<li>All core channels nominal</li>';
-            }
-            if (btn) {
-                const lat = loc?.lat ?? 0;
-                const lon = loc?.lon ?? 0;
-                const name = encodeURIComponent(loc?.name || 'Lunar site');
-                btn.href = `mission_planning.html?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&name=${name}`;
-                btn.textContent = 'Open Mission Planner';
-            }
+            const usable = runs.filter((r) => r.status !== 'nogo')
+                .sort((a, b) => (a.status === 'go' ? 0 : 1) - (b.status === 'go' ? 0 : 1) || (b.end - b.start) - (a.end - a.start))
+                .slice(0, 4)
+                .sort((a, b) => a.start - b.start);
+            const shown = usable.length ? usable : runs.slice(0, 1);
+            if (sub) sub.textContent = usable.length
+                ? 'Best stretches in the next 24 hours from this forecast.'
+                : 'No workable EVA window in the next 24 hours.';
+            const label = { go: 'GO', caution: 'CAUTION', nogo: 'NO-GO' };
+            grid.innerHTML = shown.map((r) => {
+                const why = r.reasons.size ? [...r.reasons].join(', ') : 'All core channels nominal';
+                return `<div class="ops-card ${r.status}"><div class="ops-card-label">${label[r.status]} · ${r.end - r.start}h</div><div class="ops-card-value">T+${r.start}h – T+${r.end}h</div><div class="ops-card-meta">${why}</div></div>`;
+            }).join('');
         }
         function renderTerminatorOverview() {
             const sunHost = document.getElementById('termSunChips');
@@ -5238,16 +5176,6 @@
                     closeEvolutionPopup();
                 }
             });
-            document.getElementById('askLunaAdviceBtn')?.addEventListener('click', () => {
-                const loc = LOCS[window._topoLocIdx || 0] || LOCS[0];
-                const site = loc?.name || 'current site';
-                const q = `Suggest activities for ${site} based on LIPAS hazards.`;
-                if (typeof window.askLuna === 'function') {
-                    window.askLuna(q);
-                } else if (typeof window.openLunaAssist === 'function') {
-                    window.openLunaAssist();
-                }
-            });
             document.getElementById('forecastHorizonRow')?.addEventListener('click', async (e) => {
                 const btn = e.target.closest('.horizon-btn');
                 if (!btn) return;
@@ -5318,6 +5246,6 @@
     <script src="js/mercury_lipas.js?v=14"></script>
     <script src="backend.js?v=3" defer></script>
     <script src="js/sidebar.js?v=2" defer></script>
-    <script src="js/navbar.js?v=30" defer></script>
+    <script src="js/navbar.js?v=31" defer></script>
 </body>
 </html>

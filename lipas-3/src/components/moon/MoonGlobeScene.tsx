@@ -1,368 +1,335 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Line, Stars } from '@react-three/drei'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import * as THREE from 'three'
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { latLonToScene } from '../../adapters/coords'
+import { useEffect, useRef, useState } from 'react'
+import type { Entity, ImageryLayer } from 'cesium'
+import { Cesium } from '../../lib/cesium'
 import type { Selection } from '../../adapters/forecast'
 import { LUNAR_SITES } from '../../data/lunarSites'
-import { LUNAR_ORBITERS, LUNAR_ROVERS, type LunarOrbiter, type LunarRover } from '../../data/lunarMovers'
-import { buildHazardCanvas } from '../../lib/moonHazardField'
-import { useStore, type HazardLayerId } from '../../state/store'
+import {
+  LUNAR_MOVERS,
+  MOON_RADIUS_KM,
+  clockMinutes,
+  formatLunar,
+  formatSpace,
+  kmToLatLon,
+  latLonToKm,
+  moverPosition,
+  orbitPoint,
+  type LunarMover,
+  type SimClock,
+  type Vec3,
+} from '../../data/lunarMovers'
+import { frameFor, paintHazard, type HazardGrid, type MoonHazardId } from '../../lib/moonHazardField'
 
-const MOON_TEX = 'https://threejs.org/examples/textures/planets/moon_1024.jpg'
-const MOON_R = 1
-const MOON_KM = 1737.4
+const {
+  ArcType,
+  CallbackPositionProperty,
+  Cartesian3,
+  Color,
+  Ellipsoid,
+  EllipsoidTerrainProvider,
+  GeographicProjection,
+  GeographicTilingScheme,
+  IntersectionTests,
+  Math: CMath,
+  Matrix4,
+  Plane,
+  PolylineCollection,
+  Material,
+  Rectangle,
+  ScreenSpaceEventHandler,
+  ScreenSpaceEventType,
+  SingleTileImageryProvider,
+  UrlTemplateImageryProvider,
+  Viewer,
+} = Cesium
 
-function useTextureSafe(url: string) {
-  return useMemo(() => {
-    const loader = new THREE.TextureLoader()
-    const t = loader.load(url)
-    t.colorSpace = THREE.SRGBColorSpace
-    return t
-  }, [url])
-}
+const R = MOON_RADIUS_KM * 1000
+const MOON = new Ellipsoid(R, R, R)
+const GRID_STEP_KM = 1000
+const GRID_HALF = 4
+const TREK = 'https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/default028mm/{z}/{y}/{x}.jpg'
+const FALLBACK_TEX = 'https://threejs.org/examples/textures/planets/moon_1024.jpg'
 
-function lunarOrbitPosition(orb: LunarOrbiter, tHours: number, moonR = MOON_R) {
-  const n = (2 * Math.PI) / (orb.periodMin * 60)
-  const ang = orb.phase0 + n * tHours * 3600
-  const r = moonR * (1 + orb.altKm / MOON_KM)
-  const i = (orb.inclinationDeg * Math.PI) / 180
-  const raan = (orb.raanDeg * Math.PI) / 180
-  const xo = r * Math.cos(ang)
-  const yo = r * Math.sin(ang)
-  const cosR = Math.cos(raan)
-  const sinR = Math.sin(raan)
-  const cosI = Math.cos(i)
-  const sinI = Math.sin(i)
-  const x = cosR * xo - sinR * cosI * yo
-  const y = sinI * yo
-  const z = sinR * xo + cosR * cosI * yo
-  return new THREE.Vector3(x, y, z)
-}
+const toC = (p: Vec3) => new Cartesian3(p.x * 1000, p.y * 1000, p.z * 1000)
+const toKm = (c: import('cesium').Cartesian3): Vec3 => ({ x: c.x / 1000, y: c.y / 1000, z: c.z / 1000 })
 
-function roverPosition(rover: LunarRover, tHours: number) {
-  const pts = rover.waypoints
-  if (pts.length < 2) return pts[0] ?? { lat: 0, lon: 0 }
-  const progress = ((tHours % 24) / 24) * (pts.length - 1)
-  const i0 = Math.floor(progress)
-  const i1 = Math.min(pts.length - 1, i0 + 1)
-  const f = progress - i0
-  return {
-    lat: pts[i0].lat + (pts[i1].lat - pts[i0].lat) * f,
-    lon: pts[i0].lon + (pts[i1].lon - pts[i0].lon) * f,
-  }
-}
+export type MoonPick =
+  | { kind: 'surface'; lat: number; lon: number; name: string }
+  | { kind: 'space'; xyz: Vec3; name: string }
+  | { kind: 'mover'; mover: LunarMover }
 
-function LunarSpaceGrid() {
-  const lines = useMemo(() => {
-    const pts: THREE.Vector3[][] = []
-    const extent = 3.8
-    const step = 0.35
-    for (let x = -extent; x <= extent; x += step) {
-      for (let z = -extent; z <= extent; z += step) {
-        pts.push([new THREE.Vector3(x, -extent, z), new THREE.Vector3(x, extent, z)])
-        pts.push([new THREE.Vector3(x, z, -extent), new THREE.Vector3(x, z, extent)])
-        pts.push([new THREE.Vector3(-extent, x, z), new THREE.Vector3(extent, x, z)])
-      }
-    }
-    return pts
-  }, [])
-  return (
-    <group>
-      {lines.map((p, i) => (
-        <Line key={i} points={p} color="#d4dee8" transparent opacity={0.06} lineWidth={0.35} />
-      ))}
-    </group>
-  )
-}
-
-function HazardOverlay({
-  simMinutes,
-  layers,
-}: {
+type Props = {
+  grid: HazardGrid | null
+  hazard: MoonHazardId
   simMinutes: number
-  layers: Record<HazardLayerId, boolean>
-}) {
-  const matRef = useRef<THREE.MeshBasicMaterial>(null)
-  const texRef = useRef<THREE.CanvasTexture | null>(null)
+  clock: SimClock
+  pick: MoonPick | null
+  showGrid: boolean
+  onPick: (pick: MoonPick) => void
+}
+
+export function pickToSelection(pick: MoonPick): Selection {
+  if (pick.kind === 'surface') {
+    return { id: `pt-${pick.lat.toFixed(3)}-${pick.lon.toFixed(3)}`, kind: 'point', name: pick.name, lat: pick.lat, lon: pick.lon, altKm: 0, body: 'moon' }
+  }
+  if (pick.kind === 'space') {
+    const ll = kmToLatLon(pick.xyz)
+    return { id: `sp-${pick.name}`, kind: 'point', name: pick.name, ...ll, xyzKm: pick.xyz, body: 'moon' }
+  }
+  const xyz = moverPosition(pick.mover, 0)
+  return { id: pick.mover.id, kind: 'satellite', name: pick.mover.name, ...kmToLatLon(xyz), xyzKm: xyz, body: 'moon' }
+}
+
+function addGrid(viewer: import('cesium').Viewer) {
+  const lines = viewer.scene.primitives.add(new PolylineCollection()) as import('cesium').PolylineCollection
+  const faint = Material.fromType('Color', { color: Color.fromCssColorString('#9fb4cc').withAlpha(0.08) })
+  const plane = Material.fromType('Color', { color: Color.fromCssColorString('#b8c8dc').withAlpha(0.16) })
+  const E = GRID_HALF * GRID_STEP_KM
+  const seg = (a: Vec3, b: Vec3, material: import('cesium').Material, width = 1) =>
+    lines.add({ positions: [toC(a), toC(b)], width, material })
+  for (let i = -GRID_HALF; i <= GRID_HALF; i++) {
+    for (let j = -GRID_HALF; j <= GRID_HALF; j++) {
+      const u = i * GRID_STEP_KM
+      const v = j * GRID_STEP_KM
+      const onPlane = i === 0 || j === 0
+      if (!onPlane && (i % 2 !== 0 || j % 2 !== 0)) continue
+      const m = onPlane ? plane : faint
+      seg({ x: -E, y: u, z: v }, { x: E, y: u, z: v }, m)
+      seg({ x: u, y: -E, z: v }, { x: u, y: E, z: v }, m)
+      seg({ x: u, y: v, z: -E }, { x: u, y: v, z: E }, m)
+    }
+  }
+  const axis = (c: string) => Material.fromType('Color', { color: Color.fromCssColorString(c).withAlpha(0.7) })
+  seg({ x: 0, y: 0, z: 0 }, { x: E, y: 0, z: 0 }, axis('#ef8a8a'), 1.5)
+  seg({ x: 0, y: 0, z: 0 }, { x: 0, y: E, z: 0 }, axis('#8ad6a8'), 1.5)
+  seg({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: E }, axis('#8ab4ef'), 1.5)
+  return lines
+}
+
+function homeView(viewer: import('cesium').Viewer, lon = 10) {
+  viewer.camera.lookAtTransform(Matrix4.IDENTITY)
+  viewer.camera.setView({
+    destination: Cartesian3.fromDegrees(lon, 12, R * 3.6, MOON),
+    orientation: { heading: 0, pitch: -CMath.PI_OVER_TWO, roll: 0 },
+  })
+}
+
+export function MoonGlobeScene({ grid, hazard, simMinutes, clock, pick, showGrid, onPick }: Props) {
+  const host = useRef<HTMLDivElement>(null)
+  const viewerRef = useRef<import('cesium').Viewer | null>(null)
+  const gridRef = useRef<import('cesium').PolylineCollection | null>(null)
+  const layerRef = useRef<ImageryLayer | null>(null)
+  const markerRef = useRef<Entity | null>(null)
+  const movers = useRef(new Map<string, Entity>())
+  const clockRef = useRef(clock)
+  const onPickRef = useRef(onPick)
+  const homeLon = useRef<number | null>(null)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    const { canvas, textureKey } = buildHazardCanvas(layers, simMinutes)
-    if (!texRef.current) texRef.current = new THREE.CanvasTexture(canvas)
-    else {
-      texRef.current.image = canvas
-      texRef.current.needsUpdate = true
-    }
-    texRef.current.wrapS = THREE.RepeatWrapping
-    texRef.current.wrapT = THREE.ClampToEdgeWrapping
-    texRef.current.offset.set(0, 0)
-    if (matRef.current) {
-      matRef.current.map = texRef.current
-      matRef.current.needsUpdate = true
-    }
-    return () => {
-      void textureKey
-    }
-  }, [layers, simMinutes])
-
-  return (
-    <mesh scale={1.0015}>
-      <sphereGeometry args={[MOON_R, 128, 128]} />
-      <meshBasicMaterial ref={matRef} transparent opacity={0.98} depthWrite={false} toneMapped={false} />
-    </mesh>
-  )
-}
-
-function MoonPickShell({
-  onPick,
-}: {
-  onPick: (lat: number, lon: number, altKm: number, point: THREE.Vector3) => void
-}) {
-  const shellR = MOON_R * 3.2
-  return (
-    <mesh
-      onClick={(e) => {
-        e.stopPropagation()
-        const p = e.point.clone().normalize().multiplyScalar(shellR)
-        const lat = 90 - (Math.acos(THREE.MathUtils.clamp(p.y / shellR, -1, 1)) * 180) / Math.PI
-        const lon = (Math.atan2(p.z, p.x) * 180) / Math.PI
-        const altKm = p.length() - MOON_R * MOON_KM
-        onPick(lat, lon, Math.max(0, altKm), p)
-      }}
-    >
-      <sphereGeometry args={[shellR, 32, 32]} />
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} side={THREE.BackSide} />
-    </mesh>
-  )
-}
-
-function MoversLayer({
-  simHour,
-  selectedId,
-  onSelect,
-}: {
-  simHour: number
-  selectedId?: string
-  onSelect: (sel: Selection) => void
-}) {
-  return (
-    <group>
-      {LUNAR_ORBITERS.map((orb) => {
-        const p = lunarOrbitPosition(orb, simHour)
-        const selected = selectedId === orb.id
-        return (
-          <mesh
-            key={orb.id}
-            position={p}
-            onClick={(e) => {
-              e.stopPropagation()
-              onSelect({
-                id: orb.id,
-                kind: 'satellite',
-                name: orb.name,
-                altKm: orb.altKm,
-                body: 'moon',
-                meta: { period_min: orb.periodMin, inclination: orb.inclinationDeg, source: 'Lunar orbiter demo' },
-              })
-            }}
-          >
-            <sphereGeometry args={[selected ? 0.045 : 0.022, 12, 12]} />
-            <meshBasicMaterial color={selected ? '#e4c27a' : '#f2efe8'} />
-          </mesh>
-        )
-      })}
-      {LUNAR_ROVERS.map((rv) => {
-        const w = roverPosition(rv, simHour)
-        const local = latLonToScene(w.lat, w.lon, 10, MOON_R * 1.006, MOON_KM)
-        const selected = selectedId === rv.id
-        return (
-          <mesh
-            key={rv.id}
-            position={[local.x, local.y, local.z]}
-            onClick={(e) => {
-              e.stopPropagation()
-              onSelect({
-                id: rv.id,
-                kind: 'lunar-site',
-                name: rv.name,
-                lat: w.lat,
-                lon: w.lon,
-                altKm: 0,
-                body: 'moon',
-                meta: { terrain: 'mare', note: 'Rover traverse demo' },
-              })
-            }}
-          >
-            <boxGeometry args={[selected ? 0.05 : 0.028, 0.018, 0.032]} />
-            <meshBasicMaterial color={selected ? '#e4c27a' : '#d8dde6'} />
-          </mesh>
-        )
-      })}
-    </group>
-  )
-}
-
-function CameraRig({
-  detailSplit,
-  teleportKey,
-  targetPos,
-}: {
-  detailSplit: boolean
-  teleportKey: number
-  targetPos: THREE.Vector3 | null
-}) {
-  const { camera } = useThree()
-  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null
-  const goal = useRef(new THREE.Vector3(0, 0.2, detailSplit ? 2.05 : 3.4))
-  const look = useRef(new THREE.Vector3(0, 0, 0))
+    onPickRef.current = onPick
+  }, [onPick])
 
   useEffect(() => {
-    if (targetPos) {
-      const offset = targetPos.clone().normalize().multiplyScalar(0.55)
-      goal.current.copy(targetPos).add(offset)
-      look.current.copy(targetPos.lengthSq() < 1e-6 ? new THREE.Vector3(0, 0, 0) : targetPos)
+    clockRef.current = clock
+  }, [clock])
+
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    Ellipsoid.default = MOON
+    let viewer: import('cesium').Viewer
+    try {
+      viewer = new Viewer(el, {
+        ellipsoid: MOON,
+        terrainProvider: new EllipsoidTerrainProvider({ ellipsoid: MOON }),
+        mapProjection: new GeographicProjection(MOON),
+        baseLayer: false,
+        baseLayerPicker: false,
+        geocoder: false,
+        homeButton: false,
+        sceneModePicker: false,
+        navigationHelpButton: false,
+        animation: false,
+        timeline: false,
+        fullscreenButton: false,
+        infoBox: false,
+        selectionIndicator: false,
+        skyAtmosphere: false,
+        orderIndependentTranslucency: false,
+      })
+    } catch (e) {
+      queueMicrotask(() => setError(e instanceof Error ? e.message : 'Cesium could not start'))
       return
     }
-    goal.current.set(0, 0.25, detailSplit ? 2.15 : 3.35)
-    look.current.set(0, 0, 0)
-  }, [detailSplit, teleportKey, targetPos])
+    viewerRef.current = viewer
+    const scene = viewer.scene
+    scene.backgroundColor = Color.fromCssColorString('#03050a')
+    if (scene.sun) scene.sun.show = false
+    if (scene.moon) scene.moon.show = false
+    scene.globe.baseColor = Color.fromCssColorString('#5a5d63')
+    scene.globe.enableLighting = false
+    scene.globe.showGroundAtmosphere = false
+    scene.globe.depthTestAgainstTerrain = true
+    scene.fog.enabled = false
+    const ctl = scene.screenSpaceCameraController
+    ctl.minimumZoomDistance = 20_000
+    ctl.maximumZoomDistance = R * 14
 
-  useEffect(() => {
-    if (!controls) return
-    controls.target.set(look.current.x, look.current.y, look.current.z)
-    camera.updateProjectionMatrix()
-    ;(controls as OrbitControlsImpl & { screenSpacePanning: boolean }).screenSpacePanning = true
-    if (detailSplit) camera.position.x *= 0.92
-  }, [camera, controls, detailSplit])
-
-  useFrame((_, dt) => {
-    camera.position.lerp(goal.current, Math.min(1, dt * 1.9))
-    if (controls) {
-      controls.target.lerp(look.current, Math.min(1, dt * 1.9))
-      controls.update()
-    }
-  })
-
-  return null
-}
-
-function SceneInner({ simMinutes }: { simMinutes: number }) {
-  const map = useTextureSafe(MOON_TEX)
-  const simHour = simMinutes / 60
-  const { layers, selection, requestTeleport, setFocus, detailSplit, teleportRequest } = useStore()
-  const [teleportVec, setTeleportVec] = useState<THREE.Vector3 | null>(null)
-
-  useEffect(() => {
-    setFocus('moon')
-  }, [setFocus])
-
-  useEffect(() => {
-    if (!teleportRequest) return
-    const t = teleportRequest.target
-  if (t.lat != null && t.lon != null) {
-      const alt = t.altKm ?? 0
-      const scale = alt > 2 ? 1 + alt / MOON_KM : MOON_R * 1.004
-      const local = latLonToScene(t.lat, t.lon, 12, scale, MOON_KM)
-      setTeleportVec(new THREE.Vector3(local.x, local.y, local.z))
-    } else if (t.kind === 'satellite') {
-      const orb = LUNAR_ORBITERS.find((o) => o.id === t.id)
-      if (orb) setTeleportVec(lunarOrbitPosition(orb, simHour))
-      else setTeleportVec(null)
-    } else setTeleportVec(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teleportRequest?.key])
-
-  const pick = (lat: number, lon: number, altKm: number, point: THREE.Vector3) => {
-    setTeleportVec(point.clone())
-    requestTeleport(
-      {
-        id: `point-${lat.toFixed(2)}-${lon.toFixed(2)}`,
-        kind: 'point',
-        name: altKm > 5 ? `Cislunar point` : `Surface point`,
-        lat,
-        lon,
-        altKm,
-        body: 'moon',
-      },
-      'moon',
+    void SingleTileImageryProvider.fromUrl(FALLBACK_TEX, { rectangle: Rectangle.MAX_VALUE, ellipsoid: MOON })
+      .then((p) => {
+        if (!viewer.isDestroyed()) viewer.imageryLayers.addImageryProvider(p, 0)
+      })
+      .catch(() => undefined)
+    viewer.imageryLayers.addImageryProvider(
+      new UrlTemplateImageryProvider({
+        url: TREK,
+        tilingScheme: new GeographicTilingScheme({ ellipsoid: MOON }),
+        maximumLevel: 6,
+        credit: 'NASA LRO WAC',
+      }),
     )
-  }
+
+    gridRef.current = addGrid(viewer)
+
+    const now = () => clockMinutes(clockRef.current)
+    for (const m of LUNAR_MOVERS) {
+      const color = Color.fromCssColorString(m.kind === 'rover' ? '#f2d48a' : m.kind === 'orbiter' ? '#9fd4ff' : '#b9f0d0')
+      if (m.orbit) {
+        const pts = Array.from({ length: 129 }, (_, i) => toC(orbitPoint(m.orbit!, (i / 128) * Math.PI * 2)))
+        viewer.entities.add({ polyline: { positions: pts, width: 1, material: color.withAlpha(0.45), arcType: ArcType.NONE } })
+      }
+      const entity = viewer.entities.add({
+        id: `mover:${m.id}`,
+        position: new CallbackPositionProperty(() => toC(moverPosition(m, now())), false),
+        point: { pixelSize: 8, color, outlineColor: Color.BLACK.withAlpha(0.7), outlineWidth: 1.5, disableDepthTestDistance: m.kind === 'rover' ? 400_000 : 0 },
+        // Local east-north-up offset used while the camera follows this craft.
+        viewFrom: m.kind === 'rover' ? new Cartesian3(0, -120_000, 90_000) : new Cartesian3(0, -250_000, 900_000),
+      })
+      movers.current.set(m.id, entity)
+    }
+    for (const s of LUNAR_SITES) {
+      viewer.entities.add({
+        id: `site:${s.id}`,
+        position: Cartesian3.fromDegrees(s.lon, s.lat, 500, MOON),
+        point: { pixelSize: 5, color: Color.WHITE.withAlpha(0.85), outlineColor: Color.BLACK.withAlpha(0.6), outlineWidth: 1 },
+      })
+    }
+
+    homeView(viewer)
+    viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(ScreenSpaceEventType.LEFT_DOUBLE_CLICK)
+
+    const handler = new ScreenSpaceEventHandler(scene.canvas)
+    handler.setInputAction((e: { position: import('cesium').Cartesian2 }) => {
+      const picked = scene.pick(e.position)
+      const id = typeof picked?.id?.id === 'string' ? (picked.id.id as string) : ''
+      if (id.startsWith('mover:')) {
+        const mover = LUNAR_MOVERS.find((m) => m.id === id.slice(6))
+        if (mover) return onPickRef.current({ kind: 'mover', mover })
+      }
+      if (id.startsWith('site:')) {
+        const s = LUNAR_SITES.find((x) => x.id === id.slice(5))
+        if (s) return onPickRef.current({ kind: 'surface', lat: s.lat, lon: s.lon, name: `${s.name} · ${formatLunar(s.lat, s.lon)}` })
+      }
+      const ray = viewer.camera.getPickRay(e.position)
+      if (!ray) return
+      const hit = IntersectionTests.rayEllipsoid(ray, MOON)
+      if (hit) {
+        const p = Cartesian3.add(ray.origin, Cartesian3.multiplyByScalar(ray.direction, hit.start, new Cartesian3()), new Cartesian3())
+        const c = MOON.cartesianToCartographic(p)
+        const lat = CMath.toDegrees(c.latitude)
+        const lon = CMath.toDegrees(c.longitude)
+        return onPickRef.current({ kind: 'surface', lat, lon, name: `Lunar point ${formatLunar(lat, lon)}` })
+      }
+      // Space pick: the point on the camera-facing plane through the Moon's centre.
+      const normal = Cartesian3.negate(viewer.camera.directionWC, new Cartesian3())
+      const p = IntersectionTests.rayPlane(ray, Plane.fromPointNormal(Cartesian3.ZERO, normal))
+      if (!p) return
+      const xyz = toKm(p)
+      onPickRef.current({ kind: 'space', xyz, name: `Space point ${formatSpace(xyz)}` })
+    }, ScreenSpaceEventType.LEFT_CLICK)
+
+    const moverMap = movers.current
+    return () => {
+      handler.destroy()
+      viewer.destroy()
+      viewerRef.current = null
+      gridRef.current = null
+      layerRef.current = null
+      markerRef.current = null
+      moverMap.clear()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (gridRef.current) gridRef.current.show = showGrid
+  }, [showGrid])
+
+  const frameTime = grid ? frameFor(grid, simMinutes).local_time : -1
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer || !grid) return
+    if (homeLon.current == null) {
+      // Start with the strongest part of the first layer in view.
+      const field = grid.frames[0].fields[hazard]
+      let best = -Infinity
+      let lon = 10
+      field?.forEach((row) => row.forEach((v, j) => { if (v > best) { best = v; lon = grid.lons[j] } }))
+      homeLon.current = lon - 50
+      homeView(viewer, homeLon.current)
+    }
+    const canvas = paintHazard(grid, hazard, frameTime * 60)
+    if (!canvas) return
+    let stale = false
+    void SingleTileImageryProvider.fromUrl(canvas.toDataURL('image/png'), { rectangle: Rectangle.MAX_VALUE, ellipsoid: MOON }).then((p) => {
+      if (stale || viewer.isDestroyed()) return
+      const layer = viewer.imageryLayers.addImageryProvider(p)
+      layer.alpha = 0.82
+      if (layerRef.current) viewer.imageryLayers.remove(layerRef.current, true)
+      layerRef.current = layer
+    })
+    return () => {
+      stale = true
+    }
+  }, [grid, hazard, frameTime])
+
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer) return
+    if (markerRef.current) {
+      viewer.entities.remove(markerRef.current)
+      markerRef.current = null
+    }
+    if (!pick) {
+      if (viewer.trackedEntity) {
+        viewer.trackedEntity = undefined
+        homeView(viewer, homeLon.current ?? 10)
+      }
+      return
+    }
+    if (pick.kind === 'mover') {
+      const entity = movers.current.get(pick.mover.id)
+      if (!entity) return
+      viewer.trackedEntity = entity
+      return
+    }
+    if (viewer.trackedEntity) viewer.trackedEntity = undefined
+    const pos = pick.kind === 'surface' ? toC(latLonToKm(pick.lat, pick.lon, 1)) : toC(pick.xyz)
+    markerRef.current = viewer.entities.add({
+      position: pos,
+      point: { pixelSize: 10, color: Color.fromCssColorString('#e4c27a'), outlineColor: Color.BLACK, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+    })
+    if (pick.kind === 'surface') {
+      viewer.camera.flyTo({
+        destination: Cartesian3.fromDegrees(pick.lon, pick.lat, R * 0.9, MOON),
+        orientation: { heading: 0, pitch: -CMath.PI_OVER_TWO, roll: 0 },
+        duration: 1.1,
+      })
+    }
+  }, [pick])
 
   return (
-    <>
-      <color attach="background" args={['#03050a']} />
-      <ambientLight intensity={0.3} />
-      <directionalLight position={[4, 2, 3]} intensity={1.45} color="#fff4e0" />
-      <Stars radius={90} depth={45} count={4500} factor={2.8} saturation={0} fade speed={0.2} />
-      <LunarSpaceGrid />
-      <group rotation={[0, -Math.PI / 2, 0]}>
-        <mesh
-          onClick={(e) => {
-            e.stopPropagation()
-            const n = e.point.clone().normalize()
-            const lat = 90 - (Math.acos(THREE.MathUtils.clamp(n.y / MOON_R, -1, 1)) * 180) / Math.PI
-            const lon = (Math.atan2(n.z, n.x) * 180) / Math.PI
-            pick(lat, lon, 0, e.point)
-          }}
-        >
-          <sphereGeometry args={[MOON_R, 96, 96]} />
-          <meshStandardMaterial map={map} color="#cfc9bc" roughness={0.95} metalness={0.03} />
-        </mesh>
-        <HazardOverlay simMinutes={simMinutes} layers={layers} />
-        <MoversLayer
-          simHour={simHour}
-          selectedId={selection?.id}
-          onSelect={(sel) => requestTeleport(sel, 'moon')}
-        />
-        {LUNAR_SITES.map((s) => {
-          const p = latLonToScene(s.lat, s.lon, 10, MOON_R * 1.008, MOON_KM)
-          return (
-            <mesh
-              key={s.id}
-              position={[p.x, p.y, p.z]}
-              onClick={(e) => {
-                e.stopPropagation()
-                requestTeleport(
-                  {
-                    id: s.id,
-                    kind: 'lunar-site',
-                    name: s.name,
-                    lat: s.lat,
-                    lon: s.lon,
-                    altKm: 0,
-                    body: 'moon',
-                    meta: { terrain: s.terrain, note: s.note },
-                  },
-                  'moon',
-                )
-              }}
-            >
-              <sphereGeometry args={[selection?.id === s.id ? 0.028 : 0.014, 10, 10]} />
-              <meshBasicMaterial color={selection?.id === s.id ? '#e4c27a' : '#f7f3ea'} />
-            </mesh>
-          )
-        })}
-      </group>
-      <MoonPickShell onPick={pick} />
-      <CameraRig
-        detailSplit={detailSplit}
-        teleportKey={teleportRequest?.key ?? 0}
-        targetPos={teleportVec}
-      />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={1.15} maxDistance={12} />
-    </>
-  )
-}
-
-export function MoonGlobeScene({ simMinutes }: { simMinutes: number }) {
-  return (
-    <div className="moon-globe-canvas">
-      <Canvas camera={{ position: [0, 0.2, 3.4], fov: 42, near: 0.02, far: 120 }} dpr={[1, 1.75]}>
-        <Suspense fallback={null}>
-          <SceneInner simMinutes={simMinutes} />
-        </Suspense>
-      </Canvas>
+    <div className="moon-globe-canvas" ref={host} data-globe="cesium">
+      {error && <div className="moon-globe-error">Cesium globe unavailable: {error}</div>}
     </div>
   )
 }

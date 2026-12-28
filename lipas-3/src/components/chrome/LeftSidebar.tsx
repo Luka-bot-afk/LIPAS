@@ -134,6 +134,9 @@ export function LeftSidebar() {
           )}
         </dl>
         {selection.kind === 'satellite' && (
+          <div className="sat-placeholder" role="img" aria-label={`No image for ${selection.name}`}>No image</div>
+        )}
+        {selection.kind === 'satellite' && (
           <label className="follow-row">
             <input type="checkbox" checked={followSatellite} onChange={(e) => setFollowSatellite(e.target.checked)} />
             Follow satellite

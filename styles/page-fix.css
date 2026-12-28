@@ -372,8 +372,7 @@ html[data-theme="light"] .commit-kicker,
 html[data-theme="light"] .rail-lede,
 html[data-theme="light"] .panel-head h2,
 html[data-theme="light"] .panel-head span,
-html[data-theme="light"] .field-label,
-html[data-theme="light"] .luna-out {
+html[data-theme="light"] .field-label {
   color: #1a1916 !important;
 }
 html[data-theme="light"] .planner-page .btn-ghost {

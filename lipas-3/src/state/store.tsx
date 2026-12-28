@@ -62,12 +62,6 @@ type Store = {
   dataStatus: DataStatus
   panel: 'none' | 'compare' | 'settings'
   compareWith: Selection | null
-  legendOpen: boolean
-  filtersOpen: boolean
-  detailSplit: boolean
-  setLegendOpen: (v: boolean) => void
-  setFiltersOpen: (v: boolean) => void
-  setDetailSplit: (v: boolean) => void
   setSelection: (s: Selection | null) => void
   setFocus: (f: FocusBody) => void
   setFollowSatellite: (v: boolean) => void
@@ -99,7 +93,7 @@ const Ctx = createContext<Store | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [selection, setSelection] = useState<Selection | null>(null)
   const [focus, setFocus] = useState<FocusBody>('system')
-  const [followSatellite, setFollowSatellite] = useState(false)
+  const [followSatellite, setFollowSatellite] = useState(true)
   const [simTime, setSimTime] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
@@ -115,9 +109,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   })
   const [panel, setPanel] = useState<Store['panel']>('none')
   const [compareWith, setCompareWith] = useState<Selection | null>(null)
-  const [legendOpen, setLegendOpen] = useState(true)
-  const [filtersOpen, setFiltersOpen] = useState(false)
-  const [detailSplit, setDetailSplit] = useState(false)
   const [teleportRequest, setTeleportRequest] = useState<Store['teleportRequest']>(null)
   const tick = useRef(0)
 
@@ -185,9 +176,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const requestTeleport = useCallback((target: Selection, focusBody?: FocusBody) => {
     tick.current += 1
     setSelection(target)
-    setLegendOpen(false)
-    setFiltersOpen(false)
-    setDetailSplit(true)
     if (focusBody) setFocus(focusBody)
     else if (target.body === 'moon' || target.kind === 'lunar-site' || target.kind === 'moon') setFocus('moon')
     else if (target.kind === 'earth' || target.kind === 'satellite' || target.body === 'earth') setFocus('earth')
@@ -195,11 +183,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setSelectionWrapped = useCallback((s: Selection | null) => {
-    if (s) {
-      setLegendOpen(false)
-      setFiltersOpen(false)
-      setDetailSplit(true)
-    } else setDetailSplit(false)
     setSelection(s)
   }, [])
 
@@ -218,12 +201,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     dataStatus,
     panel,
     compareWith,
-    legendOpen,
-    filtersOpen,
-    detailSplit,
-    setLegendOpen,
-    setFiltersOpen,
-    setDetailSplit,
     setSelection: setSelectionWrapped,
     setFocus,
     setFollowSatellite,

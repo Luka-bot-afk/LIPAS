@@ -1909,7 +1909,7 @@ function updateMainPanel() {
   const accEl = document.getElementById('generalAccuracy');
   const mapCont = document.getElementById('mapContainer');
   const mapCanvas = document.getElementById('mapCanvas');
-  if (nameEl) nameEl.textContent = loc.name;
+  if (nameEl) nameEl.textContent = window._lipasPick?.name || loc.name;
   if (cycleEl) {
     if (document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY) {
     } else {
@@ -2402,6 +2402,7 @@ function updateLocationColors() {
 }
 window.updateLocationColors = updateLocationColors;
 function setLoading(msg, pct) {
+  if (window._lipasPick) return;
   const loadingIndicator = document.getElementById('loadingIndicator');
   const loadingText = loadingIndicator?.querySelector('.loading-text');
   if (loadingText) { loadingText.textContent = msg; return; }

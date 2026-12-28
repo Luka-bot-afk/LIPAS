@@ -118,19 +118,6 @@ body {
   margin: 0 !important;
 }
 @keyframes lipas-spin { to { transform: rotate(360deg); } }
-.luna-dots::after {
-  content: "";
-  display: inline-block;
-  width: 1.4em;
-  text-align: left;
-  animation: luna-dots 1.1s steps(4, end) infinite;
-}
-@keyframes luna-dots {
-  0% { content: ""; }
-  25% { content: "."; }
-  50% { content: ".."; }
-  75% { content: "..."; }
-}
 .loading-indicator {
   position: fixed !important;
   inset: auto !important;
@@ -779,7 +766,6 @@ body.lipas-landing { background: var(--void) !important; }
 .horizon-btn,
 .dropdown-trigger,
 .dropdown-content,
-.ask-luna-btn,
 .graph-canvas-container {
   border-radius: 16px !important;
 }
@@ -843,7 +829,6 @@ body.lipas-landing { background: var(--void) !important; }
 .forecast-day:last-child { border-bottom: 0 !important; }
 .horizon-btn,
 .dropdown-trigger,
-.ask-luna-btn,
 .pdf-box button {
   border-radius: 999px !important;
   font-family: var(--font-ui) !important;

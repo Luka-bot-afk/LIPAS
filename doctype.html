@@ -10,10 +10,10 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LIPAS Mercury · Magnetosphere</title>
+    <title>LIPAS · Moon</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles/theme.css">
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/mercury.css">
@@ -390,7 +390,6 @@
         html.lipas-split-embed #mapContainer,
         html.lipas-split-embed .map-container,
         html.lipas-split-embed #moonCesiumEmbed,
-        html.lipas-split-embed .eva-plan-btn,
         html.lipas-split-embed .graph-section,
         html.lipas-split-embed .driver-visuals {
             display: none !important;
@@ -461,9 +460,6 @@
         html.lipas-split-embed .location-header-wrap {
             min-height: 96px;
             background-size: cover !important;
-        }
-        html.lipas-split-embed .metric-buttons {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         }
         .location-header {
             text-align: center;
@@ -1131,28 +1127,6 @@
             margin-bottom: 12px; flex-wrap: wrap;
         }
         .advice-head .advice-title { margin-bottom: 0; }
-        .ask-luna-btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            appearance: none; cursor: pointer;
-            background: rgba(110, 182, 255, 0.08);
-            border: 1px solid rgba(110, 182, 255, 0.35);
-            color: var(--steel, #6eb6ff);
-            font-family: inherit; font-size: 12px; font-weight: 600;
-            letter-spacing: 0.04em; padding: 8px 12px;
-            transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-        }
-        .ask-luna-btn:hover {
-            background: rgba(110, 182, 255, 0.16);
-            border-color: rgba(110, 182, 255, 0.55);
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(47, 111, 173, 0.2);
-        }
-        .ask-luna-btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
-        .ask-luna-moon {
-            width: 18px; height: 18px; flex-shrink: 0;
-            animation: lunaSpin 8s linear infinite;
-        }
-        .ask-luna-btn:hover .ask-luna-moon { animation-duration: 2.5s; }
         @keyframes lunaSpin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -2619,36 +2593,27 @@
                 <div class="location-header-wrap" id="locationHeaderWrap">
                     <div class="location-header" id="locationName">Equatorial reference</div>
                 </div>
-                <div class="cycle-info" id="cycleInfo">Mercury magnetosphere</div>
+                <div class="cycle-info" id="cycleInfo">Lunar conditions</div>
                 <div class="current-conditions" id="currentConditions">Information is loading…</div>
                 <div class="dynamic-alert" id="dynamicAlert">Loading data…</div>
                 <div class="general-accuracy" id="generalAccuracy">General predictions accuracy: --</div>
                 <div class="slider-section" id="slider-section">
                     <div class="slider-title">Next 24 Hours</div>
-                    <div class="slider-sub">Pick a channel, click an hour. Numbers from the live forecast.</div>
+                    <div class="slider-sub">Pick a hazard, then an hour.</div>
                     <div class="metric-buttons" id="metricButtons"></div>
                     <div class="hour-slider-container">
                         <div class="hour-items" id="hourItems"></div>
                     </div>
                     <div class="accuracy-text" id="accuracyText"></div>
                 </div>
-                <div class="eva-now-strip" id="evaNowStrip" aria-live="polite">
-                    <div class="eva-dial">
-                        <div class="eva-dial-inner">
-                            <div class="eva-dial-label" id="evaNowLabel">-</div>
-                            <div class="eva-dial-score" id="evaNowScore">-</div>
-                        </div>
-                    </div>
-                    <div class="eva-now-copy">
-                        <h4 id="evaNowTitle">EVA status (now)</h4>
-                        <p id="evaNowSub">Awaiting site data…</p>
-                        <ul class="eva-now-reasons" id="evaNowReasons"></ul>
-                    </div>
-                    <a class="eva-plan-btn" id="evaPlanBtn" href="mission_planning.html">Open Mission Planner</a>
+                <div class="ops-section" id="eva-windows-section">
+                    <div class="ops-title">EVA windows</div>
+                    <div class="ops-sub" id="evaWindowsSub">Workable stretches in the next 24 hours.</div>
+                    <div class="ops-grid" id="evaWindowsGrid"></div>
                 </div>
                 <div class="map-container" id="mapContainer" style="display: block;">
                     <div class="map-header">
-                        <div class="map-title" id="mapTitle">Mercury magnetosphere</div>
+                        <div class="map-title" id="mapTitle">Lunar map</div>
                     </div>
                 </div>
                 <div class="fact-section">
@@ -2700,7 +2665,7 @@
                         </div>
                         <div class="driver-viz-card">
                             <canvas id="particleMapCanvas" width="640" height="180" aria-label="Particle flux animation"></canvas>
-                            <div class="driver-viz-caption">Solar wind · SEP / proton stream (Sun → Mercury)</div>
+                            <div class="driver-viz-caption">Solar wind · SEP / proton stream (Sun → Moon)</div>
                         </div>
                     </div>
                     <div class="solar-storm-banner" id="solarStormBanner"><strong>Solar quiet.</strong> No major flare or CME drivers indicated for the current site.</div>
@@ -2710,6 +2675,7 @@
                     <div class="ops-sub" id="particleSectionSub">SEP, protons, CME, Kp. Click a card for 24 h trend.</div>
                     <div class="ops-grid" id="particleGrid"></div>
                 </div>
+                <div class="lipas-group">
                 <div class="warnings-title">Hazard board</div>
                 <div class="risk-legend">
                     <div class="legend-item">
@@ -2726,8 +2692,10 @@
                     </div>
                 </div>
                 <div class="warnings-container" id="warningsContainer"></div>
+                </div>
+                <div class="lipas-group">
                 <div class="forecast-title">Multi-day forecast</div>
-                <div class="forecast-header">The 10 most important hazard channels across the selected horizon. Use the buttons to switch 7 / 14 / 30 day views.</div>
+                <div class="forecast-header">Main hazards across the selected horizon.</div>
                 <div class="forecast-horizon-row" id="forecastHorizonRow">
                     <button type="button" class="horizon-btn active" data-days="7">7 days</button>
                     <button type="button" class="horizon-btn" data-days="14">14 days</button>
@@ -2735,27 +2703,14 @@
                     <button type="button" class="horizon-btn" data-days="all" id="btnShowAllForecasts">Show all forecasts</button>
                 </div>
                 <div class="forecast-container" id="forecastContainer"></div>
+                </div>
+                <div class="lipas-group">
                 <div class="advice-head">
                     <div class="advice-title">Suggested Activities</div>
-                    <button type="button" class="ask-luna-btn" id="askLunaAdviceBtn" title="Ask Luna for suggested activities">
-                        <svg class="ask-luna-moon" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <radialGradient id="askLunaGrad" cx="32%" cy="28%" r="70%">
-                                    <stop offset="0%" stop-color="#f2f5fa"/>
-                                    <stop offset="55%" stop-color="#8fa3b8"/>
-                                    <stop offset="100%" stop-color="#3d5270"/>
-                                </radialGradient>
-                            </defs>
-                            <circle cx="32" cy="32" r="28" fill="url(#askLunaGrad)"/>
-                            <circle cx="22" cy="24" r="4" fill="rgba(20,30,45,0.35)"/>
-                            <circle cx="40" cy="38" r="5.5" fill="rgba(20,30,45,0.28)"/>
-                            <circle cx="44" cy="22" r="2.5" fill="rgba(20,30,45,0.3)"/>
-                        </svg>
-                        Ask Luna
-                    </button>
                 </div>
                 <div class="advice-box">
                     <ul class="advice-list" id="adviceList"></ul>
+                </div>
                 </div>
                 <div class="graph-section" id="graph-section">
                     <div class="graph-title">Hazard graph</div>
@@ -2767,9 +2722,9 @@
                                 <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="radiation" checked>Radiation</label>
                                 <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="solar" checked>Solar Activity</label>
                                 <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="temperature" checked>Temperature (°C)</label>
-                                <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="standoff_rm" checked>MP standoff</label>
-                                <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="p_dyn">P_dyn</label>
-                                <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="imf_bz" checked>IMF Bz</label>
+                                <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="dust" checked>Dust</label>
+                                <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="micrometeorites">Impacts</label>
+                                <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="moonquakes">Quakes</label>
                                 <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="illumination">Illumination</label>
                                 <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="sep">SEP flux</label>
                                 <label class="dropdown-item"><input type="checkbox" class="dropdown-checkbox" value="protons">Protons</label>
@@ -2812,12 +2767,14 @@
                     </div>
                     <p class="norm-hint" id="normHint">Normalize on: Y axis is 0 to 1 across picked hazards.</p>
                 </div>
+                <div class="lipas-group">
                 <div class="metrics-title">Current metrics</div>
-                <div class="slider-sub" style="margin-top:-6px;margin-bottom:12px;">Hybrid channels only. Four per row.</div>
+                <div class="slider-sub" style="margin-top:-6px;margin-bottom:12px;">Current values for this site.</div>
                 <div class="metrics-panel" id="metricsPanel"></div>
+                </div>
                 <div class="pdf-box">
                     <div class="pdf-title">Download PDF</div>
-                    <button onclick="downloadPDF()" style="padding: 10px 20px; background: #007aff; border: none; color: white; border-radius: 10px; cursor: pointer; font-size: 16px;">Generate Professional Report</button>
+                    <button onclick="downloadPDF()" style="padding: 10px 20px; background: #007aff; border: none; color: white; border-radius: 10px; cursor: pointer; font-size: 16px;">Generate report</button>
                 </div>
                 <div class="disclaimer-box">
                     <div class="disclaimer-title">Disclaimer</div>
@@ -2833,8 +2790,8 @@
     <div class="modal" id="welcomeModal">
         <div class="modal-content">
             <span class="close" onclick="closeModal()">&times;</span>
-            <div class="modal-title">Welcome to LIPAS Mercury</div>
-            <div class="modal-desc">LIPAS Mercury models solar wind against a small magnetosphere — radiation, heat, IMF clock, and magnetopause standoff from the same 1 AU drivers as lunar LIPAS.</div>
+            <div class="modal-title">Welcome to LIPAS</div>
+            <div class="modal-desc">LIPAS forecasts lunar surface hazards: radiation, heat, dust, solar activity, impacts, and quakes.</div>
         </div>
     </div>
     <div class="modal" id="coordModal">
@@ -3189,7 +3146,11 @@
                         }, hours, { lat, lon });
                     }
                 }catch(e){  }
-                const resp = await fetch(`/api/forecast?lat=${lat}&lon=${lon}&hours=${hours}`);
+                const q = `/api/forecast?lat=${lat}&lon=${lon}&hours=${hours}`;
+                let resp = await fetch(q).catch(() => null);
+                if (!resp || !resp.ok || !(resp.headers.get('content-type') || '').includes('json')) {
+                    resp = await fetch(`https://lipas.netlify.app${q}`, { signal: AbortSignal.timeout(8000) });
+                }
                 if(!resp.ok) throw new Error('bad');
                 return completeForecastPayload(await resp.json(), hours, { lat, lon });
             }catch(e){
@@ -3206,7 +3167,7 @@
                     temperature: t.map((i) => -30 + 90 * Math.sin(((i + lst - 6) / 12) * Math.PI)),
                     micrometeorites: t.map((i) => 1.6 + 0.25 * Math.sin(i / 10)),
                     solar: t.map((i) => 2.5 + 1.2 * Math.sin(i / 14)),
-                    moonquakes: t.map(() => 28),
+                    moonquakes: t.map(() => 1.2),
                 }, hours, { lat: la, lon: lo });
             }
         }
@@ -3500,13 +3461,13 @@
             return den===0?0:(num/den);
         }
         const HAZARD_META = {
-            radiation:       { label: 'Radiation', unit: 'mSv/h', low: 0.12, high: 0.25, origin: 'mercury' },
-            solar:           { label: 'Solar', unit: 'index', low: 20, high: 40, origin: 'mercury' },
-            temperature:     { label: 'Temp', unit: '°C', low: null, high: null, origin: 'mercury' },
+            radiation:       { label: 'Radiation', unit: 'mSv/h', low: 0.095, high: 0.15, origin: 'hybrid' },
+            solar:           { label: 'Solar', unit: 'index', low: 12, high: 20, origin: 'hybrid' },
+            temperature:     { label: 'Temp', unit: '°C', low: null, high: null, origin: 'geometry' },
+            dust:            { label: 'Dust', unit: 'index', low: 1.85, high: 2.4, origin: 'hybrid' },
+            micrometeorites: { label: 'Impacts', unit: '/m²·d', low: 1.95, high: 2.6, origin: 'hybrid' },
+            moonquakes:      { label: 'Quakes', unit: 'M eq.', low: 2.5, high: 4, origin: 'hybrid' },
             illumination:    { label: 'Illum', unit: '%', low: null, high: null, invert: true, origin: 'geometry' },
-            standoff_rm:     { label: 'MP R_ss', unit: 'R_M', low: null, high: null, invert: true, origin: 'magnetosphere' },
-            p_dyn:           { label: 'P_dyn', unit: 'nPa', low: 15, high: 40, origin: 'magnetosphere' },
-            imf_bz:          { label: 'IMF Bz', unit: 'nT', low: null, high: null, origin: 'magnetosphere' },
             sep:             { label: 'SEP', unit: 'idx', low: 2.5, high: 4.5, origin: 'derived' },
             protons:         { label: 'Protons', unit: 'idx', low: 3, high: 6, origin: 'derived' },
             flares:          { label: 'Flares', unit: 'idx', low: 4, high: 7, origin: 'goes_xray' },
@@ -3691,7 +3652,7 @@
             const w = document.getElementById('warningsContainer');
             if (!w) return;
             w.innerHTML = '';
-            const locNow = (typeof LOCS !== 'undefined' && LOCS[window._topoLocIdx | 0]) || {};
+            const locNow = window._lipasPick || (typeof LOCS !== 'undefined' && LOCS[window._topoLocIdx | 0]) || {};
             const isOverview = window.LIPAS_MERCURY
                 ? !!(locNow.overview || locNow.id === 'overview' || /overview/i.test(locNow.name || ''))
                 : (window._topoLocIdx | 0) === 0;
@@ -3798,7 +3759,7 @@
                 cards.push({ lvl, title, text, meta });
             };
             const radLvl = riskLevel('radiation', rad);
-            if (radLvl !== 'go') push(radLvl, 'Global radiation', `Higher dose on sunlit ground (${fmtHazard('radiation', rad)} µSv/h avg).`, 'Whole Moon');
+            if (radLvl !== 'go') push(radLvl, 'Global radiation', `Higher dose on sunlit ground (${fmtHazard('radiation', rad)} mSv/h avg).`, 'Whole Moon');
             const solLvl = riskLevel('solar', solar);
             if (solLvl !== 'go') push(solLvl, 'Solar storms', `Active Sun, proton risk up. Index ${fmtHazard('solar', solar)}.`, 'Disk wide');
             if (riskLevel('dust', dust) !== 'go') push(riskLevel('dust', dust), 'Dust belts', `Elevated dust activity strongest near terminator / mare edges (index ${fmtHazard('dust', dust)}).`, 'Regional');
@@ -3824,14 +3785,14 @@
             const items = [];
             const radLvl = riskLevel('radiation', rad);
             if (radLvl === 'go') {
-                items.push({ lvl: 'go', title: 'EVA ok', text: `Radiation normal at ${site} (${fmtHazard('radiation', rad)} µSv/h).` });
+                items.push({ lvl: 'go', title: 'EVA ok', text: `Radiation normal at ${site} (${fmtHazard('radiation', rad)} mSv/h).` });
             } else if (radLvl === 'caution') {
-                items.push({ lvl: 'caution', title: 'Short EVA', text: `Radiation up (${fmtHazard('radiation', rad)} µSv/h). Don't stay out long.` });
+                items.push({ lvl: 'caution', title: 'Short EVA', text: `Radiation up (${fmtHazard('radiation', rad)} mSv/h). Don't stay out long.` });
             } else {
                 items.push({ lvl: 'nogo', title: 'Hold EVA (radiation)', text: `Dose too high at ${site}. Wait for calmer numbers.` });
             }
             if (riskLevel('solar', solar) !== 'go') {
-                items.push({ lvl: riskLevel('solar', solar), title: 'Watch the Sun', text: `Solar index ${fmtHazard('solar', solar)}. Check mission planner before a long EVA.` });
+                items.push({ lvl: riskLevel('solar', solar), title: 'Watch the Sun', text: `Solar index ${fmtHazard('solar', solar)}. Check the EVA windows before a long EVA.` });
             } else {
                 items.push({ lvl: 'go', title: 'Solar quiet', text: 'No big flare signal right now.' });
             }
@@ -3855,12 +3816,12 @@
                 lvl: 'go',
                 title: 'Next step',
                 action: 'planner',
-                text: `Open Mission Planner with ${site} coordinates to compute a full GO / CAUTION / NO-GO EVA window and PDF report.`,
-                cta: 'Open Mission Planner →'
+                text: `Review the EVA windows for ${site} over the next 24 hours.`,
+                cta: 'See EVA windows →'
             });
             list.innerHTML = items.map((it) => {
                 const action = it.action || (it.lvl === 'nogo' ? 'shelter' : it.title.toLowerCase().includes('eva') ? 'eva' : 'focus');
-                const cta = it.cta || (action === 'planner' ? 'Open Mission Planner →' : action === 'eva' ? 'Scrub EVA window →' : 'Highlight on map →');
+                const cta = it.cta || (action === 'planner' ? 'See EVA windows →' : action === 'eva' ? 'Scrub EVA window →' : 'Highlight on map →');
                 return `<li class="advice-item ${it.lvl}" data-action="${action}" data-title="${it.title.replace(/"/g, '')}" role="button" tabindex="0"><strong>${it.title}</strong>${it.text}<span class="advice-cta">${cta}</span></li>`;
             }).join('');
             list.querySelectorAll('.advice-item').forEach((el) => {
@@ -3907,8 +3868,7 @@
             const title = (el.dataset.title || '').toLowerCase();
             const loc = LOCS[window._topoLocIdx || 0] || LOCS[0];
             if (action === 'planner') {
-                const url = `mission_planning.html?lat=${encodeURIComponent(loc.lat)}&lon=${encodeURIComponent(loc.lon)}&name=${encodeURIComponent(loc.name)}`;
-                window.location.href = url;
+                document.getElementById('eva-windows-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 return;
             }
             let channel = 'radiation';
@@ -3993,7 +3953,7 @@
                   <div class="hazard-dot ${lvl}"></div>
                   <div class="forecast-values">
                     ${top.map((h) => {
-                        const lab = (HAZARD_META[h.key]?.label || h.key).slice(0, 8);
+                        const lab = HAZARD_META[h.key]?.label || (h.key === 'evaRisk' ? 'EVA risk' : h.key);
                         const hc = channelConfidencePct(h.key, data, { plausibility: data.plausibility?.[i] ?? data.plausibility?.[0] });
                         return `<div class="forecast-value" data-haz="${h.key}">${lab}<strong>${fmtHazard(h.key, h.val)}</strong><em class="fv-conf">${hc}%</em></div>`;
                     }).join('')}
@@ -4426,7 +4386,7 @@
                 if (storm === 'red') {
                     banner.innerHTML = `<strong>Solar storm alert.</strong> High proton / flare risk at ${loc?.name || 'this site'}. Hold long EVA and verify storm shelter readiness.`;
                 } else if (storm === 'yellow') {
-                    banner.innerHTML = `<strong>Elevated solar drivers.</strong> Shorten open-field exposure and re-check Mission Planner before multi-hour traverses.`;
+                    banner.innerHTML = `<strong>Elevated solar drivers.</strong> Shorten open-field exposure and re-check the EVA windows before multi-hour traverses.`;
                 } else {
                     banner.innerHTML = `<strong>Solar quiet.</strong> No major flare or CME drivers indicated for ${loc?.name || 'the current site'}.`;
                 }
@@ -4521,14 +4481,14 @@
             ctx.roundRect(10, 10, 210, 92, 12);
             ctx.fill();
             ctx.fillStyle = lightFlux ? '#7a756b' : '#a9b7c7';
-            ctx.font = '600 10px Outfit, system-ui, sans-serif';
+            ctx.font = '600 10px Inter, system-ui, sans-serif';
             ctx.fillText('PARTICLE FLUX', 22, 28);
             ctx.fillStyle = lightFlux ? '#1a1916' : '#eef3f8';
-            ctx.font = '650 14px Outfit, system-ui, sans-serif';
+            ctx.font = '650 14px Inter, system-ui, sans-serif';
             ctx.fillText(`SEP ${fmtHazard('sep', sep)}`, 22, 48);
             ctx.fillText(`Protons ${fmtHazard('protons', protons)}`, 22, 66);
             ctx.fillStyle = lightFlux ? '#7a756b' : '#a9b7c7';
-            ctx.font = '600 10px Outfit, system-ui, sans-serif';
+            ctx.font = '600 10px Inter, system-ui, sans-serif';
             ctx.fillText(`Conf ${conf}% · Sun toward site`, 22, 86);
         }
         function drawSolarMap(solarIndex, storm, nowMs) {
@@ -4651,13 +4611,13 @@
             ctx.roundRect(panelX, 10, narrow ? 8 : Math.max(120, W - panelX - 10), H - 20, 12);
             ctx.fill();
             ctx.fillStyle = lightDisk ? '#7a756b' : '#a9b7c7';
-            ctx.font = '600 10px Outfit, system-ui, sans-serif';
+            ctx.font = '600 10px Inter, system-ui, sans-serif';
             ctx.fillText('SOLAR DISK', panelX + 12, 30);
             ctx.fillStyle = lightDisk ? '#1a1916' : '#eef3f8';
-            ctx.font = '650 16px Outfit, system-ui, sans-serif';
+            ctx.font = '650 16px Inter, system-ui, sans-serif';
             ctx.fillText(`Index ${fmtHazard('solar', solarIndex)}`, panelX + 12, 52);
             ctx.fillStyle = storm === 'red' ? '#e25b5b' : storm === 'yellow' ? '#e0b14a' : '#3ecf8e';
-            ctx.font = '600 11px Outfit, system-ui, sans-serif';
+            ctx.font = '600 11px Inter, system-ui, sans-serif';
             ctx.fillText(storm.toUpperCase() + ' STORM', panelX + 12, 72);
             ctx.fillStyle = lightDisk ? '#7a756b' : '#a9b7c7';
             ctx.fillText(`${nAR} active regions`, panelX + 12, 92);
@@ -4669,7 +4629,7 @@
                 ctx.roundRect(bx, H - 42, 40, 6, 3);
                 ctx.fill();
                 ctx.fillStyle = on ? (lightDisk ? '#1a1916' : '#eef3f8') : (lightDisk ? '#7a756b' : '#8fa3b8');
-                ctx.font = '600 9px Outfit, system-ui, sans-serif';
+                ctx.font = '600 9px Inter, system-ui, sans-serif';
                 ctx.fillText(name, bx, H - 24);
             });
             canvas._solarRegions = regions;
@@ -4690,13 +4650,27 @@
                 });
             }
         }
+        window.addEventListener('message', (e) => {
+            if (e.origin !== location.origin || !e.data || e.data.type !== 'lipas-select') return;
+            const { name, lat, lon } = e.data;
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+            window._lipasPick = { name: String(name || 'Selected point'), lat, lon };
+            let best = 1, bestD = Infinity;
+            LOCS.forEach((l, i) => {
+                if (i === 0) return;
+                const d = Math.hypot(l.lat - lat, l.lon - lon);
+                if (d < bestD) { bestD = d; best = i; }
+            });
+            updateInfoForLocation(best);
+        });
         async function updateInfoForLocation(idx){
             try{
                 showLoading();
                 setActiveLocationItem(idx);
                 window._topoLocIdx = idx;
-                const loc = LOCS[idx] || LOCS[0];
-                document.getElementById('locationName').innerText = LOCS[idx] ? LOCS[idx].name : 'Unknown';
+                const pick = window._lipasPick;
+                const loc = pick ? { ...(LOCS[idx] || LOCS[0]), name: pick.name, lat: pick.lat, lon: pick.lon } : (LOCS[idx] || LOCS[0]);
+                document.getElementById('locationName').innerText = pick ? pick.name : (LOCS[idx] ? LOCS[idx].name : 'Unknown');
                 const hero = document.getElementById('locationHeaderWrap');
                 if (hero && loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
                     const x = ((loc.lon + 180) / 360) * 100;
@@ -4783,6 +4757,9 @@
                         })
                     );
                 }
+                if (window._lipasPick && data.confidence_pct != null) {
+                    document.getElementById('generalAccuracy').innerText = `Forecast confidence ${Math.round(data.confidence_pct)}%`;
+                }
                 _forecastCache = data;
                 window._forecastCache = data;
                 buildMetricButtons();
@@ -4798,7 +4775,7 @@
                 renderSuggestedActivities(data, prediction, loc);
                 renderSolarActivityPanel(data, prediction, loc);
                 renderExtendedOpsPanels(data, prediction, loc);
-                renderEvaNowStrip(data, prediction, loc, idx);
+                renderEvaWindows(data);
                 applyTimelapseFrame(_timelapse.hour || 0, 24);
                 renderExpandedMetrics(data, prediction, loc, currentRadiation, currentTemp, currentDust);
                 await renderGraph();
@@ -4814,10 +4791,10 @@
             mp.innerHTML = '';
             const est = prediction && (prediction.refined_estimate || prediction.fast_estimate);
             const rows = [
-                { key: 'radiation', label: 'Radiation', value: fmtHazard('radiation', est?.radiation ?? currentRadiation), unit: 'µSv/h' },
+                { key: 'radiation', label: 'Radiation', value: fmtHazard('radiation', est?.radiation ?? currentRadiation), unit: 'mSv/h' },
                 { key: 'solar', label: 'Solar', value: fmtHazard('solar', data.solar?.[0] ?? 2.2), unit: 'index' },
                 { key: 'dust', label: 'Dust', value: fmtHazard('dust', est?.dust ?? currentDust), unit: 'index' },
-                { key: 'temperature', label: 'Temperature', value: fmtHazard('temperature', est?.temperature ?? currentTemp), unit: 'K' },
+                { key: 'temperature', label: 'Temperature', value: fmtHazard('temperature', est?.temperature ?? currentTemp), unit: '°C' },
                 { key: 'micrometeorites', label: 'Micrometeoroids', value: fmtHazard('micrometeorites', est?.micrometeorites ?? data.micrometeorites?.[0] ?? 1.6), unit: '/m²·d' },
                 { key: 'moonquakes', label: 'Seismic', value: fmtHazard('moonquakes', est?.moonquakes ?? data.moonquakes?.[0] ?? 1.2), unit: 'M eq.' },
                 { key: 'illumination', label: 'Illumination', value: fmtHazard('illumination', data.illumination?.[0] ?? loc?.illumination ?? 50), unit: '%' },
@@ -4907,77 +4884,63 @@
             if (Math.abs(lat) >= 80) return { level: 'Low-Med', meta: 'High latitude · seasonal shadow pockets' };
             return { level: '-', meta: 'Not a polar PSR target' };
         }
-        function scoreEvaNow(data, prediction, loc) {
-            const est = prediction && (prediction.refined_estimate || prediction.fast_estimate);
-            const rad = Number(est?.radiation ?? data?.radiation?.[0] ?? 0.06);
-            const dust = Number(est?.dust ?? data?.dust?.[0] ?? 1.2);
-            const solar = Number(data?.solar?.[0] ?? 2.2);
-            const temp = Number(est?.temperature ?? data?.temperature?.[0] ?? 200);
-            const mets = Number(est?.micrometeorites ?? data?.micrometeorites?.[0] ?? 1.5);
-            const sep = Number(data?.sep?.[0] ?? solar * 0.4);
-            const evaRisk = Number(data?.evaRisk?.[0] ?? Math.min(100, rad * 180 + dust * 8));
+        function scoreEvaHour(data, i) {
+            const at = (k, d) => scalarAt(data?.[k], i) ?? d;
+            const rad = at('radiation', 0.06);
+            const dust = at('dust', 1.2);
+            const solar = at('solar', 2.2);
+            const temp = at('temperature', 0);
+            const mets = at('micrometeorites', 1.5);
+            const sep = at('sep', 0);
             const reasons = [];
             let penalty = 0;
-            const push = (lvl, text, pts) => { reasons.push({ lvl, text }); penalty += pts; };
-            if (riskLevel('radiation', rad) === 'nogo') push('nogo', 'Radiation critical', 40);
-            else if (riskLevel('radiation', rad) === 'caution') push('caution', 'Radiation elevated', 18);
-            if (riskLevel('sep', sep) !== 'go') push(riskLevel('sep', sep), 'SEP / particle drivers up', 16);
-            if (riskLevel('solar', solar) !== 'go') push(riskLevel('solar', solar), 'Solar storm posture', 14);
-            if (riskLevel('dust', dust) !== 'go') push(riskLevel('dust', dust), 'Dust / terminator stress', 12);
-            if (temp < 100 || temp > 340) push('nogo', 'Thermal extreme', 22);
-            else if (temp < 140 || temp > 300) push('caution', 'Thermal stress', 10);
-            if (riskLevel('micrometeorites', mets) !== 'go') push(riskLevel('micrometeorites', mets), 'Micrometeoroid flux', 8);
-            if (evaRisk >= 55) push('nogo', 'Composite EVA risk high', 20);
-            else if (evaRisk >= 35) push('caution', 'Composite EVA risk moderate', 10);
-            const score = Math.max(0, Math.min(100, Math.round(100 - penalty - evaRisk * 0.25)));
-            const reds = reasons.filter((r) => r.lvl === 'nogo').length;
-            const yellows = reasons.filter((r) => r.lvl === 'caution').length;
-            const status = reds || score < 35 ? 'nogo' : (yellows || score < 62 ? 'caution' : 'go');
-            const label = status === 'go' ? 'GO' : status === 'caution' ? 'CAUTION' : 'NO-GO';
-            return { status, label, score, reasons: reasons.slice(0, 3), site: loc?.name || 'Site' };
+            const check = (key, value, text, pts) => {
+                const lvl = riskLevel(key, value);
+                if (lvl === 'go') return;
+                reasons.push({ lvl, text });
+                penalty += lvl === 'nogo' ? pts * 2 : pts;
+            };
+            check('radiation', rad, 'Radiation', 20);
+            check('sep', sep, 'SEP', 16);
+            check('solar', solar, 'Solar', 14);
+            check('dust', dust, 'Dust', 12);
+            check('micrometeorites', mets, 'Impacts', 8);
+            // Forecast temperature is in °C.
+            if (temp < -170 || temp > 110) { reasons.push({ lvl: 'nogo', text: 'Thermal' }); penalty += 30; }
+            else if (temp < -120 || temp > 80) { reasons.push({ lvl: 'caution', text: 'Thermal' }); penalty += 12; }
+            const score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
+            const status = reasons.some((r) => r.lvl === 'nogo') || score < 35 ? 'nogo' : (reasons.length || score < 62 ? 'caution' : 'go');
+            return { status, score, reasons };
         }
-        function renderEvaNowStrip(data, prediction, loc, idx) {
-            const strip = document.getElementById('evaNowStrip');
-            if (!strip) return;
-            const isOverview = (idx | 0) === 0;
-            if (isOverview) {
-                strip.classList.remove('visible', 'go', 'caution', 'nogo');
-                return;
+        function renderEvaWindows(data) {
+            const grid = document.getElementById('evaWindowsGrid');
+            const sub = document.getElementById('evaWindowsSub');
+            if (!grid || !data) return;
+            const runs = [];
+            for (let i = 0; i < 24; i++) {
+                const h = scoreEvaHour(data, i);
+                const last = runs[runs.length - 1];
+                if (last && last.status === h.status) {
+                    last.end = i + 1;
+                    last.score = Math.min(last.score, h.score);
+                    h.reasons.forEach((r) => last.reasons.add(r.text));
+                } else {
+                    runs.push({ status: h.status, start: i, end: i + 1, score: h.score, reasons: new Set(h.reasons.map((r) => r.text)) });
+                }
             }
-            const scored = scoreEvaNow(data, prediction, loc);
-            strip.className = `eva-now-strip visible ${scored.status}`;
-            void strip.offsetWidth;
-            strip.style.animation = 'none';
-            void strip.offsetWidth;
-            strip.style.animation = '';
-            const lab = document.getElementById('evaNowLabel');
-            const sc = document.getElementById('evaNowScore');
-            const title = document.getElementById('evaNowTitle');
-            const sub = document.getElementById('evaNowSub');
-            const reasons = document.getElementById('evaNowReasons');
-            const btn = document.getElementById('evaPlanBtn');
-            if (lab) lab.textContent = scored.label;
-            if (sc) sc.textContent = `${scored.score}/100`;
-            if (title) title.textContent = `EVA status - ${scored.site}`;
-            if (sub) {
-                sub.textContent = scored.status === 'go'
-                    ? 'Surface window looks workable. Confirm duration and equipment in Mission Planner.'
-                    : scored.status === 'caution'
-                        ? 'Proceed only with shortened EVA and active monitoring.'
-                        : 'Hold open-field EVA until drivers settle - plan contingencies in Mission Planner.';
-            }
-            if (reasons) {
-                reasons.innerHTML = scored.reasons.length
-                    ? scored.reasons.map((r) => `<li>${r.text}</li>`).join('')
-                    : '<li>All core channels nominal</li>';
-            }
-            if (btn) {
-                const lat = loc?.lat ?? 0;
-                const lon = loc?.lon ?? 0;
-                const name = encodeURIComponent(loc?.name || 'Lunar site');
-                btn.href = `mission_planning.html?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&name=${name}`;
-                btn.textContent = 'Open Mission Planner';
-            }
+            const usable = runs.filter((r) => r.status !== 'nogo')
+                .sort((a, b) => (a.status === 'go' ? 0 : 1) - (b.status === 'go' ? 0 : 1) || (b.end - b.start) - (a.end - a.start))
+                .slice(0, 4)
+                .sort((a, b) => a.start - b.start);
+            const shown = usable.length ? usable : runs.slice(0, 1);
+            if (sub) sub.textContent = usable.length
+                ? 'Best stretches in the next 24 hours from this forecast.'
+                : 'No workable EVA window in the next 24 hours.';
+            const label = { go: 'GO', caution: 'CAUTION', nogo: 'NO-GO' };
+            grid.innerHTML = shown.map((r) => {
+                const why = r.reasons.size ? [...r.reasons].join(', ') : 'All core channels nominal';
+                return `<div class="ops-card ${r.status}"><div class="ops-card-label">${label[r.status]} · ${r.end - r.start}h</div><div class="ops-card-value">T+${r.start}h – T+${r.end}h</div><div class="ops-card-meta">${why}</div></div>`;
+            }).join('');
         }
         function renderTerminatorOverview() {
             const sunHost = document.getElementById('termSunChips');
@@ -5320,16 +5283,6 @@
                     closeEvolutionPopup();
                 }
             });
-            document.getElementById('askLunaAdviceBtn')?.addEventListener('click', () => {
-                const loc = LOCS[window._topoLocIdx || 0] || LOCS[0];
-                const site = loc?.name || 'current site';
-                const q = `Suggest activities for ${site} based on LIPAS hazards.`;
-                if (typeof window.askLuna === 'function') {
-                    window.askLuna(q);
-                } else if (typeof window.openLunaAssist === 'function') {
-                    window.openLunaAssist();
-                }
-            });
             document.getElementById('forecastHorizonRow')?.addEventListener('click', async (e) => {
                 const btn = e.target.closest('.horizon-btn');
                 if (!btn) return;
@@ -5391,6 +5344,7 @@
                     });
                     if (best >= 0) idx = best;
                 }
+                if (window._lipasPick) return;
                 if (typeof locations !== 'undefined' && locations.length) {
                     selectLocationByIndex(idx);
                 } else {
@@ -5414,6 +5368,6 @@
     <script src="js/lipas-api.js"></script>
     <script src="backend.js" defer></script>
     <script src="js/sidebar.js?v=2" defer></script>
-    <script src="js/navbar.js?v=30" defer></script>
+    <script src="js/navbar.js?v=31" defer></script>
 </body>
 </html>

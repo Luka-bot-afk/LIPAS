@@ -315,7 +315,7 @@
       ctx.fill();
     }
     ctx.fillStyle = light ? "#5c564c" : "#9ec9b4";
-    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.font = "11px Inter, sans-serif";
     ctx.fillText(String(Math.round(hi * 10) / 10), 6, pad.t + 10);
     ctx.fillText(String(Math.round(lo * 10) / 10), 6, pad.t + h);
   }
@@ -371,7 +371,7 @@
       ctx.fillStyle = "#3ecf8e";
       ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = light ? "#1a1916" : "#e8f6ee";
-      ctx.font = "12px IBM Plex Sans, sans-serif";
+      ctx.font = "12px Inter, sans-serif";
       ctx.fillText(site.name || "", x + 8, y - 6);
     }
   }
