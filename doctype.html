@@ -3068,61 +3068,53 @@
             {name:'South Pole-Aitken Basin', lat:-53.0, lon:158.0, summary:'Very large far-side basin'},
         ];
         window.LOCS = LOCS;
-        function coerceSeries(arr, n, fillFn) {
-            const out = [];
-            for (let i = 0; i < n; i++) {
-                const v = arr && arr[i] != null ? Number(arr[i]) : fillFn(i);
-                out.push(Number.isFinite(v) ? v : fillFn(i));
-            }
-            return out;
+        function liveSeries(arr, n) {
+            if (!Array.isArray(arr) || !arr.length) return [];
+            return arr.slice(0, n).map((v) => Number(v));
         }
         function completeForecastPayload(raw, hours = 48, locHint) {
-            const n = Math.max(24, Number(hours) || 48, (raw.time && raw.time.length) || 0);
-            const time = Array.from({ length: n }, (_, i) => (raw.time && raw.time[i] != null ? raw.time[i] : i));
-            const radiation = coerceSeries(raw.radiation, n, (i) => 0.05 + 0.01 * Math.sin(i / 5));
-            const solar = coerceSeries(raw.solar, n, (i) => 2 + 0.8 * Math.sin(i / 8));
-            const dust = coerceSeries(raw.dust, n, (i) => Math.max(0.2, radiation[i] * 8 + 0.4 * Math.sin(i / 4)));
-            const temperature = coerceSeries(raw.temperature, n, (i) => 180 + 40 * Math.sin(i / 7) + radiation[i] * 80);
-            const micrometeorites = Array.isArray(raw.micrometeorites) ? raw.micrometeorites.slice(0, n).map(Number) : [];
-            const moonquakes = Array.isArray(raw.moonquakes) ? raw.moonquakes.slice(0, n).map(Number) : [];
-            const lat = locHint?.lat ?? 0;
+            raw = raw || {};
+            const n = Math.max((raw.time && raw.time.length) || 0, (raw.radiation && raw.radiation.length) || 0);
+            const time = n ? Array.from({ length: n }, (_, i) => (raw.time && raw.time[i] != null ? raw.time[i] : i)) : [];
             const lon = locHint?.lon ?? 0;
-            const baseIllum = locHint?.illumination != null ? Number(locHint.illumination) : Math.max(5, 55 + Math.cos(lat * Math.PI / 180) * 40);
             const earthLink = raw.earth_link || (Math.abs(lon) <= 95 ? 'Direct' : 'Relay');
+            const illumination = liveSeries(raw.illumination, n || (raw.illumination || []).length);
             const out = {
                 time,
-                radiation,
-                dust,
-                temperature,
-                micrometeorites,
-                solar,
-                moonquakes,
-                illumination: coerceSeries(raw.illumination, n, (i) => Math.max(0, Math.min(100, baseIllum + 12 * Math.sin(i / 12)))),
-                solarOutput: coerceSeries(raw.solarOutput, n, (i) => raw.illumination ? Math.max(0, Math.min(100, Number(raw.illumination[i]) || 0)) : Math.max(0, Math.min(100, baseIllum + 8 * Math.sin(i / 11)))),
-                cos_z: coerceSeries(raw.cos_z, n, (i) => raw.illumination ? Math.max(0, Math.min(1, (Number(raw.illumination[i]) || 0) / 100)) : Math.max(-1, Math.min(1, Math.cos(((i % 24) - 12) / 24 * Math.PI) * Math.cos(lat * Math.PI / 180)))),
-                sep: coerceSeries(raw.sep, n, (i) => Math.max(0.05, solar[i] * 0.25 + radiation[i] * 12)),
-                protons: coerceSeries(raw.protons, n, (i) => Math.max(0.1, radiation[i] * 35 + solar[i] * 0.15)),
-                flares: coerceSeries(raw.flares, n, (i) => Math.max(0.1, solar[i] * 0.45)),
-                cme: coerceSeries(raw.cme, n, (i) => Math.max(0.05, solar[i] * 0.3)),
-                kp: coerceSeries(raw.kp, n, (i) => Math.max(0, Math.min(9, 2 + solar[i] * 0.35 + Math.max(0, radiation[i] - 0.06) * 8))),
-                plausibility: coerceSeries(raw.plausibility, n, (i) => Math.max(0.45, Math.min(0.98, Number(raw.plausibility_now ?? 0.72) - 0.004 * i))),
-                evaRisk: coerceSeries(raw.evaRisk, n, (i) => Math.max(0, Math.min(100, radiation[i] * 220 + dust[i] * 6 + micrometeorites[i] * 5))),
-                storm: coerceSeries(raw.storm, n, (i) => Math.max(0, Math.min(3, Math.round(solar[i] / 4 + (radiation[i] > 0.12 ? 1 : 0))))),
-                comms: coerceSeries(raw.comms, n, () => (earthLink === 'Direct' ? 92 : 48)),
+                radiation: liveSeries(raw.radiation, n),
+                dust: liveSeries(raw.dust, n),
+                temperature: liveSeries(raw.temperature, n),
+                micrometeorites: liveSeries(raw.micrometeorites, n),
+                solar: liveSeries(raw.solar, n),
+                moonquakes: liveSeries(raw.moonquakes, n),
+                illumination,
+                solarOutput: liveSeries(raw.solarOutput, n),
+                cos_z: liveSeries(raw.cos_z, n),
+                sep: liveSeries(raw.sep, n),
+                protons: liveSeries(raw.protons, n),
+                flares: liveSeries(raw.flares, n),
+                cme: liveSeries(raw.cme, n),
+                kp: liveSeries(raw.kp, n),
+                dst: liveSeries(raw.dst, n),
+                f107: liveSeries(raw.f107, n),
+                plausibility: liveSeries(raw.plausibility, n),
+                evaRisk: liveSeries(raw.evaRisk, n),
+                storm: liveSeries(raw.storm, n),
+                comms: liveSeries(raw.comms, n),
                 confidence: raw.confidence || null,
                 confidence_pct: raw.confidence_pct ?? null,
-                confidence_series: Array.isArray(raw.confidence_series) ? raw.confidence_series.slice(0, n) : null,
-                channel_origin: raw.channel_origin || {
-                    radiation: 'hybrid_ml_physics', solar: 'hybrid_ml_physics', dust: 'hybrid_ml_physics',
-                    temperature: 'hybrid_ml_physics', moonquakes: 'hybrid_ml_physics', micrometeorites: 'hybrid_ml_physics',
-                    illumination: 'geometry', solarOutput: 'geometry', cos_z: 'geometry', comms: 'geometry_earth_link',
-                    sep: 'derived_from_core', protons: 'derived_from_core', flares: 'derived_from_core',
-                    cme: 'derived_from_core', kp: 'derived_from_core', storm: 'derived_from_core', evaRisk: 'derived_from_core',
-                },
+                confidence_series: Array.isArray(raw.confidence_series) ? raw.confidence_series.slice(0, n || raw.confidence_series.length) : null,
+                channel_origin: raw.channel_origin || null,
                 earth_link: earthLink,
                 blend_weights: raw.blend_weights || null,
                 gated_fields: raw.gated_fields || [],
             };
+            if (!out.solarOutput.length && illumination.length) {
+                out.solarOutput = illumination.map((v) => Math.max(0, Math.min(100, Number(v) || 0)));
+            }
+            if (!out.cos_z.length && illumination.length) {
+                out.cos_z = illumination.map((v) => Math.max(-1, Math.min(1, (Number(v) || 0) / 100)));
+            }
             if (out.confidence) window._lastConfidence = out.confidence;
             return out;
         }
@@ -3137,10 +3129,10 @@
                         const j = await quick.json();
                         const hourly = (j.radiation_cache && j.radiation_cache.hourly) ? j.radiation_cache.hourly : [];
                         const time = hourly.map(h=>Math.floor((h.timestamp||Date.now())/3600000));
-                        const radiation = hourly.map(h=>h.radiation ?? h.value ?? 0.05);
+                        const radiation = hourly.map(h=>h.radiation ?? h.value).filter((v) => v != null);
                         const hasRealChannels = hourly.length > 0 && hourly[0].dust != null;
-                        const dust = hasRealChannels ? hourly.map(h=>h.dust) : radiation.map(v=>Math.max(0.2, v*0.3));
-                        const temperature = hasRealChannels ? hourly.map(h=>h.temperature) : radiation.map(v=>200 + v*100);
+                        const dust = hasRealChannels ? hourly.map(h=>h.dust) : undefined;
+                        const temperature = hasRealChannels ? hourly.map(h=>h.temperature) : undefined;
                         const micrometeorites = hourly.length && hourly[0].micrometeorites != null ? hourly.map(h=>h.micrometeorites) : undefined;
                         const solar = hasRealChannels ? hourly.map(h=>h.solar) : undefined;
                         const moonquakes = hasRealChannels ? hourly.map(h=>h.moonquakes) : undefined;
@@ -3149,7 +3141,7 @@
                             time, radiation, dust, temperature, micrometeorites, solar, moonquakes,
                             illumination: pick('illumination'), solarOutput: pick('solarOutput'), cos_z: pick('cos_z'),
                             sep: pick('sep'), protons: pick('protons'), flares: pick('flares'), cme: pick('cme'),
-                            kp: pick('kp'), storm: pick('storm'), evaRisk: pick('evaRisk'), comms: pick('comms'),
+                            kp: pick('kp'), dst: pick('dst'), f107: pick('f107'), storm: pick('storm'), evaRisk: pick('evaRisk'), comms: pick('comms'),
                             plausibility: pick('plausibility'),
                             confidence: j.confidence, confidence_pct: j.confidence_pct,
                             confidence_series: j.confidence_series, channel_origin: j.channel_origin,
@@ -3167,18 +3159,7 @@
                 return completeForecastPayload(await resp.json(), hours, { lat, lon });
             }catch(e){
                 console.warn('Forecast fetch failed — select a site when the server is running.', e);
-                const t = Array.from({length:Math.max(hours,48)},(_,i)=>i);
-                const la = Number(lat) || 0;
-                const lo = Number(lon) || 0;
-                const lst = ((new Date().getUTCHours() + lo / 15) % 24 + 24) % 24;
-                const radBase = 0.055 + Math.abs(la) * 0.00015;
-                return completeForecastPayload({
-                    time: t,
-                    radiation: t.map((i) => radBase + 0.012 * Math.sin((i + lst) / 6)),
-                    dust: t.map((i) => 1.2 + 0.35 * Math.sin((i + lst) / 8)),
-                    temperature: t.map((i) => -30 + 90 * Math.sin(((i + lst - 6) / 12) * Math.PI)),
-                    solar: t.map((i) => 2.5 + 1.2 * Math.sin(i / 14)),
-                }, hours, { lat: la, lon: lo });
+                return completeForecastPayload({}, hours, { lat, lon });
             }
         }
         function toggleDropdown(id) {
@@ -3493,6 +3474,16 @@
         window._forecastCache = null;
         let _activeHourMetric = 'radiation';
         let _forecastDays = 7;
+        const SURFACE_HAZARD_KEYS = ['moonquakes', 'dust', 'temperature', 'illumination', 'solarOutput', 'cos_z', 'evaRisk', 'micrometeorites', 'comms'];
+        function isOrbitalPick(pick) {
+            return !!(pick && (pick.space || (pick.craft && Number(pick.altKm) > 5)));
+        }
+        function stripSurfaceHazards(data) {
+            if (!data) return data;
+            const out = { ...data };
+            SURFACE_HAZARD_KEYS.forEach((key) => { delete out[key]; });
+            return out;
+        }
         let _timelapse = { hour: 0, playing: false, speed: 1, raf: null, last: 0 };
         window._timelapseHour = 0;
         function riskLevel(key, value) {
@@ -3573,7 +3564,9 @@
             const host = document.getElementById('metricButtons');
             if (!host) return;
             host.innerHTML = '';
+            const hideSurface = isOrbitalPick(window._lipasPick);
             HOUR_CHANNEL_KEYS.forEach((key) => {
+                if (hideSurface && SURFACE_HAZARD_KEYS.includes(key)) return;
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'metric-button' + (key === _activeHourMetric ? ' active' : '');
@@ -3702,13 +3695,13 @@
             const est = prediction && (prediction.refined_estimate || prediction.fast_estimate);
             const vals = {
                 radiation: est ? est.radiation : (data.radiation && data.radiation[0]),
-                solar: (data.solar && data.solar[0]) ?? 2.2,
+                solar: (data.solar && data.solar[0]),
                 dust: est ? est.dust : (data.dust && data.dust[0]),
                 temperature: est ? est.temperature : (data.temperature && data.temperature[0]),
                 micrometeorites: est ? est.micrometeorites : (data.micrometeorites && data.micrometeorites[0]),
                 moonquakes: est ? est.moonquakes : (data.moonquakes && data.moonquakes[0]),
             };
-            const site = (LOCS[window._topoLocIdx || 0] || {}).name || 'this site';
+            const site = window._lipasPick?.name || (LOCS[window._topoLocIdx || 0] || {}).name || 'this site';
             const causeHints = {
                 radiation: (v, lvl) => lvl === 'go'
                     ? `Radiation nominal at ${site} (${fmtHazard('radiation', v)} µSv/h).`
@@ -3732,12 +3725,15 @@
                     ? `Seismic background quiet (${fmtHazard('moonquakes', v)} M eq.).`
                     : `Elevated seismic activity from deep moonquakes - ${fmtHazard('moonquakes', v)} M eq.`,
             };
+            const hideSurface = isOrbitalPick(window._lipasPick);
             const ranked = Object.keys(vals).map((key) => {
                 const v = vals[key];
+                if (hideSurface && SURFACE_HAZARD_KEYS.includes(key)) return null;
+                if (v == null || !Number.isFinite(Number(v))) return null;
                 const lvl = riskLevel(key, v);
                 const score = lvl === 'nogo' ? 3 : lvl === 'caution' ? 2 : 0;
                 return { key, v, lvl, score };
-            }).filter((r) => r.score > 0)
+            }).filter((r) => r && r.score > 0)
               .sort((a, b) => b.score - a.score)
               .slice(0, 6);
             if (!ranked.length) {
@@ -3760,10 +3756,10 @@
         }
         function buildOverviewHazardCards(data, prediction) {
             const est = prediction && (prediction.refined_estimate || prediction.fast_estimate);
-            const rad = Number(est?.radiation ?? data?.radiation?.[0] ?? 0.06);
-            const solar = Number(data?.solar?.[0] ?? 2.2);
-            const dust = Number(est?.dust ?? data?.dust?.[0] ?? 1.2);
-            const temp = Number(est?.temperature ?? data?.temperature?.[0] ?? 200);
+            const rad = Number(est?.radiation ?? data?.radiation?.[0]);
+            const solar = Number(data?.solar?.[0]);
+            const dust = Number(est?.dust ?? data?.dust?.[0]);
+            const temp = Number(est?.temperature ?? data?.temperature?.[0]);
             const cards = [];
             const push = (lvl, title, text, meta) => {
                 if (cards.length >= 6) return;
@@ -3786,44 +3782,47 @@
             const list = document.getElementById('adviceList');
             if (!list) return;
             const est = prediction && (prediction.refined_estimate || prediction.fast_estimate);
-            const rad = Number(est ? est.radiation : (data?.radiation?.[0] ?? 0.06));
-            const dust = Number(est ? est.dust : (data?.dust?.[0] ?? 1.2));
-            const temp = Number(est ? est.temperature : (data?.temperature?.[0] ?? 214));
+            const orbital = isOrbitalPick(window._lipasPick);
+            const rad = Number(orbital ? data?.radiation?.[0] : (est ? est.radiation : data?.radiation?.[0]));
+            const dust = Number(est ? est.dust : data?.dust?.[0]);
+            const temp = Number(est ? est.temperature : data?.temperature?.[0]);
             const mets = Number(data?.micrometeorites?.[0]);
-            const solar = Number(data?.solar?.[0] ?? 2.2);
+            const solar = Number(orbital ? data?.solar?.[0] : data?.solar?.[0]);
             const quakes = Number(data?.moonquakes?.[0]);
             const site = loc?.name || 'this site';
             const items = [];
             const radLvl = riskLevel('radiation', rad);
-            if (radLvl === 'go') {
+            if (!Number.isFinite(rad)) {
+                /* No live radiation value to advise from. */
+            } else if (radLvl === 'go') {
                 items.push({ lvl: 'go', title: 'EVA ok', text: `Radiation normal at ${site} (${fmtHazard('radiation', rad)} mSv/h).` });
             } else if (radLvl === 'caution') {
                 items.push({ lvl: 'caution', title: 'Short EVA', text: `Radiation up (${fmtHazard('radiation', rad)} mSv/h). Don't stay out long.` });
             } else {
                 items.push({ lvl: 'nogo', title: 'Hold EVA (radiation)', text: `Dose too high at ${site}. Wait for calmer numbers.` });
             }
-            if (riskLevel('solar', solar) !== 'go') {
+            if (Number.isFinite(solar) && riskLevel('solar', solar) !== 'go') {
                 items.push({ lvl: riskLevel('solar', solar), title: 'Watch the Sun', text: `Solar index ${fmtHazard('solar', solar)}. Check the EVA windows before a long EVA.` });
-            } else {
+            } else if (Number.isFinite(solar)) {
                 items.push({ lvl: 'go', title: 'Solar quiet', text: 'No big flare signal right now.' });
             }
-            if (temp > 80 || temp < -80) {
+            if (!orbital && temp > 80 || !orbital && temp < -80) {
                 items.push({ lvl: 'caution', title: 'Thermal pacing', text: `Surface temp ~${fmtHazard('temperature', temp)} °C. Stage radiator checks and limit suit thermal load between waypoints.` });
-            } else {
+            } else if (!orbital) {
                 items.push({ lvl: 'go', title: 'Thermal band OK', text: `Temperature ~${fmtHazard('temperature', temp)} °C is workable for rover traverse and habitat logistics.` });
             }
-            if (riskLevel('dust', dust) !== 'go') {
+            if (!orbital && riskLevel('dust', dust) !== 'go') {
                 items.push({ lvl: riskLevel('dust', dust), title: 'Dust mitigation', text: `Dust index ${fmtHazard('dust', dust)}. Prefer sealed sample transfers; wipe seals before repress.` });
             }
-            if (Number.isFinite(mets) && riskLevel('micrometeorites', mets) !== 'go') {
+            if (!orbital && Number.isFinite(mets) && riskLevel('micrometeorites', mets) !== 'go') {
                 items.push({ lvl: riskLevel('micrometeorites', mets), title: 'Hardened posture', text: `Micrometeoroid flux elevated (${fmtHazard('micrometeorites', mets)} /m²·d). Keep long EVA under canopy/rover cover when possible.` });
             }
-            if (Number.isFinite(quakes) && riskLevel('moonquakes', quakes) === 'go') {
+            if (!orbital && Number.isFinite(quakes) && riskLevel('moonquakes', quakes) === 'go') {
                 items.push({ lvl: 'go', title: 'Seismic background', text: `Quake channel quiet (${fmtHazard('moonquakes', quakes)} M eq.). Precision instrument deploy is low risk.` });
-            } else if (Number.isFinite(quakes)) {
+            } else if (!orbital && Number.isFinite(quakes)) {
                 items.push({ lvl: riskLevel('moonquakes', quakes), title: 'Seismic caution', text: `Elevated seismic activity. Postpone delicate alignment work and re-check habitat mounts.` });
             }
-            items.push({
+            if (!orbital) items.push({
                 lvl: 'go',
                 title: 'Next step',
                 action: 'planner',
@@ -3910,18 +3909,32 @@
             highlightHazardOnMap(channel);
         }
         window.applySuggestion = applySuggestion;
+        function bindForecastScroll(fc) {
+            if (!fc || fc.dataset.scrollBound) return;
+            fc.dataset.scrollBound = '1';
+            fc.addEventListener('wheel', (ev) => {
+                if (fc.scrollWidth <= fc.clientWidth + 1) return;
+                const delta = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+                if (!delta) return;
+                fc.scrollLeft += delta;
+                ev.preventDefault();
+            }, { passive: false });
+        }
         function renderForecastList(data) {
             const fc = document.getElementById('forecastContainer');
             if (!fc || !data) return;
+            bindForecastScroll(fc);
             fc.innerHTML = '';
-            const len = (data.time || []).length || 48;
+            const len = (data.time || []).length || (data.radiation || []).length;
+            if (!len) return;
             const wantDays = (_forecastDays === 'all' || _forecastDays > 20) ? 30 : Math.max(1, Number(_forecastDays) || 7);
             const hoursPerDay = Math.max(1, Math.floor(len / wantDays));
             const count = Math.min(wantDays, Math.max(1, Math.ceil(len / hoursPerDay)));
+            const hideSurface = isOrbitalPick(window._lipasPick);
             const CANDIDATE_KEYS = [
                 'radiation', 'solar', 'dust', 'temperature', 'micrometeorites', 'moonquakes',
                 'kp', 'sep', 'cme', 'evaRisk', 'protons', 'flares', 'storm', 'illumination', 'comms'
-            ];
+            ].filter((key) => !(hideSurface && SURFACE_HAZARD_KEYS.includes(key)));
             const rankScore = (key, val) => {
                 const lvl = riskLevel(key, val);
                 const base = lvl === 'nogo' ? 300 : lvl === 'caution' ? 160 : 40;
@@ -3950,9 +3963,10 @@
                     .filter(Boolean)
                     .slice(0, 3);
                 if (!top.length) top.push(...scored.slice(0, 3));
-                if (!top.length) {
-                    top.push({ key: 'radiation', val: data.radiation?.[i] ?? 0, score: 1 });
+                if (!top.length && data.radiation?.[i] != null) {
+                    top.push({ key: 'radiation', val: data.radiation[i], score: 1 });
                 }
+                if (!top.length) continue;
                 const lead = top[0];
                 const lvl = lead ? riskLevel(lead.key, lead.val) : 'go';
                 const dayConf = channelConfidencePct(lead?.key || 'plausibility', data, { plausibility: data.plausibility?.[i] ?? data.plausibility?.[0] });
@@ -4007,9 +4021,11 @@
             }
         }
         async function ensureForecastHorizon(days) {
-            const loc = LOCS[window._topoLocIdx || 0] || LOCS[0];
+            const pick = window._lipasPick;
+            const loc = pick || LOCS[window._topoLocIdx || 0] || LOCS[0];
             const hours = days >= 30 ? 720 : days >= 14 ? 336 : 168;
-            const data = await fetchForecast(loc.lat, loc.lon, hours);
+            let data = await fetchForecast(loc.lat, loc.lon, hours);
+            if (isOrbitalPick(pick)) data = stripSurfaceHazards(data);
             _forecastCache = data;
             window._forecastCache = data;
             renderForecastList(data);
@@ -4346,7 +4362,7 @@
         }
         function renderSolarActivityPanel(data, prediction, loc) {
             const hi = window.LIPAS_MERCURY ? (Number(window._timelapseHour ?? 0) || 0) : 0;
-            const solar = Number(data?.solar?.[hi] ?? data?.solar?.[0] ?? prediction?.refined_estimate?.solar ?? 2.2);
+            const solar = Number(data?.solar?.[hi] ?? data?.solar?.[0] ?? prediction?.refined_estimate?.solar);
             const kpVal = Number(data?.kp?.[hi] ?? data?.kp?.[0] ?? NaN);
             let storm = 'green';
             if (typeof analyzeSpaceWeather === 'function' && typeof realTimeData !== 'undefined' && !window.LIPAS_MERCURY) {
@@ -4737,8 +4753,13 @@
             if (sameCraft) {
                 const moved = Math.hypot((prev.lat || 0) - lat, (prev.lon || 0) - lon);
                 const age = Date.now() - (window._lipasFollowAt || 0);
-                const alt = Number(e.data.altKm) || 0;
-                document.getElementById('cycleInfo').innerText = alt > 5 ? `Altitude ${Math.round(alt)} km` : `Lat: ${lat.toFixed(2)}°  Lon: ${lon.toFixed(2)}°`;
+                const alt = Number(e.data.altKm) || Number(prev.altKm) || 0;
+                if (alt > 5) window._lipasPick.altKm = alt;
+                const cycle = (window._lipasPick.altKm || 0) > 5
+                    ? `Altitude ${Math.round(window._lipasPick.altKm)} km`
+                    : `Lat: ${lat.toFixed(2)}°  Lon: ${lon.toFixed(2)}°`;
+                window._forecastCycle = cycle;
+                document.getElementById('cycleInfo').innerText = cycle;
                 if (moved < 1.2 && age < 8000) return;
             }
             window._lipasFollowAt = Date.now();
@@ -4767,60 +4788,45 @@
                     }
                 }
                 initTopoMap(idx, { name: loc.name, lat: loc.lat, lon: loc.lon, type: LOC_TYPES[idx] || 'highland' });
+                const orbitalView = isOrbitalPick(pick);
                 if (!(document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY)) {
-                    document.getElementById('cycleInfo').innerText = (idx === 0)
+                    document.getElementById('cycleInfo').innerText = orbitalView
+                        ? (pick.altKm ? `Altitude ${Math.round(pick.altKm)} km` : 'Space point')
+                        : (idx === 0)
                         ? 'Global lunar conditions · full-disk map · best vs worst sites'
                         : `Lat: ${loc.lat.toFixed(2)}°  Lon: ${loc.lon.toFixed(2)}°`;
                 }
-                if (pick?.space || (pick?.craft && Number(pick.altKm) > 5)) {
-                    const orbital = !!pick.craft;
-                    const note = document.getElementById('currentConditions');
-                    if (note) note.textContent = orbital
-                        ? 'Orbital craft. Moon surface hazards, including moonquakes, are not shown.'
-                        : 'Space point. Moon surface hazards, including moonquakes, are not shown.';
-                    document.getElementById('cycleInfo').innerText = pick.altKm ? `Altitude ${Math.round(pick.altKm)} km` : 'Space point';
-                    const alert = document.getElementById('dynamicAlert');
-                    if (alert) alert.textContent = '';
-                    ['slider-section', 'eva-windows-section', 'illumination-section', 'particle-section', 'solar-section', 'terminator-section', 'nearfar-section', 'graph-section'].forEach((id) => {
-                        const el = document.getElementById(id);
-                        if (el) el.style.display = 'none';
-                    });
-                    const accuracy = document.getElementById('generalAccuracy');
-                    if (accuracy) accuracy.textContent = '';
-                    document.querySelectorAll('.lipas-group').forEach((el) => { el.style.display = 'none'; });
-                    const metrics = document.getElementById('metricsPanel');
-                    if (metrics) metrics.innerHTML = '';
-                    const warnings = document.getElementById('warningsContainer');
-                    if (warnings) warnings.innerHTML = '';
-                    const forecast = document.getElementById('forecastContainer');
-                    if (forecast) forecast.innerHTML = '';
-                    hideLoading();
-                    return;
-                }
                 document.querySelectorAll('.lipas-group').forEach((el) => { el.style.display = ''; });
-                ['slider-section', 'eva-windows-section', 'illumination-section', 'particle-section', 'solar-section', 'terminator-section', 'nearfar-section', 'graph-section'].forEach((id) => {
+                ['slider-section', 'particle-section', 'solar-section', 'graph-section'].forEach((id) => {
                     const el = document.getElementById(id);
                     if (el) el.style.display = '';
                 });
+                ['eva-windows-section', 'illumination-section', 'terminator-section', 'nearfar-section'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.style.display = orbitalView ? 'none' : '';
+                });
+                if (orbitalView && SURFACE_HAZARD_KEYS.includes(_activeHourMetric)) _activeHourMetric = 'radiation';
                 const horizonHours = (_forecastDays === 'all' || Number(_forecastDays) >= 30) ? 720 : Number(_forecastDays) >= 14 ? 336 : 168;
-                const data = await fetchForecast(loc.lat, loc.lon, horizonHours);
-                const currentRadiation = scalarAt(data.radiation, 0) ?? 0.057;
-                const currentTemp = scalarAt(data.temperature, 0) ?? 120.0;
-                const currentDust = scalarAt(data.dust, 0) ?? 0.5;
+                let data = await fetchForecast(loc.lat, loc.lon, horizonHours);
+                if (orbitalView) data = stripSurfaceHazards(data);
+                const currentRadiation = scalarAt(data.radiation, 0);
+                const currentTemp = scalarAt(data.temperature, 0);
+                const currentDust = scalarAt(data.dust, 0);
                 const inputs = [
-                    scalarAt(data.solar, 0) ?? 5.0,
+                    scalarAt(data.solar, 0),
                     currentRadiation,
                     currentTemp,
-                    scalarAt(data.moonquakes, 0) ?? 2.0,
-                    scalarAt(data.micrometeorites, 0) ?? 1.6,
+                    scalarAt(data.moonquakes, 0),
+                    scalarAt(data.micrometeorites, 0),
                     currentDust,
                 ];
                 let prediction = null;
-                if(typeof window.serverPredict === 'function'){
+                const canPredict = inputs.every((v) => v != null && Number.isFinite(Number(v)));
+                if (!orbitalView && canPredict && typeof window.serverPredict === 'function'){
                     try{ prediction = await window.serverPredict({input: inputs, lat: loc.lat, lon: loc.lon, local_time: new Date().getUTCHours()}); }
                     catch(e){ console.warn('serverPredict failed', e); }
                 }
-                if(!prediction){
+                if(!orbitalView && canPredict && !prediction){
                     try{
                         const resp = await fetch('/predict', {
                             method: 'POST',
@@ -4831,7 +4837,6 @@
                     }catch(e){ console.warn('predict endpoint unavailable', e); }
                 }
                 if (seq !== _infoSeq) return;
-                if (window._lipasPick && (window._lipasPick.space || (window._lipasPick.craft && Number(window._lipasPick.altKm) > 5))) return;
                 updateHazardDataFromPrediction(idx, loc, data, prediction);
                 if (prediction?.confidence) window._lastConfidence = prediction.confidence;
                 if (window.LIPAS_MERCURY) {
@@ -4883,7 +4888,17 @@
                 window._forecastCache = data;
                 window._forecastCycle = null;
                 const illumNow = scalarAt(data.illumination, 0);
-                if (illumNow != null && !window.LIPAS_MERCURY && (idx !== 0 || pick)) {
+                if (orbitalView) {
+                    const rad = scalarAt(data.radiation, 0);
+                    const note = pick.craft
+                        ? 'Orbital craft. Moon surface hazards, including moonquakes, are not shown.'
+                        : 'Space point. Moon surface hazards, including moonquakes, are not shown.';
+                    setCurrentConditions(rad == null ? note : `Radiation: ${Number(rad).toFixed(4)} mSv/h. ${note}`);
+                    window._forecastCycle = pick.altKm ? `Altitude ${Math.round(pick.altKm)} km` : 'Space point';
+                    document.getElementById('cycleInfo').innerText = window._forecastCycle;
+                    const alert = document.getElementById('dynamicAlert');
+                    if (alert) alert.textContent = '';
+                } else if (illumNow != null && !window.LIPAS_MERCURY && (idx !== 0 || pick)) {
                     const phase = typeof getLunarPhase === 'function' ? getLunarPhase() : 'Lunar phase';
                     window._forecastCycle = `${phase} · ${Math.round(illumNow)}% illumination`;
                     document.getElementById('cycleInfo').innerText = window._forecastCycle;
@@ -4917,33 +4932,36 @@
             mp.innerHTML = '';
             const est = prediction && (prediction.refined_estimate || prediction.fast_estimate);
             const rows = [
-                { key: 'radiation', label: 'Radiation', value: fmtHazard('radiation', est?.radiation ?? currentRadiation), unit: 'mSv/h' },
-                { key: 'solar', label: 'Solar', value: fmtHazard('solar', data.solar?.[0] ?? 2.2), unit: 'index' },
-                { key: 'dust', label: 'Dust', value: fmtHazard('dust', est?.dust ?? currentDust), unit: 'index' },
-                { key: 'temperature', label: 'Temperature', value: fmtHazard('temperature', est?.temperature ?? currentTemp), unit: '°C' },
+                { key: 'radiation', label: 'Radiation', value: (est?.radiation ?? currentRadiation) == null ? '—' : fmtHazard('radiation', est?.radiation ?? currentRadiation), unit: 'mSv/h' },
+                { key: 'solar', label: 'Solar', value: data.solar?.[0] == null ? '—' : fmtHazard('solar', data.solar[0]), unit: 'index' },
+                { key: 'dust', label: 'Dust', value: (est?.dust ?? currentDust) == null ? '—' : fmtHazard('dust', est?.dust ?? currentDust), unit: 'index' },
+                { key: 'temperature', label: 'Temperature', value: (est?.temperature ?? currentTemp) == null ? '—' : fmtHazard('temperature', est?.temperature ?? currentTemp), unit: '°C' },
                 { key: 'micrometeorites', label: 'Micrometeoroids', value: data.micrometeorites?.[0] == null ? '—' : fmtHazard('micrometeorites', data.micrometeorites[0]), unit: '/m²·d' },
                 { key: 'moonquakes', label: 'Seismic', value: data.moonquakes?.[0] == null ? '—' : fmtHazard('moonquakes', data.moonquakes[0]), unit: 'M eq.' },
-                { key: 'illumination', label: 'Illumination', value: fmtHazard('illumination', data.illumination?.[0] ?? loc?.illumination ?? 50), unit: '%' },
+                { key: 'illumination', label: 'Illumination', value: data.illumination?.[0] == null ? '—' : fmtHazard('illumination', data.illumination[0]), unit: '%' },
                 { key: 'sep', label: 'SEP flux', value: fmtHazard('sep', data.sep?.[0]), unit: 'idx' },
                 { key: 'protons', label: 'Protons', value: fmtHazard('protons', data.protons?.[0]), unit: 'idx' },
                 { key: 'flares', label: 'Flare index', value: fmtHazard('flares', data.flares?.[0]), unit: 'idx' },
                 { key: 'cme', label: 'CME risk', value: fmtHazard('cme', data.cme?.[0]), unit: 'idx' },
                 { key: 'kp', label: 'Kp index', value: fmtHazard('kp', data.kp?.[0]), unit: '' },
                 { key: 'storm', label: 'Storm lvl', value: fmtHazard('storm', data.storm?.[0]), unit: '0-3' },
-                { key: 'evaRisk', label: 'EVA risk', value: fmtHazard('evaRisk', data.evaRisk?.[0] ?? Math.max(0, Math.min(100, Number(est?.radiation ?? currentRadiation ?? 0.06) * 180 + Number(est?.dust ?? currentDust ?? 1.2) * 8))), unit: '%' },
+                { key: 'evaRisk', label: 'EVA risk', value: data.evaRisk?.[0] == null ? '—' : fmtHazard('evaRisk', data.evaRisk[0]), unit: '%' },
                 { key: 'comms', label: 'Comms', value: fmtHazard('comms', data.comms?.[0]), unit: '%' },
-                { key: 'solarOutput', label: 'Solar power', value: fmtHazard('solarOutput', data.solarOutput?.[0] ?? data.illumination?.[0] ?? loc?.illumination ?? 50), unit: '%' },
+                { key: 'solarOutput', label: 'Solar power', value: (data.solarOutput?.[0] ?? data.illumination?.[0]) == null ? '—' : fmtHazard('solarOutput', data.solarOutput?.[0] ?? data.illumination?.[0]), unit: '%' },
                 { key: 'temperature', label: 'Thermal stress', value: (() => {
-                    const t = Number(est?.temperature ?? currentTemp ?? data.temperature?.[0] ?? 200);
-                    const stress = Math.min(100, Math.round(Math.abs(t - 250) / 1.6));
-                    return String(stress);
+                    const t = Number(est?.temperature ?? currentTemp ?? data.temperature?.[0]);
+                    const stress = Number.isFinite(t) ? Math.min(100, Math.round(Math.abs(t - 250) / 1.6)) : NaN;
+                    return Number.isFinite(stress) ? String(stress) : '—';
                 })(), unit: 'idx', lvl: (() => {
-                    const t = Number(est?.temperature ?? currentTemp ?? data.temperature?.[0] ?? 200);
+                    const t = Number(est?.temperature ?? currentTemp ?? data.temperature?.[0]);
+                    if (!Number.isFinite(t)) return 'go';
                     const stress = Math.min(100, Math.round(Math.abs(t - 250) / 1.6));
                     return stress >= 70 ? 'nogo' : stress >= 40 ? 'caution' : 'go';
                 })() },
             ];
+            const hideSurface = isOrbitalPick(window._lipasPick);
             rows.forEach((m) => {
+                if (hideSurface && (SURFACE_HAZARD_KEYS.includes(m.key) || m.label === 'Thermal stress')) return;
                 const lvl = m.lvl || (m.key ? riskLevel(m.key, Number(String(m.value).replace(/[^\d.\-]/g, ''))) : 'go');
                 const box = document.createElement('div');
                 box.className = `metric-box ${lvl}`;
@@ -5247,7 +5265,7 @@
             const illum = data.illumination?.[0] ?? loc?.illumination ?? siteIlluminationNow(loc.lat, loc.lon).illumination;
             const solOut = data.solarOutput?.[0] ?? loc?.solarOutput ?? illum;
             const cosz = data.cos_z?.[0] ?? loc?.cos_z ?? siteIlluminationNow(loc.lat, loc.lon).cos_z;
-            const temp = data.temperature?.[0] ?? 200;
+            const temp = data.temperature?.[0];
             const link = earthLinkCard(loc);
             const polar = isPolarLat(loc?.lat);
             if (polar) {
@@ -5280,9 +5298,9 @@
         }
         function renderOverviewRankings(host, data, prediction) {
             if (!host) return;
-            const rad = Number(prediction?.refined_estimate?.radiation ?? data?.radiation?.[0] ?? 0.06);
-            const solar = Number(data?.solar?.[0] ?? 2.2);
-            const dust = Number(prediction?.refined_estimate?.dust ?? data?.dust?.[0] ?? 1.2);
+            const rad = Number(prediction?.refined_estimate?.radiation ?? data?.radiation?.[0]);
+            const solar = Number(data?.solar?.[0]);
+            const dust = Number(prediction?.refined_estimate?.dust ?? data?.dust?.[0]);
             const scored = LOCS.slice(1).map((loc, i) => {
                 const absLat = Math.abs(loc.lat || 0);
                 const thermal = Math.max(0, 1 - absLat / 90) * 0.35;

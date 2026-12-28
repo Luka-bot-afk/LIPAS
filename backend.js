@@ -1913,7 +1913,11 @@ function updateMainPanel() {
   if (cycleEl) {
     if (document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY) {
     } else {
-      cycleEl.textContent = window._forecastCycle || `${getLunarPhase()} · ${loc.illumination}% illumination`;
+      const pick = window._lipasPick;
+      const orbital = !!(pick && (pick.space || (pick.craft && Number(pick.altKm) > 5)));
+      cycleEl.textContent = orbital
+        ? (pick.altKm ? `Altitude ${Math.round(pick.altKm)} km` : 'Space point')
+        : (window._forecastCycle || `${getLunarPhase()} · ${loc.illumination}% illumination`);
     }
   }
   document.title = `L.I.P.A.S. - ${loc.name}`;
@@ -2084,7 +2088,11 @@ function updateAdvice() {
   if(!currentLocation) return;
   if (typeof window.renderSuggestedActivities === 'function' && typeof window._forecastCache !== 'undefined') {
     try {
-      window.renderSuggestedActivities(window._forecastCache, null, currentLocation);
+      const pick = window._lipasPick;
+      const loc = pick
+        ? { ...(currentLocation || {}), name: pick.name, lat: pick.lat, lon: pick.lon }
+        : currentLocation;
+      window.renderSuggestedActivities(window._forecastCache, null, loc);
       return;
     } catch (e) {  }
   }

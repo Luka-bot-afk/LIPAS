@@ -111,15 +111,27 @@ html body #mainContent :is(.ops-grid, .metrics-panel, .solar-metrics, .warnings-
 html body #mainContent .ops-card-value { font-size: 15px !important; }
 html body #mainContent .solar-card-value { font-size: 16px !important; }
 html body #mainContent :is(.ops-card-conf, .solar-card-conf) { display: none !important; }
+html body #mainContent .lipas-group {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
 html body #mainContent .forecast-container {
   display: flex !important;
   flex-direction: row !important;
   gap: 8px !important;
   margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
   max-height: none !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
-  padding: 4px 0 8px !important;
+  padding: 4px 0 10px !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180, 200, 220, 0.55) transparent;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
 html body #mainContent .forecast-day {
   display: flex !important;
