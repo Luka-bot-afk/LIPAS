@@ -9,7 +9,9 @@ export type LunarMover = {
   name: string
   kind: CraftKind
   /** JPL Horizons spacecraft id. Positions come from that ephemeris. */
-  horizonsId: string
+  horizonsId?: string
+  /** Fixed surface coordinate for rovers and landing sites. */
+  site?: { lat: number; lon: number }
   image?: string
 }
 
@@ -25,17 +27,41 @@ export const LUNAR_MOVERS: LunarMover[] = [
   { id: 'artemis-p2', name: 'THEMIS-C (ARTEMIS P2)', kind: 'satellite', horizonsId: '-193' },
 ]
 
-/** Craft considered earlier that Horizons cannot place around the Moon right now. */
+const rover = (id: string, name: string, lat: number, lon: number, image?: string): LunarMover => ({ id, name, kind: 'rover', site: { lat, lon }, image })
+const lander = (id: string, name: string, lat: number, lon: number): LunarMover => ({ id, name, kind: 'lander', site: { lat, lon } })
+
+/**
+ * Stationary rovers and landing sites at published coordinates (LIPAS catalogue and NASA NSSDCA).
+ * Yutu-2, Pragyan and the Apollo 17 LRV sit at their mission's landing coordinate.
+ */
+export const SURFACE_CRAFT: LunarMover[] = [
+  rover('yutu-2', "Yutu-2 (Chang'e-4)", -45.4446, 177.5991, 'craft/yutu-2.jpg'),
+  rover('pragyan', 'Pragyan (Chandrayaan-3)', -69.373, 32.319, 'craft/pragyan.jpg'),
+  rover('apollo17-lrv', 'Apollo 17 LRV', 20.1908, 30.77168, 'craft/apollo17-lrv.jpg'),
+  rover('lunokhod-1', 'Lunokhod 1 (Luna 17)', 38.315, -35.0081),
+  rover('lunokhod-2', 'Lunokhod 2 (Luna 21)', 25.8323, 30.9222),
+  lander('apollo11', 'Apollo 11', 0.67408, 23.47297),
+  lander('apollo12', 'Apollo 12', -3.01381, -23.42155),
+  lander('apollo14', 'Apollo 14', -3.6453, -17.47136),
+  lander('apollo15', 'Apollo 15', 26.13224, 3.634),
+  lander('apollo16', 'Apollo 16', -8.97341, 15.49859),
+  lander('apollo17', 'Apollo 17', 20.1908, 30.77168),
+  lander('change3', "Chang'e-3", 44.12, -19.51),
+  lander('change4', "Chang'e-4", -45.4446, 177.5991),
+  lander('change5', "Chang'e-5", 43.0576, -51.9161),
+  lander('change6', "Chang'e-6", -41.6385, -153.9852),
+  lander('chandrayaan3', 'Chandrayaan-3 (Vikram)', -69.373, 32.319),
+  lander('slim', 'SLIM', -13.316, 25.251),
+]
+
+export const ALL_CRAFT: LunarMover[] = [...LUNAR_MOVERS, ...SURFACE_CRAFT]
+
+/** Craft considered earlier that have no current Horizons track or landing coordinate. */
 export const UNTRACKED_CRAFT = [
   'CAPSTONE',
   'Lunar relay satellite',
-  "Yutu-2 (Chang'e-4)",
-  'Pragyan (Chandrayaan-3)',
-  'Apollo 17 LRV',
   'Chandrayaan-2 lander',
-  'Chandrayaan-3 lander',
   'Chandrayaan-3 orbiter',
-  'SLIM',
   'EQUULEUS',
   'Lunar Flashlight',
 ] as const

@@ -2369,62 +2369,46 @@
             font-size: 18px;
             margin-bottom: 20px;
         }
-        .evo-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 1200;
-            background: rgba(5, 8, 14, 0.72);
-            justify-content: center;
-            align-items: center;
-            padding: 18px;
-        }
-        .evo-modal.open { display: flex; }
-        .evo-panel {
-            width: min(680px, 100%);
-            background: #0c1016;
-            border: 1px solid rgba(180, 196, 214, 0.28);
-            border-radius: 8px;
-            padding: 16px 16px 14px;
-            position: relative;
-            box-shadow: none;
-        }
-        .evo-panel::after { display: none; }
-        .evo-close {
-            position: absolute; top: 8px; right: 12px;
-            background: none; border: none; color: var(--muted, #8fa3b8);
-            font-size: 22px; cursor: pointer; line-height: 1;
-        }
-        .evo-close:hover { color: var(--text, #e6eef8); }
-        .evo-title {
-            font-family: var(--font-display, Syne, sans-serif);
-            font-size: 18px; font-weight: 800; letter-spacing: -0.02em;
-            color: var(--text, #e6eef8); margin-bottom: 4px; padding-right: 28px;
-        }
-        .evo-sub {
-            font-size: 12px; color: var(--muted, #8fa3b8); margin-bottom: 12px; line-height: 1.4;
-        }
-        .evo-chips {
-            display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
-        }
-        .evo-chips[hidden] { display: none !important; }
-        .evo-chip {
-            background: transparent; border: 1px solid rgba(140, 170, 200, 0.2);
-            color: var(--muted, #8fa3b8); font-size: 11px; padding: 4px 9px; cursor: pointer;
-            font-family: inherit; transition: border-color 0.15s, color 0.15s, background 0.15s;
-        }
-        .evo-chip:hover { border-color: rgba(110, 182, 255, 0.45); color: var(--text, #e6eef8); }
-        .evo-chip.active {
-            background: rgba(110, 182, 255, 0.14); border-color: var(--steel, #6eb6ff);
-            color: var(--steel, #6eb6ff); font-weight: 600;
-        }
-        .evo-canvas-wrap {
-            position: relative; height: 260px; background: #0b0e13;
-            border: 1px solid rgba(140, 170, 200, 0.12); padding: 8px;
-        }
-        .evo-meta {
-            margin-top: 10px; font-size: 11px; color: var(--dim, #5c7088);
-            font-variant-numeric: tabular-nums;
+        #evoModal { display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(3, 5, 9, 0.74); justify-content: center; align-items: center; padding: 14px; color: #e8eef6; text-align: left; }
+        #evoModal.open { display: flex; }
+        #evoModal *, #evoModal *::before { box-sizing: border-box; }
+        #evoModal .evo-panel { width: min(640px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; background: #0e131b !important; border: 1px solid rgba(180, 200, 220, 0.16) !important; border-radius: 14px !important; padding: 16px 18px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+        #evoModal button { font: inherit; color: inherit; cursor: pointer; margin: 0; box-shadow: none; text-transform: none; letter-spacing: 0; }
+        #evoModal .evo-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+        #evoModal .evo-kicker { font-size: 12px; color: #93a3b6; }
+        #evoModal .evo-title { font-size: 20px; font-weight: 650; color: #f4f7fc; line-height: 1.25; }
+        #evoModal .evo-close, #evoModal .evo-nav button { width: 34px; height: 34px; padding: 0; flex: none; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(180,200,220,.18); background: rgba(255,255,255,.04); font-size: 20px; line-height: 1; }
+        #evoModal .evo-nav { display: flex; gap: 6px; }
+        #evoModal .evo-nav button:disabled { opacity: .3; cursor: default; }
+        #evoModal .evo-readout { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin: 4px 0 10px; }
+        #evoModal .evo-when { font-size: 12px; color: #93a3b6; }
+        #evoModal .evo-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; font-size: 32px; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; color: #fff; }
+        #evoModal .evo-big small { font-size: 13px; font-weight: 500; color: #93a3b6; }
+        #evoModal .evo-big em { align-self: center; font-style: normal; font-size: 11px; font-weight: 600; border: 1px solid; border-radius: 999px; padding: 2px 8px; margin-left: 4px; }
+        #evoModal .evo-svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+        #evoModal .evo-svg text { fill: #8b9bb0; font-size: 11px; font-family: Inter, system-ui, sans-serif; paint-order: stroke; stroke: #0e131b; stroke-width: 3px; }
+        #evoModal .evo-grid { stroke: rgba(180,200,220,.1); }
+        #evoModal .evo-key { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #93a3b6; margin: 4px 0 0 46px; }
+        #evoModal .evo-key i { width: 10px; height: 12px; border-radius: 3px; background: rgba(159,180,204,.5); }
+        #evoModal .evo-key i.avg { width: 14px; height: 2px; background: #fff; margin-left: 10px; }
+        #evoModal .evo-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+        #evoModal .evo-stat, #evoModal .evo-tile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(180,200,220,.1); background: rgba(255,255,255,.035); text-align: left; min-width: 0; }
+        #evoModal button.evo-stat:hover, #evoModal .evo-tile:hover { background: rgba(255,255,255,.08); }
+        #evoModal .evo-stat span, #evoModal .evo-tile span { font-size: 11px; color: #93a3b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #evoModal .evo-stat b, #evoModal .evo-tile b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        #evoModal .evo-sec { font-size: 12px; font-weight: 600; color: #c9d5e3; margin: 16px 0 8px; }
+        #evoModal .evo-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+        #evoModal .evo-tile { box-shadow: inset 3px 0 0 var(--c); padding-left: 12px; }
+        #evoModal .evo-tile.on { border-color: #e8eef6; background: rgba(255,255,255,.1); }
+        #evoModal .evo-chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; scrollbar-width: thin; }
+        #evoModal .evo-chip { flex: none; white-space: nowrap; font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(180,200,220,.18); background: transparent; color: #a9b7c7; }
+        #evoModal .evo-chip.active { background: #e8eef6; border-color: #e8eef6; color: #0e131b; font-weight: 600; }
+        #evoModal .evo-empty { padding: 40px 0; text-align: center; color: #93a3b6; font-size: 13px; }
+        @media (max-width: 520px) {
+            #evoModal { padding: 0; align-items: flex-end; }
+            #evoModal .evo-panel { max-height: 94%; border-radius: 16px 16px 0 0 !important; padding: 14px 12px 18px; }
+            #evoModal .evo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #evoModal .evo-big { font-size: 28px; }
         }
         .loading-indicator {
             position: fixed;
@@ -2820,16 +2804,13 @@
             <button onclick="submitCoords()" style="padding: 10px; background: #007aff; border: none; color: white; border-radius: 5px;">Submit</button>
         </div>
     </div>
-    <div class="evo-modal" id="evoModal" aria-hidden="true" role="dialog" aria-labelledby="evoTitle">
+    <div class="evo-modal" id="evoModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="evoTitle">
         <div class="evo-panel">
-            <button type="button" class="evo-close" id="evoClose" aria-label="Close">×</button>
-            <div class="evo-title" id="evoTitle">Evolution</div>
-            <div class="evo-sub" id="evoSub"></div>
-            <div class="evo-chips" id="evoChips" hidden></div>
-            <div class="evo-canvas-wrap">
-                <canvas id="evoCanvas"></canvas>
+            <div class="evo-top">
+                <div><div class="evo-kicker" id="evoKicker"></div><div class="evo-title" id="evoTitle"></div></div>
+                <button type="button" class="evo-close" id="evoClose" aria-label="Close">×</button>
             </div>
-            <div class="evo-meta" id="evoMeta"></div>
+            <div id="evoBody"></div>
         </div>
     </div>
     <script>
@@ -3191,25 +3172,163 @@
         }
         window.syncDropdownLabels = syncDropdownLabels;
         let graphChart = null;
-        let evoChart = null;
-        let _evoState = { mode: '24h', key: 'radiation', keys: [], highlightHour: null, dayIndex: null };
+        let _evoState = null;
+        const EVO_EXTRA = {
+            thermalStress: { label: 'Thermal stress', unit: 'idx' },
+            evaRisk: { label: 'EVA risk', unit: '%' },
+            comms: { label: 'Comms', unit: '%' },
+            solarOutput: { label: 'Solar power', unit: '%' },
+            cos_z: { label: 'Solar zenith', unit: 'cos z' },
+        };
+        const EVO_LONG = { temperature: 'Temperature', illumination: 'Illumination', solar: 'Solar activity', sep: 'SEP flux', cme: 'CME risk', kp: 'Kp index', micrometeorites: 'Impacts', moonquakes: 'Moonquakes', plausibility: 'Confidence', storm: 'Storm level' };
+        const EVO_RISK = { go: ['Low', '#3dca8c'], caution: ['Moderate', '#e0b14a'], nogo: ['Critical', '#ef6b6b'] };
+        const EVO_RANK = { go: 0, caution: 1, nogo: 2 };
         function seriesForEvoKey(data, key) {
             if (!data) return [];
+            if (isOrbitalPick(window._lipasPick) && (SURFACE_HAZARD_KEYS.includes(key) || key === 'thermalStress')) return [];
             if (key === 'thermalStress') {
                 return (data.temperature || []).map((t) => {
                     const n = Number(t);
                     return Number.isFinite(n) ? Math.min(100, Math.round(Math.abs(n - 250) / 1.6)) : null;
                 });
             }
-            return data[key] || [];
+            return Array.isArray(data[key]) ? data[key] : [];
         }
-        function evoLabelForKey(key) {
-            if (key === 'thermalStress') return 'Thermal stress';
-            return HAZARD_META[key]?.label || key;
+        const evoNum = (v) => (v == null || v === '' ? NaN : Number(v));
+        const evoHas = (data, key) => seriesForEvoKey(data, key).some((v) => Number.isFinite(evoNum(v)));
+        const evoLabelForKey = (key) => EVO_LONG[key] || HAZARD_META[key]?.label || EVO_EXTRA[key]?.label || key;
+        const evoUnitForKey = (key) => HAZARD_META[key]?.unit || EVO_EXTRA[key]?.unit || '';
+        const evoRated = (key) => !!HAZARD_META[key] || key === 'thermalStress';
+        function evoRisk(key, v) {
+            if (key === 'thermalStress') return v >= 70 ? 'nogo' : v >= 40 ? 'caution' : 'go';
+            return riskLevel(key, v);
         }
-        function evoUnitForKey(key) {
-            if (key === 'thermalStress') return 'idx';
-            return HAZARD_META[key]?.unit || '';
+        const evoColor = (key, v) => (evoRated(key) ? EVO_RISK[evoRisk(key, v)][1] : '#6eb6ff');
+        function evoFmt(key, v) {
+            if (!Number.isFinite(v)) return '—';
+            if (key === 'radiation') return v.toFixed(3);
+            if (key === 'thermalStress') return v.toFixed(0);
+            if (key === 'evaRisk' || key === 'comms') return v.toFixed(1);
+            return fmtHazard(key, v);
+        }
+        function evoDelta(key, d) {
+            if (!Number.isFinite(d)) return '—';
+            const s = evoFmt(key, Math.abs(d));
+            return Number(s) === 0 ? s : (d > 0 ? '+' : '−') + s;
+        }
+        const evoLowerIsWorse = (key) => !!HAZARD_META[key]?.invert || key === 'dst' || key === 'imf_bz' || key === 'standoff_rm';
+        function evoThresholds(key) {
+            const m = HAZARD_META[key];
+            if (m && m.low != null) return [[m.low, 'caution'], [m.high, 'nogo']];
+            if (key === 'thermalStress') return [[40, 'caution'], [70, 'nogo']];
+            if (key === 'dst') return [[-50, 'caution'], [-100, 'nogo']];
+            if (key === 'illumination') return [[8, 'caution']];
+            if (key === 'plausibility') return [[0.7, 'caution'], [0.55, 'nogo']];
+            if (key === 'temperature' && !window.LIPAS_MERCURY) return [[-100, 'caution'], [-170, 'nogo'], [200, 'caution'], [350, 'nogo']];
+            return [];
+        }
+        function evoStats(key, values, offset = 0) {
+            let min = Infinity, max = -Infinity, sum = 0, n = 0, minAt = -1, maxAt = -1, worstAt = -1;
+            values.forEach((v, i) => {
+                if (!Number.isFinite(v)) return;
+                if (v < min) { min = v; minAt = i; }
+                if (v > max) { max = v; maxAt = i; }
+                sum += v; n++;
+            });
+            if (!n) return null;
+            worstAt = evoLowerIsWorse(key) ? minAt : maxAt;
+            if (key === 'temperature' && EVO_RANK[evoRisk(key, min)] > EVO_RANK[evoRisk(key, max)]) worstAt = minAt;
+            return { min, max, avg: sum / n, minAt: minAt + offset, maxAt: maxAt + offset, worst: values[worstAt], worstAt: worstAt + offset };
+        }
+        function evoScale(key, lo, hi, floorZero) {
+            let span = hi - lo;
+            const base = Math.max(Math.abs(hi), Math.abs(lo), 0.01);
+            if (span < base * 0.02) span = base * 0.2;
+            // Pull in the nearest risk threshold when it is reasonably close.
+            evoThresholds(key).forEach(([t]) => {
+                if (t > hi && t - hi <= span * 1.2) hi = t;
+                else if (t < lo && lo - t <= span * 1.2) lo = t;
+            });
+            const pad = Math.max(hi - lo, span) * 0.12;
+            const nonNeg = lo >= 0;
+            lo -= pad; hi += pad;
+            if (floorZero && nonNeg && key !== 'temperature' && lo < (hi - lo) * 0.6) lo = 0;
+            if (nonNeg && lo < 0) lo = 0;
+            const raw = (hi - lo) / 4;
+            const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+            const tick = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((t) => t >= raw * 0.85);
+            return [Math.floor(lo / tick + 1e-9) * tick, Math.ceil(hi / tick - 1e-9) * tick, tick];
+        }
+        function evoFrame(W, H, key, lo, hi, tick) {
+            const left = 46, top = 14, bottom = H - 24, right = W - 8;
+            const y = (v) => bottom - ((v - lo) / (hi - lo)) * (bottom - top);
+            let s = '', notes = '';
+            const dec = Math.max(0, -Math.floor(Math.log10(tick) + 1e-9) + (Math.round(tick / Math.pow(10, Math.floor(Math.log10(tick) + 1e-9)) * 10) === 25 ? 1 : 0));
+            for (let i = 0; lo + i * tick <= hi + tick / 100; i++) {
+                const v = lo + i * tick;
+                s += `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" class="evo-grid"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${(Math.abs(v) < tick / 100 ? 0 : v).toFixed(dec)}</text>`;
+            }
+            evoThresholds(key).forEach(([t, lvl]) => {
+                if (t <= lo || t >= hi) return;
+                const c = EVO_RISK[lvl][1];
+                s += `<line x1="${left}" x2="${right}" y1="${y(t)}" y2="${y(t)}" stroke="${c}" stroke-dasharray="5 4" stroke-opacity=".8"/>`;
+                notes += `<text x="${right - 2}" y="${y(t) - 5}" text-anchor="end" style="fill:${c}">${EVO_RISK[lvl][0]} ${evoFmt(key, t)}</text>`;
+            });
+            return { s, notes, y, left, right, top, bottom };
+        }
+        function evoHourChart(key, values, sel, W, H, bars) {
+            const st = evoStats(key, values);
+            if (!st) return '<div class="evo-empty">No data for this period.</div>';
+            const [lo, hi, tick] = evoScale(key, st.min, st.max, bars);
+            const f = evoFrame(W, H, key, lo, hi, tick);
+            const step = (f.right - f.left) / values.length;
+            const x = (i) => f.left + step * (i + 0.5);
+            let s = f.s;
+            if (sel >= 0) s += `<rect x="${f.left + step * sel}" y="${f.top}" width="${step}" height="${f.bottom - f.top}" fill="rgba(255,255,255,.08)"/>`;
+            if (bars) {
+                const bw = Math.max(3, step * 0.68);
+                values.forEach((v, i) => {
+                    if (!Number.isFinite(v)) return;
+                    const yy = f.y(v);
+                    s += `<rect x="${x(i) - bw / 2}" y="${yy}" width="${bw}" height="${Math.max(2, f.bottom - yy)}" rx="${Math.min(3, bw / 3)}" fill="${evoColor(key, v)}" opacity="${i === sel ? 1 : 0.45}" ${i === sel ? 'stroke="#fff" stroke-width="1.5"' : ''}/>`;
+                });
+            } else {
+                const pts = values.map((v, i) => (Number.isFinite(v) ? `${x(i).toFixed(1)},${f.y(v).toFixed(1)}` : null)).filter(Boolean);
+                const first = pts[0].split(',')[0], last = pts[pts.length - 1].split(',')[0];
+                s += `<polygon points="${first},${f.bottom} ${pts.join(' ')} ${last},${f.bottom}" fill="rgba(110,182,255,.14)"/><polyline points="${pts.join(' ')}" fill="none" stroke="#6eb6ff" stroke-width="2" stroke-linejoin="round"/>`;
+                if (Number.isFinite(values[sel])) s += `<circle cx="${x(sel)}" cy="${f.y(values[sel])}" r="5" fill="${evoColor(key, values[sel])}" stroke="#fff" stroke-width="2"/>`;
+            }
+            if (bars && st.max > st.min) s += `<line x1="${f.left}" x2="${f.right}" y1="${f.y(st.avg)}" y2="${f.y(st.avg)}" stroke="#e6eef8" stroke-opacity=".55" stroke-dasharray="2 3"/>`;
+            const every = W < 480 ? 6 : 3;
+            values.forEach((_, i) => {
+                if (i % every === 0) s += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${bars ? `+${i}h` : `${i}h`}</text>`;
+            });
+            s += f.notes;
+            return `<svg class="evo-svg" data-scrub="hour" data-left="${f.left}" data-step="${step}" data-n="${values.length}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${evoLabelForKey(key)} hourly chart">${s}</svg>`;
+        }
+        function evoDayChart(key, days, sel, W, H) {
+            const real = days.filter(Boolean);
+            const [lo, hi, tick] = evoScale(key, Math.min(...real.map((d) => d.min)), Math.max(...real.map((d) => d.max)), false);
+            const f = evoFrame(W, H, key, lo, hi, tick);
+            const step = (f.right - f.left) / days.length;
+            const x = (i) => f.left + step * (i + 0.5);
+            const bw = Math.max(5, Math.min(34, step * 0.46));
+            let s = f.s;
+            s += `<rect x="${f.left + step * sel + 1}" y="${f.top - 6}" width="${step - 2}" height="${f.bottom - f.top + 6}" rx="6" fill="rgba(255,255,255,.08)"/>`;
+            const avgPts = days.map((d, i) => (d ? `${x(i)},${f.y(d.avg)}` : null)).filter(Boolean).join(' ');
+            s += `<polyline points="${avgPts}" fill="none" stroke="#9fb4cc" stroke-opacity=".6" stroke-width="1.5"/>`;
+            days.forEach((d, i) => {
+                if (!d) return;
+                const c = evoColor(key, d.worst);
+                const h = Math.max(8, f.y(d.min) - f.y(d.max));
+                const yy = (f.y(d.min) + f.y(d.max)) / 2 - h / 2;
+                s += `<rect x="${x(i) - bw / 2}" y="${yy}" width="${bw}" height="${h}" rx="${Math.min(6, bw / 2)}" fill="${c}" fill-opacity="${i === sel ? 0.75 : 0.35}" stroke="${i === sel ? '#fff' : c}" stroke-width="${i === sel ? 1.5 : 1}"/>`;
+                s += `<line x1="${x(i) - bw / 2}" x2="${x(i) + bw / 2}" y1="${f.y(d.avg)}" y2="${f.y(d.avg)}" stroke="#fff" stroke-width="2"/>`;
+                const every = Math.ceil(days.length / (W < 480 ? 8 : 15));
+                if (i % every === 0 || i === sel) s += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" ${i === sel ? 'style="fill:#fff;font-weight:700"' : ''}>${step > 52 ? 'Day ' : 'D'}${i + 1}</text>`;
+            });
+            s += f.notes;
+            return `<svg class="evo-svg" data-scrub="day" data-left="${f.left}" data-step="${step}" data-n="${days.length}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${evoLabelForKey(key)} daily range chart">${s}</svg>`;
         }
         function closeEvolutionPopup() {
             const modal = document.getElementById('evoModal');
@@ -3217,166 +3336,129 @@
                 modal.classList.remove('open');
                 modal.setAttribute('aria-hidden', 'true');
             }
-            if (evoChart) { evoChart.destroy(); evoChart = null; }
+            const S = _evoState;
+            _evoState = null;
+            if (S && S.mode === '24h' && S.hour !== _timelapse.hour) {
+                applyTimelapseFrame(S.hour, 24);
+                renderHourStrip(_forecastCache);
+            }
         }
         window.closeEvolutionPopup = closeEvolutionPopup;
+        function evoSelect(patch) {
+            if (!_evoState) return;
+            Object.assign(_evoState, patch);
+            paintEvolutionChart();
+        }
         function paintEvolutionChart() {
-            const data = _forecastCache;
-            const key = _evoState.key;
-            const mode = _evoState.mode;
-            const canvas = document.getElementById('evoCanvas');
-            const metaEl = document.getElementById('evoMeta');
-            if (!canvas || typeof Chart === 'undefined') return;
-            const series = seriesForEvoKey(data, key);
-            let labels = [];
-            let values = [];
-            let pointRadius = [];
-            if (mode === 'multiday') {
-                const n = series.length || 0;
-                for (let i = 0; i < n; i++) {
-                    labels.push(i % 24 === 0 ? `Day ${Math.floor(i / 24) + 1}` : '');
-                    values.push(Number(series[i]));
-                    const day = Math.floor(i / 24);
-                    pointRadius.push(_evoState.dayIndex === day && i % 24 === 12 ? 4 : 0);
-                }
-            } else {
-                const n = Math.min(24, series.length || 24);
-                for (let i = 0; i < n; i++) {
-                    labels.push(`T+${i}h`);
-                    values.push(Number(series[i]));
-                    pointRadius.push(_evoState.highlightHour === i ? 5 : 2.5);
-                }
-            }
+            const S = _evoState;
+            const body = document.getElementById('evoBody');
+            if (!S || !body) return;
+            const key = S.key;
+            const multi = S.mode === 'multiday';
             const unit = evoUnitForKey(key);
-            const label = evoLabelForKey(key);
-            const finite = values.filter(Number.isFinite);
-            const avg = finite.length ? finite.reduce((a, b) => a + b, 0) / finite.length : null;
-            const min = finite.length ? Math.min(...finite) : null;
-            const max = finite.length ? Math.max(...finite) : null;
-            if (metaEl) metaEl.textContent = '';
-            if (evoChart) { evoChart.destroy(); evoChart = null; }
-            evoChart = new Chart(canvas.getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [{
-                        label,
-                        data: values,
-                        borderColor: '#d7e4f2',
-                        backgroundColor: 'rgba(158, 190, 220, 0.16)',
-                        borderWidth: 1.5,
-                        fill: true,
-                        tension: 0.35,
-                        pointRadius,
-                        pointHoverRadius: 6,
-                        pointBackgroundColor: values.map((_, i) =>
-                            (mode === 'multiday' ? _evoState.dayIndex === i : _evoState.highlightHour === i)
-                                ? '#e0b14a' : '#6eb6ff'
-                        ),
-                    }],
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: (ctx) => {
-                                    const v = ctx.parsed.y;
-                                    const shown = key === 'thermalStress' ? Number(v).toFixed(0) : fmtHazard(key, v);
-                                    return `${label}: ${shown}${unit ? ` ${unit}` : ''}`;
-                                },
-                            },
-                        },
-                    },
-                    scales: {
-                        x: {
-                            ticks: {
-                                color: '#8fa3b8',
-                                maxRotation: 0,
-                                autoSkip: mode !== 'multiday',
-                                maxTicksLimit: mode === 'multiday' ? 8 : 12,
-                                callback(value) {
-                                    const text = this.getLabelForValue(value);
-                                    return text ? text : '';
-                                },
-                            },
-                            grid: { display: false },
-                            border: { display: false },
-                        },
-                        y: {
-                            ticks: { color: '#8fa3b8' },
-                            grid: { color: 'rgba(140,170,200,0.08)' },
-                            border: { display: false },
-                            title: { display: !!unit, text: unit, color: '#5c7088' },
-                        },
-                    },
-                },
+            const all = seriesForEvoKey(S.data, key).map(evoNum);
+            document.getElementById('evoTitle').textContent = evoLabelForKey(key);
+            document.getElementById('evoKicker').textContent = multi ? `${S.days}-day forecast` : 'Next 24 hours';
+            const W = Math.max(260, body.clientWidth);
+            const stat = (l, v, go) => `<${go != null ? `button type="button" data-go="${go}"` : 'div'} class="evo-stat"><span>${l}</span><b>${v}</b></${go != null ? 'button' : 'div'}>`;
+            const head = (v, when, prev, next) => {
+                const r = evoRated(key) && Number.isFinite(v) ? EVO_RISK[evoRisk(key, v)] : null;
+                return `<div class="evo-readout"><div><div class="evo-when">${when}</div><div class="evo-big">${evoFmt(key, v)}<small>${unit}</small>${r ? `<em style="color:${r[1]};border-color:${r[1]}">${r[0]}</em>` : ''}</div></div>
+                  <div class="evo-nav"><button type="button" data-move="-1" aria-label="Previous" ${prev ? '' : 'disabled'}>‹</button><button type="button" data-move="1" aria-label="Next" ${next ? '' : 'disabled'}>›</button></div></div>`;
+            };
+            const tile = (k, v) => `<button type="button" class="evo-tile${k === key ? ' on' : ''}" data-key="${k}" style="--c:${Number.isFinite(v) ? evoColor(k, v) : '#555'}"><span>${evoLabelForKey(k)}</span><b>${evoFmt(k, v)}</b></button>`;
+            if (!multi) {
+                const vals = all.slice(0, 24);
+                const st = evoStats(key, vals);
+                if (!st) { body.innerHTML = '<div class="evo-empty">No forecast data for this value.</div>'; return; }
+                const h = Math.max(0, Math.min(vals.length - 1, S.hour));
+                S.hour = h;
+                body.innerHTML = head(vals[h], h === 0 ? 'Now' : `In ${h} hour${h === 1 ? '' : 's'}`, h > 0, h < vals.length - 1)
+                    + evoHourChart(key, vals, h, W, 230, true)
+                    + `<div class="evo-stats">${stat('Lowest', evoFmt(key, st.min), st.minAt)}${stat('Average', evoFmt(key, st.avg))}${stat('Highest', evoFmt(key, st.max), st.maxAt)}${stat('Since now', evoDelta(key, vals[h] - vals[0]))}</div>`
+                    + (S.keys.length > 1 ? `<div class="evo-sec">${h === 0 ? 'Now' : `At +${h}h`}</div><div class="evo-tiles">${S.keys.map((k) => tile(k, evoNum(seriesForEvoKey(S.data, k)[h]))).join('')}</div>` : '');
+                return;
+            }
+            const vals = all.slice(0, S.days * 24);
+            const days = Array.from({ length: S.days }, (_, d) => evoStats(key, vals.slice(d * 24, d * 24 + 24), d * 24));
+            const d = Math.max(0, Math.min(S.days - 1, S.day));
+            S.day = d;
+            const cur = days[d];
+            const dayVals = vals.slice(d * 24, d * 24 + 24);
+            const h = cur ? (S.hour != null ? Math.min(S.hour, dayVals.length - 1) : cur.worstAt - d * 24) : 0;
+            const chips = S.keys.map((k) => `<button type="button" class="evo-chip${k === key ? ' active' : ''}" data-key="${k}">${evoLabelForKey(k)}</button>`).join('');
+            const oldScroll = body.querySelector('.evo-chips')?.scrollLeft || 0;
+            let html = `<div class="evo-chips">${chips}</div>`;
+            if (!cur) html += '<div class="evo-empty">No data for this day.</div>';
+            else {
+                const what = S.hour != null ? `hour ${h}` : (cur.worstAt === cur.minAt && cur.min !== cur.max ? 'lowest' : 'peak');
+                html += head(dayVals[h], `Day ${d + 1} · ${what}`, d > 0, d < S.days - 1)
+                    + evoDayChart(key, days, d, W, 220)
+                    + `<div class="evo-key"><i></i>Daily range<i class="avg"></i>Daily average</div>`
+                    + `<div class="evo-stats">${stat('Lowest', evoFmt(key, cur.min), cur.minAt - d * 24)}${stat('Average', evoFmt(key, cur.avg))}${stat('Highest', evoFmt(key, cur.max), cur.maxAt - d * 24)}${stat('vs day before', d > 0 && days[d - 1] ? evoDelta(key, cur.avg - days[d - 1].avg) : '—')}</div>`
+                    + `<div class="evo-sec">Day ${d + 1} hour by hour</div>`
+                    + evoHourChart(key, dayVals, h, W, 130, false);
+            }
+            body.innerHTML = html;
+            body.querySelector('.evo-chips').scrollLeft = oldScroll;
+        }
+        function bindEvolutionPopup(body) {
+            if (body.dataset.bound) return;
+            body.dataset.bound = '1';
+            body.addEventListener('click', (e) => {
+                const b = e.target.closest('button');
+                if (!b || !_evoState) return;
+                const multi = _evoState.mode === 'multiday';
+                if (b.dataset.key) evoSelect(multi ? { key: b.dataset.key, hour: null } : { key: b.dataset.key });
+                else if (b.dataset.go != null) evoSelect({ hour: Number(b.dataset.go) });
+                else if (b.dataset.move) evoSelect(multi ? { day: _evoState.day + Number(b.dataset.move), hour: null } : { hour: _evoState.hour + Number(b.dataset.move) });
+            });
+            let drag = null;
+            const scrub = (e) => {
+                const i = Math.max(0, Math.min(drag.n - 1, Math.floor((e.clientX - drag.x0 - drag.left) / drag.step)));
+                if (drag.kind === 'day') { if (i !== _evoState.day) evoSelect({ day: i, hour: null }); }
+                else if (i !== _evoState.hour) evoSelect({ hour: i });
+            };
+            body.addEventListener('pointerdown', (e) => {
+                const svg = e.target.closest('[data-scrub]');
+                if (!svg || !_evoState) return;
+                drag = { kind: svg.dataset.scrub, left: +svg.dataset.left, step: +svg.dataset.step, n: +svg.dataset.n, x0: svg.getBoundingClientRect().left };
+                scrub(e);
+            });
+            window.addEventListener('pointermove', (e) => { if (drag && _evoState) scrub(e); });
+            ['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, () => { drag = null; }));
+            window.addEventListener('resize', paintEvolutionChart);
+            document.addEventListener('keydown', (e) => {
+                if (!_evoState || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+                body.querySelector(`[data-move="${e.key === 'ArrowLeft' ? -1 : 1}"]`)?.click();
             });
         }
         function openEvolutionPopup(opts) {
             const modal = document.getElementById('evoModal');
-            const title = document.getElementById('evoTitle');
-            const sub = document.getElementById('evoSub');
-            const chips = document.getElementById('evoChips');
-            if (!modal || !_forecastCache) return;
+            const body = document.getElementById('evoBody');
+            const data = _forecastCache;
+            if (!modal || !body || !data) return;
+            const mode = opts.mode || '24h';
+            const key = opts.key || 'radiation';
+            let keys = Array.isArray(opts.keys) && opts.keys.length ? opts.keys.slice() : [key];
+            if (mode === '24h') keys = [...new Set([...forecastDayKeys(data), key])];
+            if (!keys.includes(key)) keys.unshift(key);
+            keys = keys.filter((k) => k === key || evoHas(data, k));
             _evoState = {
-                mode: opts.mode || '24h',
-                key: opts.key || 'radiation',
-                keys: Array.isArray(opts.keys) && opts.keys.length ? opts.keys.slice() : [opts.key || 'radiation'],
-                highlightHour: opts.highlightHour != null ? opts.highlightHour : null,
-                dayIndex: opts.dayIndex != null ? opts.dayIndex : null,
+                mode, key, keys, data,
+                days: forecastDayCount(data),
+                day: opts.dayIndex || 0,
+                hour: mode === 'multiday' ? null : (opts.highlightHour || 0),
             };
-            if (title) {
-                if (_evoState.mode === 'multiday') title.textContent = `Multi-day · ${evoLabelForKey(_evoState.key)}`;
-                else if (_evoState.mode === 'drivers') title.textContent = `Particle & storm · ${evoLabelForKey(_evoState.key)}`;
-                else if (_evoState.mode === 'metrics') title.textContent = `Current metric · ${evoLabelForKey(_evoState.key)}`;
-                else title.textContent = `Next 24 hours · ${evoLabelForKey(_evoState.key)}`;
-            }
-            if (sub) {
-                if (_evoState.mode === 'multiday') {
-                    sub.textContent = `One hazard at a time across the ${_forecastDays === 'all' ? 30 : _forecastDays}-day horizon. Switch channels below.`;
-                } else if (_evoState.mode === 'drivers') {
-                    sub.textContent = 'Overall next-24h evolution for this driver. Switch SEP / protons / CME / Kp below.';
-                } else if (_evoState.mode === 'metrics') {
-                    sub.textContent = 'Overall evolution over the next 24 hours for this metric.';
-                } else {
-                    const h = _evoState.highlightHour;
-                    sub.textContent = h != null
-                        ? `Selected T+${h}h - full 24-hour evolution of the active channel.`
-                        : 'Full 24-hour evolution of the selected channel.';
-                }
-            }
-            if (chips) {
-                const showChips = _evoState.keys.length > 1;
-                chips.hidden = !showChips;
-                chips.innerHTML = '';
-                if (showChips) {
-                    _evoState.keys.forEach((k) => {
-                        const btn = document.createElement('button');
-                        btn.type = 'button';
-                        btn.className = 'evo-chip' + (k === _evoState.key ? ' active' : '');
-                        btn.textContent = evoLabelForKey(k);
-                        btn.addEventListener('click', () => {
-                            _evoState.key = k;
-                            chips.querySelectorAll('.evo-chip').forEach((c) => c.classList.remove('active'));
-                            btn.classList.add('active');
-                            if (title) {
-                                if (_evoState.mode === 'multiday') title.textContent = `Multi-day · ${evoLabelForKey(k)}`;
-                                else if (_evoState.mode === 'drivers') title.textContent = `Particle & storm · ${evoLabelForKey(k)}`;
-                                else if (_evoState.mode === 'metrics') title.textContent = `Current metric · ${evoLabelForKey(k)}`;
-                                else title.textContent = `Next 24 hours · ${evoLabelForKey(k)}`;
-                            }
-                            paintEvolutionChart();
-                        });
-                        chips.appendChild(btn);
-                    });
-                }
-            }
+            bindEvolutionPopup(body);
             modal.classList.add('open');
             modal.setAttribute('aria-hidden', 'false');
+            body.innerHTML = '';
+            modal.querySelector('.evo-panel').scrollTop = 0;
             paintEvolutionChart();
+            const chips = body.querySelector('.evo-chips');
+            const on = chips?.querySelector('.active');
+            if (on) chips.scrollLeft = Math.max(0, on.offsetLeft - chips.offsetLeft - 40);
         }
         window.openEvolutionPopup = openEvolutionPopup;
         function normalizeSeries(series){
@@ -3913,109 +3995,67 @@
             if (!fc || fc.dataset.scrollBound) return;
             fc.dataset.scrollBound = '1';
             fc.addEventListener('wheel', (ev) => {
-                if (fc.scrollWidth <= fc.clientWidth + 1) return;
-                const delta = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
-                if (!delta) return;
-                fc.scrollLeft += delta;
+                if (fc.scrollWidth <= fc.clientWidth + 1 || !ev.shiftKey || !ev.deltaY) return;
+                fc.scrollLeft += ev.deltaY;
                 ev.preventDefault();
             }, { passive: false });
+        }
+        let _forecastMaxHours = null;
+        let _forecastProbe = false;
+        const forecastLen = (data) => (data?.time || []).length || (data?.radiation || []).length;
+        function forecastDayCount(data) {
+            const want = _forecastDays === 'all' ? 30 : Math.max(1, Number(_forecastDays) || 7);
+            return Math.min(want, Math.ceil(forecastLen(data) / 24));
+        }
+        function forecastDayKeys(data) {
+            const keys = isOrbitalPick(window._lipasPick)
+                ? ['radiation', 'solar', 'sep', 'protons', 'flares', 'cme', 'kp', 'storm']
+                : ['radiation', 'solar', 'temperature', 'illumination', 'dust', 'micrometeorites', 'moonquakes', 'sep', 'cme', 'kp'];
+            return keys.filter((k) => evoHas(data, k));
+        }
+        // Offer only the horizons the forecast service really returns.
+        function syncForecastHorizons() {
+            const row = document.getElementById('forecastHorizonRow');
+            if (!row) return;
+            const max = _forecastMaxHours;
+            let shown = 0;
+            row.querySelectorAll('.horizon-btn').forEach((b) => {
+                const d = b.dataset.days;
+                const ok = d === '7' || (max != null && (d === 'all' ? max > 168 : max >= Number(d) * 24));
+                b.style.display = ok ? '' : 'none';
+                if (ok) shown++;
+            });
+            row.style.setProperty('display', shown > 1 ? '' : 'none', shown > 1 ? '' : 'important');
+            if (_forecastProbe || max != null) return;
+            _forecastProbe = true;
+            const loc = window._lipasPick || LOCS[window._topoLocIdx || 0] || LOCS[0];
+            fetchForecast(loc.lat, loc.lon, 720).then((d) => {
+                const n = forecastLen(d);
+                if (n) { _forecastMaxHours = n; syncForecastHorizons(); } else _forecastProbe = false;
+            });
         }
         function renderForecastList(data) {
             const fc = document.getElementById('forecastContainer');
             if (!fc || !data) return;
             bindForecastScroll(fc);
             fc.innerHTML = '';
-            const len = (data.time || []).length || (data.radiation || []).length;
-            if (!len) return;
-            const wantDays = (_forecastDays === 'all' || _forecastDays > 20) ? 30 : Math.max(1, Number(_forecastDays) || 7);
-            const hoursPerDay = Math.max(1, Math.floor(len / wantDays));
-            const count = Math.min(wantDays, Math.max(1, Math.ceil(len / hoursPerDay)));
-            const hideSurface = isOrbitalPick(window._lipasPick);
-            const CANDIDATE_KEYS = [
-                'radiation', 'solar', 'dust', 'temperature', 'micrometeorites', 'moonquakes',
-                'kp', 'sep', 'cme', 'evaRisk', 'protons', 'flares', 'storm', 'illumination', 'comms'
-            ].filter((key) => !(hideSurface && SURFACE_HAZARD_KEYS.includes(key)));
-            const rankScore = (key, val) => {
-                const lvl = riskLevel(key, val);
-                const base = lvl === 'nogo' ? 300 : lvl === 'caution' ? 160 : 40;
-                const priority = ({
-                    radiation: 50, sep: 45, cme: 42, evaRisk: 40, solar: 35, storm: 34,
-                    kp: 30, protons: 28, flares: 26, dust: 24, temperature: 22,
-                    micrometeorites: 18, moonquakes: 16, illumination: 12, comms: 10
-                })[key] || 8;
-                return base + priority + (Number.isFinite(Number(val)) ? Math.min(20, Math.abs(Number(val))) : 0);
-            };
+            if (!forecastLen(data)) return;
+            syncForecastHorizons();
+            const count = forecastDayCount(data);
+            const keys = forecastDayKeys(data);
             for (let d = 0; d < count; d++) {
-                const i = Math.min(len - 1, d * hoursPerDay + Math.floor(hoursPerDay / 2));
-                const scored = CANDIDATE_KEYS
-                    .filter((k) => data[k] && data[k][i] != null)
-                    .map((k) => ({ key: k, val: data[k][i], score: rankScore(k, data[k][i]) }))
-                    .sort((a, b) => b.score - a.score)
-                    .slice(0, 10);
-                if (data.radiation && data.radiation[i] != null && !scored.some((s) => s.key === 'radiation')) {
-                    if (scored.length >= 10) scored[9] = { key: 'radiation', val: data.radiation[i], score: 999 };
-                    else scored.push({ key: 'radiation', val: data.radiation[i], score: 999 });
-                    scored.sort((a, b) => b.score - a.score);
-                }
-                const preferred = ['radiation', 'temperature', 'evaRisk', 'solar', 'dust'];
-                const top = preferred
-                    .map((k) => scored.find((s) => s.key === k))
-                    .filter(Boolean)
-                    .slice(0, 3);
-                if (!top.length) top.push(...scored.slice(0, 3));
-                if (!top.length && data.radiation?.[i] != null) {
-                    top.push({ key: 'radiation', val: data.radiation[i], score: 1 });
-                }
-                if (!top.length) continue;
-                const lead = top[0];
-                const lvl = lead ? riskLevel(lead.key, lead.val) : 'go';
-                const dayConf = channelConfidencePct(lead?.key || 'plausibility', data, { plausibility: data.plausibility?.[i] ?? data.plausibility?.[0] });
+                const rows = keys.map((key) => ({ key, st: evoStats(key, data[key].slice(d * 24, d * 24 + 24).map(evoNum)) })).filter((r) => r.st);
+                if (!rows.length) continue;
                 const el = document.createElement('div');
                 el.className = 'forecast-day';
-                el.title = 'Click a hazard to view its multi-day evolution';
-                el.innerHTML = `
-                  <div class="day-name">Day ${d + 1}<span class="day-conf"> · ${dayConf}%</span></div>
-                  <div class="hazard-dot ${lvl}"></div>
-                  <div class="forecast-values">
-                    ${top.map((h) => {
-                        const lab = HAZARD_META[h.key]?.label || (h.key === 'evaRisk' ? 'EVA risk' : h.key);
-                        const hc = channelConfidencePct(h.key, data, { plausibility: data.plausibility?.[i] ?? data.plausibility?.[0] });
-                        return `<div class="forecast-value" data-haz="${h.key}">${lab}<strong>${fmtHazard(h.key, h.val)}</strong><em class="fv-conf">${hc}%</em></div>`;
-                    }).join('')}
-                  </div>
-                  <canvas class="forecast-spark" width="152" height="36" aria-hidden="true"></canvas>`;
-                const spark = el.querySelector('.forecast-spark');
-                const series = lead?.key ? data[lead.key] : null;
-                if (spark && Array.isArray(series)) {
-                    const ctx = spark.getContext('2d');
-                    const start = d * hoursPerDay;
-                    const slice = series.slice(start, start + hoursPerDay).map(Number).filter(Number.isFinite);
-                    if (ctx && slice.length > 1) {
-                        const min = Math.min(...slice);
-                        const max = Math.max(...slice);
-                        const span = max - min || 1;
-                        ctx.strokeStyle = '#c5d4e4';
-                        ctx.lineWidth = 1.25;
-                        ctx.beginPath();
-                        slice.forEach((v, n) => {
-                            const x = (n / (slice.length - 1)) * 152;
-                            const y = 32 - ((v - min) / span) * 26;
-                            if (n === 0) ctx.moveTo(x, y);
-                            else ctx.lineTo(x, y);
-                        });
-                        ctx.stroke();
-                    }
-                }
-                const dayKeys = top.map((h) => h.key);
+                el.innerHTML = `<div class="day-name">Day ${d + 1}</div><div class="forecast-values">${rows.map(({ key, st }) => {
+                    const unit = HAZARD_META[key].unit;
+                    const short = unit === '°C' || unit === '%' ? unit : '';
+                    return `<div class="forecast-value ${riskLevel(key, st.worst)}" data-haz="${key}" title="${evoLabelForKey(key)} ${evoFmt(key, st.worst)} ${unit}"><span>${HAZARD_META[key].label}</span><strong>${evoFmt(key, st.worst)}${short}</strong></div>`;
+                }).join('')}</div>`;
                 el.addEventListener('click', (ev) => {
-                    const cell = ev.target.closest('.forecast-value');
-                    const key = cell?.dataset?.haz || dayKeys[0];
-                    openEvolutionPopup({
-                        mode: 'multiday',
-                        key,
-                        keys: dayKeys,
-                        dayIndex: d,
-                    });
+                    const key = ev.target.closest('.forecast-value')?.dataset.haz || rows[0].key;
+                    openEvolutionPopup({ mode: 'multiday', key, keys, dayIndex: d });
                 });
                 fc.appendChild(el);
             }
@@ -4714,7 +4754,7 @@
             const hero = document.getElementById('locationHeaderWrap');
             const pick = window._lipasPick;
             if (!hero || !pick) return;
-            if (pick.craft) {
+            if (pick.craft && (pick.image || isOrbitalPick(pick))) {
                 const img = safeCraftImage(pick.image);
                 hero.classList.toggle('craft-placeholder', !img);
                 hero.style.backgroundImage = img
@@ -4742,6 +4782,7 @@
             const prev = window._lipasPick;
             const sameCraft = craft && prev && prev.craft && prev.name === String(name || '');
             window._lipasPick = { name: String(name || 'Selected point'), lat, lon, craft, image, space: !!e.data.space, altKm: Number(e.data.altKm) || 0 };
+            if (!sameCraft) closeEvolutionPopup();
             document.getElementById('locationName').innerText = window._lipasPick.name;
             applyPickHero();
             let best = 1, bestD = Infinity;
@@ -5512,6 +5553,6 @@
     <script src="js/lipas-api.js"></script>
     <script src="backend.js" defer></script>
     <script src="js/sidebar.js?v=2" defer></script>
-    <script src="js/navbar.js?v=31" defer></script>
+    <script src="js/navbar.js?v=32" defer></script>
 </body>
 </html>

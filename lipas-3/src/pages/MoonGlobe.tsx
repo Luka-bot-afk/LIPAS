@@ -5,14 +5,15 @@ import { MoonLegend } from '../components/moon/MoonLegend'
 import { DEFAULT_HAZARD_LAYERS, MoonFilters } from '../components/moon/MoonFilters'
 import { MoonBottomTimeline } from '../components/moon/MoonBottomTimeline'
 import { LipasLogo } from '../components/moon/LipasLogo'
+import { CraftIcon, hasCraftIcon } from '../components/moon/CraftIcon'
 import { LegacyDashboardFrame } from '../components/moon/LegacyDashboardFrame'
-import { LUNAR_MOVERS, clockMinutes, kmToLatLon, type LunarMover, type SimClock } from '../data/lunarMovers'
+import { ALL_CRAFT, clockMinutes, kmToLatLon, type LunarMover, type SimClock } from '../data/lunarMovers'
 import { loadCraftTracks, trackPosition, type CraftTrack } from '../lib/craftTrack'
 import { MOON_HAZARDS, loadHazardGrid, type HazardGrid, type MoonHazardId } from '../lib/moonHazardField'
 import type { Selection } from '../adapters/forecast'
 import './MoonGlobe.css'
 
-const KIND_LABEL: Record<LunarMover['kind'], string> = { orbiter: 'Orbiter', satellite: 'Satellite', rover: 'Rover', lander: 'Lander' }
+const KIND_LABEL: Record<LunarMover['kind'], string> = { orbiter: 'Orbiter', satellite: 'Satellite', rover: 'Rover', lander: 'Landing site' }
 
 function shownHazard(layers: Record<MoonHazardId, boolean>, preferred: MoonHazardId | null): MoonHazardId | null {
   if (preferred && layers[preferred]) return preferred
@@ -20,9 +21,9 @@ function shownHazard(layers: Record<MoonHazardId, boolean>, preferred: MoonHazar
 }
 
 function moverSelection(mover: LunarMover, track: CraftTrack | undefined, whenMs: number): Selection | null {
-  const xyz = trackPosition(track, whenMs)
-  if (!xyz) return null
-  const ll = kmToLatLon(xyz)
+  const xyz = mover.site ? undefined : trackPosition(track, whenMs)
+  if (!mover.site && !xyz) return null
+  const ll = mover.site ? { ...mover.site, altKm: 0 } : kmToLatLon(xyz!)
   return {
     id: mover.id,
     kind: 'satellite',
@@ -30,7 +31,7 @@ function moverSelection(mover: LunarMover, track: CraftTrack | undefined, whenMs
     lat: ll.lat,
     lon: ll.lon,
     altKm: ll.altKm,
-    xyzKm: xyz,
+    xyzKm: xyz ?? undefined,
     body: 'moon',
     meta: { image: mover.image ? `${import.meta.env.BASE_URL}${mover.image}` : undefined, craft: 1 },
   }
@@ -90,7 +91,7 @@ export function MoonGlobe() {
   }, [])
 
   useEffect(() => {
-    if (pick?.kind !== 'mover') return
+    if (pick?.kind !== 'mover' || pick.mover.site) return
     const id = window.setInterval(() => setFollowTick((n) => n + 1), 1000)
     return () => window.clearInterval(id)
   }, [pick])
@@ -125,6 +126,9 @@ export function MoonGlobe() {
     <div className={`moon-globe ${split ? 'split' : ''}`}>
       {split && (
         <div className="moon-globe-legacy-pane">
+          <button type="button" className="moon-back" onClick={() => setPick(null)}>
+            <span aria-hidden="true">←</span> Back to globe
+          </button>
           <LegacyDashboardFrame selection={selection} />
         </div>
       )}
@@ -148,9 +152,10 @@ export function MoonGlobe() {
           </header>
           {listOpen && (
             <ul className="mover-list glass-strong">
-              {LUNAR_MOVERS.filter((m) => tracks.some((t) => t.id === m.id)).map((m) => (
+              {ALL_CRAFT.filter((m) => hasCraftIcon(m.kind) && (m.site || tracks.some((t) => t.id === m.id))).map((m) => (
                 <li key={m.id}>
                   <button type="button" onClick={() => onPick({ kind: 'mover', mover: m })}>
+                    <CraftIcon kind={m.kind} size={16} />
                     <span>{m.name}</span>
                     <span className="muted">{KIND_LABEL[m.kind]}</span>
                   </button>

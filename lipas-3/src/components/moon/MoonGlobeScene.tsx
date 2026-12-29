@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { Entity, ImageryLayer } from 'cesium'
 import { Cesium } from '../../lib/cesium'
 import type { Selection } from '../../adapters/forecast'
-import { LUNAR_SITES } from '../../data/lunarSites'
+import { CraftIcon, hasCraftIcon } from './CraftIcon'
 import {
+  ALL_CRAFT,
   LUNAR_MOVERS,
+  SURFACE_CRAFT,
   MOON_RADIUS_KM,
   clockMinutes,
   formatLunar,
@@ -77,93 +79,103 @@ export function pickToSelection(pick: MoonPick): Selection {
   return { id: pick.mover.id, kind: 'satellite', name: pick.mover.name, lat: 0, lon: 0, altKm: 0, body: 'moon' }
 }
 
-function craftIcon(kind: LunarMover['kind']) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 32
-  canvas.height = 32
-  const ctx = canvas.getContext('2d')!
-  ctx.clearRect(0, 0, 32, 32)
-  ctx.fillStyle = 'rgba(6, 10, 16, 0.72)'
-  ctx.beginPath()
-  ctx.arc(16, 16, 14, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.strokeStyle = '#f4f7fb'
-  ctx.fillStyle = '#f4f7fb'
-  ctx.lineWidth = 1.6
-  if (kind === 'rover') {
-    ctx.strokeRect(8, 12, 16, 8)
-    ctx.beginPath()
-    ctx.arc(12, 23, 2.4, 0, Math.PI * 2)
-    ctx.arc(20, 23, 2.4, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(16, 12)
-    ctx.lineTo(16, 7)
-    ctx.lineTo(21, 7)
-    ctx.stroke()
-  } else if (kind === 'lander') {
-    ctx.beginPath()
-    ctx.moveTo(16, 6)
-    ctx.lineTo(24, 18)
-    ctx.lineTo(8, 18)
-    ctx.closePath()
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(10, 18)
-    ctx.lineTo(7, 25)
-    ctx.moveTo(22, 18)
-    ctx.lineTo(25, 25)
-    ctx.stroke()
-  } else {
-    ctx.fillRect(13, 12, 6, 8)
-    ctx.fillRect(3, 13, 9, 6)
-    ctx.fillRect(20, 13, 9, 6)
-    ctx.beginPath()
-    ctx.moveTo(16, 12)
-    ctx.lineTo(16, 6)
-    ctx.stroke()
-  }
-  return canvas
-}
+const AXES = [
+  { id: 'X', color: '#ff7b7b', dir: { x: 1, y: 0, z: 0 } },
+  { id: 'Y', color: '#6fe3a0', dir: { x: 0, y: 1, z: 0 } },
+  { id: 'Z', color: '#7cb8ff', dir: { x: 0, y: 0, z: 1 } },
+]
+const PLANE_HALF = 3000
+const AXIS_LABEL = 3450
+const along = (d: Vec3, k: number): Vec3 => ({ x: d.x * k, y: d.y * k, z: d.z * k })
+
+type PlaneDef = { id: string; color: string; alpha: number; at: (u: number, v: number) => Vec3 }
+const PLANES: PlaneDef[] = [
+  { id: 'XY plane', color: '#f2c46d', alpha: 0.16, at: (u, v) => ({ x: u, y: v, z: 0 }) },
+  { id: 'XZ plane', color: '#c79bff', alpha: 0.08, at: (u, v) => ({ x: u, y: 0, z: v }) },
+]
+
+const ICON_CRAFT = ALL_CRAFT.filter((m) => hasCraftIcon(m.kind))
+/** Rovers parked at a landing site are drawn beside that site's icon. */
+const ICON_SHIFT = new Map(
+  SURFACE_CRAFT.filter((m) => m.kind === 'rover' && SURFACE_CRAFT.some((o) => o.kind === 'lander' && Math.hypot(o.site!.lat - m.site!.lat, o.site!.lon - m.site!.lon) < 0.5)).map((m) => [m.id, 22]),
+)
 
 function addGrid(viewer: import('cesium').Viewer) {
-  const lines = viewer.scene.primitives.add(new PolylineCollection()) as import('cesium').PolylineCollection
-  const faint = Material.fromType('Color', { color: Color.fromCssColorString('#9fb4cc').withAlpha(0.08) })
-  const plane = Material.fromType('Color', { color: Color.fromCssColorString('#b8c8dc').withAlpha(0.16) })
+  const group = viewer.scene.primitives.add(new Cesium.PrimitiveCollection()) as import('cesium').PrimitiveCollection
+  const lines = group.add(new PolylineCollection()) as import('cesium').PolylineCollection
+  const mat = (c: string, a: number) => Material.fromType('Color', { color: Color.fromCssColorString(c).withAlpha(a) })
+  const H = PLANE_HALF
+
+  for (const p of PLANES) {
+    const corners = [p.at(-H, -H), p.at(H, -H), p.at(H, H), p.at(-H, H)].map(toC)
+    group.add(
+      new Cesium.Primitive({
+        geometryInstances: new Cesium.GeometryInstance({
+          geometry: new Cesium.PolygonGeometry({
+            polygonHierarchy: new Cesium.PolygonHierarchy(corners),
+            perPositionHeight: true,
+            arcType: ArcType.NONE,
+            vertexFormat: Cesium.PerInstanceColorAppearance.FLAT_VERTEX_FORMAT,
+          }),
+          attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(Color.fromCssColorString(p.color).withAlpha(p.alpha)) },
+        }),
+        appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true, closed: false }),
+        allowPicking: false,
+        asynchronous: false,
+      }),
+    )
+    const inner = mat(p.color, 0.35)
+    const edge = mat(p.color, 0.9)
+    for (let k = -H; k <= H; k += GRID_STEP_KM) {
+      if (k === 0) continue
+      const rim = Math.abs(k) === H
+      lines.add({ positions: [toC(p.at(k, -H)), toC(p.at(k, H))], width: rim ? 1.5 : 1, material: rim ? edge : inner })
+      lines.add({ positions: [toC(p.at(-H, k)), toC(p.at(H, k))], width: rim ? 1.5 : 1, material: rim ? edge : inner })
+    }
+  }
+
+  for (const a of AXES) {
+    lines.add({ positions: [Cartesian3.ZERO, toC(along(a.dir, H + 200))], width: 2.5, material: mat(a.color, 0.95) })
+    lines.add({ positions: [Cartesian3.ZERO, toC(along(a.dir, -H))], width: 1.5, material: mat(a.color, 0.4) })
+  }
+
+  // Faint equatorial grid that keeps extending outward with the camera.
+  const outer = group.add(new PolylineCollection()) as import('cesium').PolylineCollection
+  const faint = mat('#1c2430', 1)
   const paint = () => {
-    lines.removeAll()
-    const distKm = Cartesian3.magnitude(viewer.camera.positionWC) / 1000
-    const half = 4
-    const E = Math.max(half * GRID_STEP_KM, distKm * 4)
-    const seg = (a: Vec3, b: Vec3, material: import('cesium').Material, width = 1) =>
-      lines.add({ positions: [toC(a), toC(b)], width, material })
-    for (let i = -half; i <= half; i++) {
-      for (let j = -half; j <= half; j++) {
-        const u = i * GRID_STEP_KM
-        const v = j * GRID_STEP_KM
-        const onPlane = i === 0 || j === 0
-        if (!onPlane && (i % 2 !== 0 || j % 2 !== 0)) continue
-        const m = onPlane ? plane : faint
-        seg({ x: -E, y: u, z: v }, { x: E, y: u, z: v }, m)
-        seg({ x: u, y: -E, z: v }, { x: u, y: E, z: v }, m)
-        seg({ x: u, y: v, z: -E }, { x: u, y: v, z: E }, m)
+    outer.removeAll()
+    const E = Math.max(H * 2, (Cartesian3.magnitude(viewer.camera.positionWC) / 1000) * 4)
+    const seg = (a: Vec3, b: Vec3) => outer.add({ positions: [toC(a), toC(b)], width: 1, material: faint })
+    for (let k = -9000; k <= 9000; k += GRID_STEP_KM * 3) {
+      const spans = Math.abs(k) <= H ? [[-E, -H], [H, E]] : [[-E, E]]
+      for (const [a, b] of spans) {
+        seg({ x: a, y: k, z: 0 }, { x: b, y: k, z: 0 })
+        seg({ x: k, y: a, z: 0 }, { x: k, y: b, z: 0 })
       }
     }
-    const axis = (c: string) => Material.fromType('Color', { color: Color.fromCssColorString(c).withAlpha(0.7) })
-    seg({ x: 0, y: 0, z: 0 }, { x: E, y: 0, z: 0 }, axis('#ef8a8a'), 1.5)
-    seg({ x: 0, y: 0, z: 0 }, { x: 0, y: E, z: 0 }, axis('#8ad6a8'), 1.5)
-    seg({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: E }, axis('#8ab4ef'), 1.5)
   }
   paint()
   viewer.camera.changed.addEventListener(paint)
   viewer.camera.percentageChanged = 0.08
-  return lines
+  return group
 }
+
+type GridLabel = { text: string; color: string; axis: boolean; at: (cam: Vec3) => Vec3 }
+const side = (v: number) => (v < 0 ? -1 : 1)
+const GRID_LABELS: GridLabel[] = [
+  ...AXES.map((a) => ({ text: `+${a.id}`, color: a.color, axis: true, at: () => along(a.dir, AXIS_LABEL) })),
+  ...AXES.map((a) => ({ text: `−${a.id}`, color: a.color, axis: false, at: () => along(a.dir, -PLANE_HALF - 300) })),
+  // Plane names sit on the outer corner nearest the viewer.
+  { text: PLANES[0].id, color: PLANES[0].color, axis: false, at: (c) => PLANES[0].at(-side(c.x) * 1900, side(c.y) * 2500) },
+  { text: PLANES[1].id, color: PLANES[1].color, axis: false, at: (c) => PLANES[1].at(side(c.x) * 2000, side(c.z) * 2600) },
+]
 
 function homeView(viewer: import('cesium').Viewer, lon = 10) {
   viewer.camera.lookAtTransform(Matrix4.IDENTITY)
+  const canvas = viewer.scene.canvas
+  const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight)
   viewer.camera.setView({
-    destination: Cartesian3.fromDegrees(lon, 12, R * 3.6, MOON),
+    destination: Cartesian3.fromDegrees(lon, 24, R * (aspect < 1 ? 8 : 5.6), MOON),
     orientation: { heading: 0, pitch: -CMath.PI_OVER_TWO, roll: 0 },
   })
 }
@@ -171,7 +183,8 @@ function homeView(viewer: import('cesium').Viewer, lon = 10) {
 export function MoonGlobeScene({ grid, hazard, simMinutes, clock, pick, showGrid, tracks, onPick }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<import('cesium').Viewer | null>(null)
-  const gridRef = useRef<import('cesium').PolylineCollection | null>(null)
+  const gridRef = useRef<import('cesium').PrimitiveCollection | null>(null)
+  const overlay = useRef<HTMLDivElement>(null)
   const layerRef = useRef<ImageryLayer | null>(null)
   const markerRef = useRef<Entity | null>(null)
   const movers = useRef(new Map<string, Entity>())
@@ -259,39 +272,54 @@ export function MoonGlobeScene({ grid, hazard, simMinutes, clock, pick, showGrid
           const xyz = trackPosition(tracksRef.current.find((t) => t.id === m.id), when())
           return xyz ? toC(xyz) : undefined
         }, false),
-        billboard: {
-          image: craftIcon(m.kind),
-          width: 26,
-          height: 26,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        },
         viewFrom: new Cartesian3(0, -250_000, 900_000),
       })
       movers.current.set(m.id, entity)
     }
-    for (const s of LUNAR_SITES) {
-      viewer.entities.add({
-        id: `site:${s.id}`,
-        position: Cartesian3.fromDegrees(s.lon, s.lat, 500, MOON),
-        point: { pixelSize: 5, color: Color.WHITE.withAlpha(0.85), outlineColor: Color.BLACK.withAlpha(0.6), outlineWidth: 1 },
-      })
+
+    // Icons and axis labels are DOM vectors pinned to the scene, so they stay sharp.
+    const ray = new Cesium.Ray()
+    const visible = (pos: import('cesium').Cartesian3) => {
+      const cam = viewer.camera.positionWC
+      if (Cartesian3.magnitude(pos) < R + 1000) return Cartesian3.dot(pos, cam) > R * R
+      ray.origin = cam
+      Cartesian3.normalize(Cartesian3.subtract(pos, cam, ray.direction), ray.direction)
+      const hit = IntersectionTests.rayEllipsoid(ray, MOON)
+      return !hit || hit.start > Cartesian3.distance(cam, pos)
     }
+    const fixed = new Map(SURFACE_CRAFT.map((m) => [m.id, toC(latLonToKm(m.site!.lat, m.site!.lon, 0))]))
+    const nodes = Array.from(overlay.current?.children ?? []) as HTMLElement[]
+    const dpr = window.devicePixelRatio || 1
+    const snap = (v: number) => Math.round(v * dpr) / dpr
+    const place = (node: HTMLElement | undefined, pos: import('cesium').Cartesian3 | null, shift = 0) => {
+      if (!node) return
+      const w = pos && visible(pos) ? Cesium.SceneTransforms.worldToWindowCoordinates(scene, pos) : undefined
+      if (!w || w.x < -30 || w.y < -30 || w.x > scene.canvas.clientWidth + 30 || w.y > scene.canvas.clientHeight + 30) {
+        if (node.style.visibility !== 'hidden') node.style.visibility = 'hidden'
+        return
+      }
+      node.style.visibility = 'visible'
+      node.style.transform = `translate(${snap(w.x + shift)}px, ${snap(w.y)}px) translate(-50%, -50%)`
+    }
+    const stopOverlay = scene.postRender.addEventListener(() => {
+      const cam = toKm(viewer.camera.positionWC)
+      GRID_LABELS.forEach((l, i) => place(nodes[i], gridRef.current?.show ? toC(l.at(cam)) : null))
+      const t = when()
+      ICON_CRAFT.forEach((m, i) => {
+        let pos = fixed.get(m.id) ?? null
+        if (!pos) {
+          const xyz = trackPosition(tracksRef.current.find((tr) => tr.id === m.id), t)
+          if (xyz) pos = toC(xyz)
+        }
+        place(nodes[GRID_LABELS.length + i], pos, ICON_SHIFT.get(m.id))
+      })
+    })
 
     homeView(viewer)
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(ScreenSpaceEventType.LEFT_DOUBLE_CLICK)
 
     const handler = new ScreenSpaceEventHandler(scene.canvas)
     handler.setInputAction((e: { position: import('cesium').Cartesian2 }) => {
-      const picked = scene.pick(e.position)
-      const id = typeof picked?.id?.id === 'string' ? (picked.id.id as string) : ''
-      if (id.startsWith('mover:')) {
-        const mover = LUNAR_MOVERS.find((m) => m.id === id.slice(6))
-        if (mover) return onPickRef.current({ kind: 'mover', mover })
-      }
-      if (id.startsWith('site:')) {
-        const s = LUNAR_SITES.find((x) => x.id === id.slice(5))
-        if (s) return onPickRef.current({ kind: 'surface', lat: s.lat, lon: s.lon, name: `${s.name} · ${formatLunar(s.lat, s.lon)}` })
-      }
       const ray = viewer.camera.getPickRay(e.position)
       if (!ray) return
       const hit = IntersectionTests.rayEllipsoid(ray, MOON)
@@ -312,6 +340,7 @@ export function MoonGlobeScene({ grid, hazard, simMinutes, clock, pick, showGrid
 
     const moverMap = movers.current
     return () => {
+      stopOverlay()
       handler.destroy()
       viewer.destroy()
       viewerRef.current = null
@@ -351,8 +380,10 @@ export function MoonGlobeScene({ grid, hazard, simMinutes, clock, pick, showGrid
       let best = -Infinity
       let lon = 10
       field?.forEach((row) => row.forEach((v, j) => { if (v > best) { best = v; lon = grid.lons[j] } }))
-      homeLon.current = lon - 50
-      homeView(viewer, homeLon.current)
+      // Keep an oblique view of the axes so X, Y and Z all read clearly.
+      const snapped = Math.round((lon - 50 - 40) / 90) * 90 + 40
+      homeLon.current = snapped
+      homeView(viewer, snapped)
     }
     if (!hazard) {
       if (layerRef.current) {
@@ -390,6 +421,15 @@ export function MoonGlobeScene({ grid, hazard, simMinutes, clock, pick, showGrid
       }
       return
     }
+    if (pick.kind === 'mover' && pick.mover.site) {
+      if (viewer.trackedEntity) viewer.trackedEntity = undefined
+      viewer.camera.flyTo({
+        destination: Cartesian3.fromDegrees(pick.mover.site.lon, pick.mover.site.lat, R * 0.9, MOON),
+        orientation: { heading: 0, pitch: -CMath.PI_OVER_TWO, roll: 0 },
+        duration: 1.1,
+      })
+      return
+    }
     if (pick.kind === 'mover') {
       const entity = movers.current.get(pick.mover.id)
       if (!entity) return
@@ -413,6 +453,26 @@ export function MoonGlobeScene({ grid, hazard, simMinutes, clock, pick, showGrid
 
   return (
     <div className="moon-globe-canvas" ref={host} data-globe="cesium">
+      <div className="moon-overlay" ref={overlay}>
+        {GRID_LABELS.map((l) => (
+          <span key={l.text} className={`moon-axis-label ${l.axis ? 'axis' : ''}`} style={{ color: l.color }}>
+            {l.text}
+          </span>
+        ))}
+        {ICON_CRAFT.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className={`moon-craft ${m.kind} ${pick?.kind === 'mover' && pick.mover.id === m.id ? 'on' : ''}`}
+            data-craft={m.id}
+            title={m.name}
+            aria-label={m.name}
+            onClick={() => onPick({ kind: 'mover', mover: m })}
+          >
+            <CraftIcon kind={m.kind} size={m.site ? 22 : 28} />
+          </button>
+        ))}
+      </div>
       {error && <div className="moon-globe-error">Cesium globe unavailable: {error}</div>}
     </div>
   )
