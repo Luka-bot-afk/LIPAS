@@ -1909,11 +1909,15 @@ function updateMainPanel() {
   const accEl = document.getElementById('generalAccuracy');
   const mapCont = document.getElementById('mapContainer');
   const mapCanvas = document.getElementById('mapCanvas');
-  if (nameEl) nameEl.textContent = loc.name;
+  if (nameEl) nameEl.textContent = window._lipasPick?.name || loc.name;
   if (cycleEl) {
     if (document.body?.dataset?.app === 'mercury' || window.LIPAS_MERCURY) {
     } else {
-      cycleEl.textContent = `${getLunarPhase()} · ${loc.illumination}% illumination`;
+      const pick = window._lipasPick;
+      const orbital = !!(pick && (pick.space || (pick.craft && Number(pick.altKm) > 5)));
+      cycleEl.textContent = orbital
+        ? (pick.altKm ? `Altitude ${Math.round(pick.altKm)} km` : 'Space point')
+        : (window._forecastCycle || `${getLunarPhase()} · ${loc.illumination}% illumination`);
     }
   }
   document.title = `L.I.P.A.S. - ${loc.name}`;
@@ -2084,7 +2088,11 @@ function updateAdvice() {
   if(!currentLocation) return;
   if (typeof window.renderSuggestedActivities === 'function' && typeof window._forecastCache !== 'undefined') {
     try {
-      window.renderSuggestedActivities(window._forecastCache, null, currentLocation);
+      const pick = window._lipasPick;
+      const loc = pick
+        ? { ...(currentLocation || {}), name: pick.name, lat: pick.lat, lon: pick.lon }
+        : currentLocation;
+      window.renderSuggestedActivities(window._forecastCache, null, loc);
       return;
     } catch (e) {  }
   }
@@ -2159,7 +2167,7 @@ function startMoonFactRotator() {
   const show = (i) => {
     el.style.opacity = '0';
     setTimeout(() => {
-      el.textContent = `Did you know… ${MOON_FACTS[i % MOON_FACTS.length]}`;
+      el.textContent = MOON_FACTS[i % MOON_FACTS.length];
       el.style.opacity = '1';
     }, 250);
   };
@@ -2402,6 +2410,7 @@ function updateLocationColors() {
 }
 window.updateLocationColors = updateLocationColors;
 function setLoading(msg, pct) {
+  if (window._lipasPick) return;
   const loadingIndicator = document.getElementById('loadingIndicator');
   const loadingText = loadingIndicator?.querySelector('.loading-text');
   if (loadingText) { loadingText.textContent = msg; return; }

@@ -325,7 +325,7 @@
     ctx.arc(end.x, end.y, 4.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = light ? "#1c1915" : "#d7f8e8";
-    ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.font = "12px Inter, sans-serif";
     ctx.fillText("Corridor in altitude", w * 0.68, 36);
     ctx.fillStyle = document.documentElement.dataset.theme === "light" ? "#5c564c" : "#8fb8a8";
     ctx.fillText(`Peak ${Math.round(maxAlt)} km`, w * 0.68, 56);
@@ -366,7 +366,7 @@
     ctx.ellipse(px(saa.lon), py(saa.lat), Math.abs(px(saa.lon + saa.rlo) - px(saa.lon)), Math.abs(py(saa.lat + saa.rla) - py(saa.lat)), 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "rgba(226,91,91,0.45)";
-    ctx.font = "10px IBM Plex Sans, sans-serif";
+    ctx.font = "10px Inter, sans-serif";
     ctx.fillText("SAA", px(saa.lon) - 10, py(saa.lat));
     if (b.loLa < 0 && b.hiLa > 0) {
       ctx.strokeStyle = "rgba(126,224,176,0.28)";
@@ -401,13 +401,13 @@
     }
     ctx.shadowBlur = 0;
     ctx.fillStyle = "#c5ddd0";
-    ctx.font = "600 12px IBM Plex Sans, sans-serif";
+    ctx.font = "600 12px Inter, sans-serif";
     const fromN = siteLabel(plan && plan.from && plan.from.id);
     const toN = siteLabel(plan && plan.to && plan.to.id);
     ctx.fillText(fromN, Math.min(w - 120, px(a.lon) + 8), py(a.lat) - 8);
     ctx.fillText(toN, Math.min(w - 120, px(z.lon) + 8), py(z.lat) + 16);
     ctx.fillStyle = "#9ec9b4";
-    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.font = "11px Inter, sans-serif";
     ctx.fillText("Ground track", 18, 16);
   }
   function drawAlt(samples) {
@@ -431,7 +431,7 @@
     const yAt = (alt) => top + (1 - alt / hi) * (h - top - bot);
     ctx.strokeStyle = "rgba(62,207,142,0.1)";
     ctx.fillStyle = "rgba(158,201,180,0.55)";
-    ctx.font = "10px IBM Plex Sans, sans-serif";
+    ctx.font = "10px Inter, sans-serif";
     ctx.textAlign = "right";
     [0, 0.25, 0.5, 0.75, 1].forEach((f) => {
       const y = yAt(hi * f);
@@ -468,11 +468,11 @@
       ctx.fillStyle = light ? "#1a1916" : "#e8f6ee";
       ctx.beginPath(); ctx.arc(x, yAt(alts[hoverIdx]), 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = light ? "#5c564c" : "#c5ddd0";
-      ctx.font = "11px IBM Plex Sans, sans-serif";
+      ctx.font = "11px Inter, sans-serif";
       ctx.fillText(`${s.phase} · ${fmt(s.alt_km, 0)} km · Kp ${fmt(s.kp, 1)}`, Math.min(w - 180, x + 8), yAt(alts[hoverIdx]) - 8);
     }
     ctx.fillStyle = light ? "#5c564c" : "#9ec9b4";
-    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.font = "11px Inter, sans-serif";
     ctx.fillText(`Altitude · peak ${fmt(hi, 0)} km`, left, 16);
   }
   function sampleAtEvent(canvas, ev) {
@@ -663,21 +663,6 @@
     $("btn-run").addEventListener("click", () => run().catch(() => setBusy(false)));
     $("btn-best").addEventListener("click", applyBest);
     $("btn-pdf").addEventListener("click", downloadPDF);
-    $("btn-luna")?.addEventListener("click", async () => {
-      const out = $("luna-plan-out");
-      if (!out) return;
-      out.textContent = "Thinking through the corridor…";
-      const ask = window.lipasAskLuna;
-      if (typeof ask !== "function") {
-        out.textContent = "Luna is not on this page yet.";
-        return;
-      }
-      const text = await ask(
-        "Review this Earth corridor as a planning helper. Say if the window is usable and what to watch. Do not claim this replaces a range commit.",
-        { plan: plan || {}, site: $("inp-name")?.value }
-      );
-      out.textContent = text || "Luna did not return a review. Try again.";
-    });
     ["pathCanvas", "altCanvas"].forEach((id) => {
       const el = $(id);
       el.addEventListener("mousemove", onHover);

@@ -1,40 +1,54 @@
-import { useStore } from '../../state/store'
+import { MOON_HAZARDS, hazardById, hazardGradient, hazardRange, type HazardGrid, type MoonHazardId } from '../../lib/moonHazardField'
 
-const ITEMS = [
-  { color: '#ff3b2a', label: 'Radiation' },
-  { color: '#ff6a10', label: 'Solar storms' },
-  { color: '#ffc020', label: 'Micrometeorites' },
-  { color: '#c49a55', label: 'Dust' },
-  { color: '#4ab0ff', label: 'Temperature' },
-  { color: '#b070ff', label: 'Moonquakes' },
-]
+type Props = {
+  grid: HazardGrid | null
+  failed: boolean
+  hazard: MoonHazardId | null
+  onHazard: (id: MoonHazardId) => void
+}
 
-export function MoonLegend() {
-  const { legendOpen, setLegendOpen } = useStore()
-  if (!legendOpen) {
-    return (
-      <button type="button" className="moon-corner-btn legend glass-strong" onClick={() => setLegendOpen(true)}>
-        Open legend
-      </button>
-    )
-  }
+export function MoonLegend({ grid, failed, hazard, onHazard }: Props) {
+  const h = hazard ? hazardById(hazard) : null
+  const range = grid && hazard ? hazardRange(grid, hazard) : null
+  const ticks = range && h ? [0, 0.25, 0.5, 0.75, 1].map((t) => (range.min + (range.max - range.min) * t).toFixed(h.digits)) : []
 
   return (
-    <aside className="moon-legend glass-strong">
-      <div className="moon-panel-head">
-        <h3>Hazards</h3>
-        <button type="button" className="icon-btn" onClick={() => setLegendOpen(false)} aria-label="Close legend">
-          ✕
-        </button>
-      </div>
-      <ul className="moon-legend-list">
-        {ITEMS.map((item) => (
-          <li key={item.label}>
-            <span className="swatch" style={{ background: item.color }} />
-            {item.label}
-          </li>
+    <aside className="moon-legend glass-strong" aria-label="Hazard legend">
+      <div className="hazard-grid" role="radiogroup" aria-label="Hazard layer">
+        {MOON_HAZARDS.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            role="radio"
+            aria-checked={x.id === hazard}
+            className={`chip ${x.id === hazard ? 'on' : ''}`}
+            onClick={() => onHazard(x.id)}
+          >
+            {x.label}
+          </button>
         ))}
-      </ul>
+      </div>
+      {h ? (
+      <div className="moon-legend-title">
+        <span>{h.label}</span>
+        <span className="muted">{h.unit}</span>
+      </div>
+      ) : (
+        <p className="moon-note">No hazard layer selected.</p>
+      )}
+      {h && range ? (
+        <>
+          <div className="moon-legend-bar" style={{ background: hazardGradient(h) }} />
+          <div className="moon-legend-ticks">
+            {ticks.map((t, i) => (
+              <span key={i}>{t}</span>
+            ))}
+          </div>
+          <p className="moon-note">{grid!.step_deg}° grid</p>
+        </>
+      ) : h ? (
+        <p className="moon-note">{failed ? 'Hazard data unavailable.' : 'Loading hazard data…'}</p>
+      ) : null}
     </aside>
   )
 }

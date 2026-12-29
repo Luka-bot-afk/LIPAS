@@ -61,4 +61,6 @@ lipas-3/dist/
 !lipas-3/public/data/**
 !lipas-3/public/ui/
 !lipas-3/public/ui/**
+!lipas-3/public/craft/
+!lipas-3/public/craft/**
 !lipas-3/package-lock.json

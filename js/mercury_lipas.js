@@ -700,7 +700,7 @@
     const ymin = g[yKey === "y" ? "y_min" : "z_min"];
     const ymax = g[yKey === "y" ? "y_max" : "z_max"];
     ctx.fillStyle = themeMuted();
-    ctx.font = "10px IBM Plex Sans, sans-serif";
+    ctx.font = "10px Inter, sans-serif";
     ctx.textAlign = "left";
     for (let i = 0; i <= 4; i++) {
       const xVal = g.x_min + ((g.x_max - g.x_min) * i) / 4;
@@ -800,7 +800,7 @@
     ctx.arc(cx, cy, pr, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#f0a060";
-    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.font = "11px Inter, sans-serif";
     ctx.fillText("SUN →", W - 64, 18);
     drawAxisTicks(ctx, W, H, grid, yKey);
   }
@@ -905,7 +905,7 @@
       stroke(mag.magnetopause.south, lightOn() ? "rgba(26,25,22,0.72)" : "rgba(255,255,255,0.75)");
     }
     ctx.fillStyle = themeInk();
-    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.font = "11px Inter, sans-serif";
     ctx.fillText("log |B| nT", 10, 16);
     drawAxisTicks(ctx, W, H, g, "z");
     const leg = $("magLegend");
@@ -977,7 +977,7 @@
     ctx.arc(cx, cy, Math.abs(ex - cx), 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = themeInk();
-    ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.font = "12px Inter, sans-serif";
     ctx.fillText(`Shield ${fmt(rss, 2)} RM`, 14, 22);
     drawAxisTicks(ctx, W, H, g, "z");
     const leg = $("magLegend");
@@ -999,7 +999,7 @@
     ctx.fillStyle = "rgba(242,197,109,0.1)";
     ctx.fillRect(W - 80, 0, 80, H);
     ctx.fillStyle = "#f0a060";
-    ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.font = "12px Inter, sans-serif";
     ctx.fillText("SUN →", W - 62, 24);
     const drawShue = (R, col, width) => {
       ctx.beginPath();
@@ -1029,7 +1029,7 @@
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = themeInk();
-    ctx.font = "13px IBM Plex Sans, sans-serif";
+    ctx.font = "13px Inter, sans-serif";
     ctx.fillText(`Shield = ${fmt(rss, 2)} RM`, 18, 28);
     ctx.fillStyle = themeMuted();
     ctx.fillText(`Bow shock ≈ ${fmt(rbs, 2)} R_M`, 18, 48);
@@ -1075,7 +1075,7 @@
     ctx.arc(cx, cy, pr, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = themeInk();
-    ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.font = "12px Inter, sans-serif";
     ctx.fillText(`n ≈ ${fmt(dens, 1)} cm⁻³ · V ${fmt(spd, 0)} km/s`, 14, 22);
     const leg = $("magLegend");
     if (leg) {
@@ -1097,7 +1097,7 @@
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = themeMuted();
-    ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.font = "12px Inter, sans-serif";
     ctx.fillText("+Bz", cx - 12, cy - r - 10);
     ctx.fillText("−Bz", cx - 12, cy + r + 18);
     ctx.fillText("+By", cx + r + 10, cy + 4);
@@ -1112,10 +1112,10 @@
       ctx.lineTo(x2, y2);
       ctx.stroke();
       ctx.fillStyle = themeInk();
-      ctx.font = "14px IBM Plex Sans, sans-serif";
+      ctx.font = "14px Inter, sans-serif";
       ctx.fillText(`${clock.orientation}`, W * 0.62, H * 0.35);
       ctx.fillStyle = themeMuted();
-      ctx.font = "13px IBM Plex Sans, sans-serif";
+      ctx.font = "13px Inter, sans-serif";
       ctx.fillText(`By ${fmt(clock.by_nt, 1)} nT`, W * 0.62, H * 0.35 + 24);
       ctx.fillText(`Bz ${fmt(clock.bz_nt, 1)} nT`, W * 0.62, H * 0.35 + 44);
       ctx.fillText(`${fmt(clock.angle_deg, 0)}°`, W * 0.62, H * 0.35 + 64);
@@ -1238,7 +1238,7 @@
       ctx.fillStyle = "rgba(226,91,91,0.10)";
       ctx.fillRect(pad.l, yf, w, pad.t + h - yf);
       ctx.fillStyle = "#e25b5b";
-      ctx.font = "10px IBM Plex Sans, sans-serif";
+      ctx.font = "10px Inter, sans-serif";
       ctx.fillText(extra.floorLabel || "threshold", pad.l + 6, yf - 4);
     }
     strokeSeries(series, color, 2.2, true);
@@ -1289,7 +1289,7 @@
       const delta = a1 - a0;
       const trend = Math.abs(delta) < (hi - lo) * 0.04 ? "steady" : delta > 0 ? "rising" : "falling";
       ctx.fillStyle = light ? "#5c564c" : "#9eb0c4";
-      ctx.font = "11px IBM Plex Sans, sans-serif";
+      ctx.font = "11px Inter, sans-serif";
       const note = `${trend} · now ${fmt(tail[tail.length - 1].v, extra?.digits ?? 1)}`;
       ctx.fillText(extra?.caption ? `${extra.caption} · ${note}` : note, pad.l + 4, 14);
       if (extra?.zero && finite.some((p) => p.v < 0)) {
@@ -1298,7 +1298,7 @@
       }
     }
     ctx.fillStyle = light ? "#5c564c" : "#8fa3b8";
-    ctx.font = "10px IBM Plex Sans, sans-serif";
+    ctx.font = "10px Inter, sans-serif";
     ctx.fillText(fmt(hi, extra?.digits ?? 1), 4, pad.t + 8);
     ctx.fillText(fmt(lo, extra?.digits ?? 1), 4, pad.t + h);
     if (extra?.lstAxis) {
@@ -1332,7 +1332,7 @@
     bars.forEach((b, i) => {
       const y = 40 + i * 70;
       ctx.fillStyle = themeMuted();
-      ctx.font = "12px IBM Plex Sans, sans-serif";
+      ctx.font = "12px Inter, sans-serif";
       ctx.fillText(`${b[0]}  ${fmt(b[1], 2)} nPa`, 16, y);
       ctx.fillStyle = b[2];
       ctx.fillRect(16, y + 10, (cssW - 40) * (b[1] / max), 18);
@@ -1357,7 +1357,7 @@
     rows.forEach((s, i) => {
       const y = 16 + i * 28;
       ctx.fillStyle = s.id === siteId ? themeInk() : themeMuted();
-      ctx.font = "11px IBM Plex Sans, sans-serif";
+      ctx.font = "11px Inter, sans-serif";
       ctx.fillText(s.name.split(" (")[0], 8, y + 8);
       ctx.fillStyle = "#e07a3d";
       ctx.fillRect(140, y, ((cssW - 160) * s.radiation) / maxR, 10);
@@ -1436,12 +1436,12 @@
     ctx.arc(ex, ey, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = themeInk();
-    ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.font = "12px Inter, sans-serif";
     ctx.fillText("Sun", cx - 12, cy - 22);
     ctx.fillText("Mercury", mx + 10, my + 4);
     ctx.fillText("Earth", ex + 10, ey + 4);
     ctx.fillStyle = "#c4a574";
-    ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.font = "12px Inter, sans-serif";
     ctx.fillText(`r = ${fmt(rAu, 4)} AU`, 14, 22);
     ctx.fillText(`Δλ (Merc−Earth) ${fmt(rel, 1)}°`, 14, 42);
     ctx.fillText(`λ_M ${fmt(mercLon, 1)}° · λ_E ${fmt(earthLon, 1)}°`, 14, 62);
@@ -1701,7 +1701,7 @@
       }
     }
     ctx.fillStyle = "#f2c56d";
-    ctx.font = "10px IBM Plex Sans, sans-serif";
+    ctx.font = "10px Inter, sans-serif";
     ctx.fillText("SUN", sunX - 12, sunY + sunR + 14);
     const mercX = W - 52;
     const mercY = H / 2;
@@ -1731,7 +1731,7 @@
     ctx.arc(mercX - 4, mercY - 3, mercR * 0.55, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = themeMuted();
-    ctx.font = "10px IBM Plex Sans, sans-serif";
+    ctx.font = "10px Inter, sans-serif";
     ctx.fillText("Mercury", mercX - 22, mercY + mercR + 14);
     const n = 28 + Math.round(intensity * 90) + Math.round(density / 8);
     let s = Math.abs(Math.round(sep * 9137 + protons * 401 + hi * 17 + flareIdx * 91)) >>> 0 || 1;
@@ -1767,7 +1767,7 @@
     ctx.fillStyle = lightOn() ? "rgba(255,253,249,0.88)" : "rgba(7,9,12,0.72)";
     ctx.fillRect(8, H - 30, W - 16, 22);
     ctx.fillStyle = themeInk();
-    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.font = "11px Inter, sans-serif";
     ctx.fillText(
       `SEP ${fmt(sep, 1)} · protons ${fmt(protons, 1)} · shield ${fmt(rss, 2)} · wind ${fmt(pDyn, 1)} · flare ${fmt(flareIdx, 1)} · T+${hi}h`,
       14,
@@ -1791,7 +1791,7 @@
     }
   }
   function hideMoonSections() {
-    const hide = ["evaNowStrip", "terminator-section", "nearfar-section", "forecastHorizonRow", "illumination-section"];
+    const hide = ["eva-windows-section", "terminator-section", "nearfar-section", "forecastHorizonRow", "illumination-section"];
     hide.forEach((id) => {
       const el = $(id);
       if (el) el.style.display = "none";

@@ -70,7 +70,7 @@ body.mercury-mode .moon-assist-pulse {
 body.mercury-mode .moon-assist-panel {
   background: linear-gradient(165deg, rgba(42, 28, 18, 0.98), rgba(14, 12, 10, 0.99));
 }
-body.mercury-mode #evaNowStrip,
+body.mercury-mode #eva-windows-section,
 body.mercury-mode .advice-head,
 body.mercury-mode .advice-box,
 body.mercury-mode #terminator-section,

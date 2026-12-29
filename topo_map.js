@@ -204,7 +204,7 @@ const TOPO = (() => {
         ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1 * baseScale; ctx.stroke();
         if (name) {
             ctx.save();
-            ctx.font = `600 ${11 * baseScale}px IBM Plex Sans, system-ui, sans-serif`;
+            ctx.font = `600 ${11 * baseScale}px Inter, system-ui, sans-serif`;
             const tw = ctx.measureText(name).width;
             const lx = cx + 16 * baseScale, ly = cy - 10 * baseScale;
             const padX = 8 * baseScale, padY = 5 * baseScale;
@@ -257,7 +257,7 @@ const TOPO = (() => {
             const label = (names[i] || '').split(/[---]/)[0].trim().slice(0, 18);
             if (label && dist < 14) {
                 ctx.save();
-                ctx.font = '500 9px IBM Plex Sans, system-ui, sans-serif';
+                ctx.font = '500 9px Inter, system-ui, sans-serif';
                 ctx.fillStyle = `rgba(200,220,240,${0.7 * a})`;
                 ctx.fillText(label, px + 7, py + 3);
                 ctx.restore();

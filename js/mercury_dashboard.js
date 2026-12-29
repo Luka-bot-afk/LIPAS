@@ -153,7 +153,7 @@
     ctx.strokeStyle = "rgba(255,255,255,0.25)";
     ctx.stroke();
     ctx.fillStyle = "#f2c56d";
-    ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.font = "12px Inter, sans-serif";
     ctx.fillText("SUN →", cv.width - 72, 22);
     ctx.fillStyle = "rgba(230,238,248,0.7)";
     ctx.fillText(`R_ss ${fmt(mag.standoff_rm, 2)} R_M`, 12, 20);
@@ -180,7 +180,7 @@
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = "var(--muted)";
-    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.font = "11px Inter, sans-serif";
     ctx.fillStyle = "#8fa3b8";
     ctx.fillText("+Bz", cx - 10, cy - r - 8);
     ctx.fillText("−Bz", cx - 10, cy + r + 16);
@@ -196,7 +196,7 @@
     ctx.lineTo(x2, y2);
     ctx.stroke();
     ctx.fillStyle = "#e6eef8";
-    ctx.font = "13px IBM Plex Sans, sans-serif";
+    ctx.font = "13px Inter, sans-serif";
     ctx.fillText(`${clock.orientation}`, cv.width * 0.62, 48);
     ctx.fillStyle = "#8fa3b8";
     ctx.fillText(`By ${fmt(clock.by_nt, 1)} nT`, cv.width * 0.62, 70);
@@ -241,7 +241,7 @@
     ctx.arc(cx + rE, cy, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#8fa3b8";
-    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.font = "11px Inter, sans-serif";
     ctx.fillText(`Parker angle at Mercury ${fmt(spiral, 0)}°`, 16, cv.height - 12);
     ctx.fillText("Mercury", cx + rM - 10, cy - 10);
     ctx.fillText("Earth", cx + rE - 8, cy - 12);
@@ -293,7 +293,7 @@
       ctx.stroke();
     }
     ctx.fillStyle = "#8fa3b8";
-    ctx.font = "10px IBM Plex Sans, sans-serif";
+    ctx.font = "10px Inter, sans-serif";
     ctx.fillText(fmt(hi, extra?.digits ?? 1), 4, pad.t + 8);
     ctx.fillText(fmt(lo, extra?.digits ?? 1), 4, pad.t + h);
     ctx.fillText("0 h", pad.l, canvas.height - 6);
@@ -326,7 +326,7 @@
     bars.forEach((b, i) => {
       const y = 40 + i * 70;
       ctx.fillStyle = "#8fa3b8";
-      ctx.font = "12px IBM Plex Sans, sans-serif";
+      ctx.font = "12px Inter, sans-serif";
       ctx.fillText(`${b[0]}  ${fmt(b[1], 2)} nPa`, 16, y);
       ctx.fillStyle = b[2];
       ctx.fillRect(16, y + 10, (cv.width - 40) * (b[1] / max), 18);
@@ -343,7 +343,7 @@
     rows.forEach((s, i) => {
       const y = 16 + i * 30;
       ctx.fillStyle = s.id === siteId ? "#e6eef8" : "#8fa3b8";
-      ctx.font = "11px IBM Plex Sans, sans-serif";
+      ctx.font = "11px Inter, sans-serif";
       ctx.fillText(s.name.split(" (")[0], 8, y + 8);
       ctx.fillStyle = "#d45d8c";
       ctx.fillRect(130, y, ((cv.width - 150) * s.radiation) / maxR, 10);

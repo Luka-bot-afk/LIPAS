@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { LipasLogo } from '../moon/LipasLogo'
 import { parseSearchQuery, formatLatLon } from '../../adapters/coords'
 import { useStore } from '../../state/store'
 import { LUNAR_SITES, COMETS } from '../../data/lunarSites'
@@ -109,10 +109,7 @@ export function TopBar() {
   return (
     <header className="topbar glass-strong">
       <div className="topbar-left">
-        <Link to="/" className="top-brand">
-          <b>LIPAS</b>
-        </Link>
-        <span className="top-heritage">3</span>
+        <LipasLogo />
       </div>
       <div className="topbar-search">
         <input

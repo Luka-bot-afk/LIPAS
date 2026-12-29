@@ -1,39 +1,49 @@
-import { useStore, type HazardLayerId } from '../../state/store'
+import { MOON_HAZARDS, type MoonHazardId } from '../../lib/moonHazardField'
 
-const LUNAR_LAYERS: { id: HazardLayerId; label: string }[] = [
-  { id: 'radiation', label: 'Radiation' },
-  { id: 'solar_storms', label: 'Solar storms' },
-  { id: 'micrometeorites', label: 'Micrometeorites' },
-  { id: 'temperature', label: 'Temperature' },
-  { id: 'dust', label: 'Dust' },
-  { id: 'moonquakes', label: 'Moonquakes' },
-]
+/** Previous Moon globe defaults: radiation, solar, micrometeorites, and dust on. */
+export const DEFAULT_HAZARD_LAYERS: Record<MoonHazardId, boolean> = {
+  radiation: true,
+  solar: true,
+  micrometeorites: true,
+  temperature: false,
+  dust: true,
+  moonquakes: false,
+}
 
-export function MoonFilters() {
-  const { filtersOpen, setFiltersOpen, layers, toggleLayer } = useStore()
+type Props = {
+  open: boolean
+  onOpen: (open: boolean) => void
+  layers: Record<MoonHazardId, boolean>
+  onToggle: (id: MoonHazardId) => void
+}
 
-  if (!filtersOpen) {
-    return (
-      <button type="button" className="moon-corner-btn filters glass-strong" onClick={() => setFiltersOpen(true)}>
-        Open filters
-      </button>
-    )
-  }
-
+export function MoonFilters({ open, onOpen, layers, onToggle }: Props) {
   return (
-    <aside className="moon-filters glass-strong">
-      <div className="moon-panel-head">
-        <h3>Hazard filters</h3>
-        <button type="button" className="icon-btn" onClick={() => setFiltersOpen(false)} aria-label="Close filters">
-          ✕
-        </button>
-      </div>
-      {LUNAR_LAYERS.map((l) => (
-        <label key={l.id} className="layer-row">
-          <input type="checkbox" checked={!!layers[l.id]} onChange={() => toggleLayer(l.id)} />
-          <span>{l.label}</span>
-        </label>
-      ))}
-    </aside>
+    <>
+      <button
+        type="button"
+        className={`chip moon-filter-btn ${open ? 'on' : ''}`}
+        aria-expanded={open}
+        onClick={() => onOpen(!open)}
+      >
+        Filter
+      </button>
+      {open && (
+        <aside className="moon-filters glass-strong" aria-label="Hazard filters">
+          <div className="moon-filter-head">
+            <span>Hazard filters</span>
+            <button type="button" className="chip" onClick={() => onOpen(false)} aria-label="Close filters">
+              ✕
+            </button>
+          </div>
+          {MOON_HAZARDS.map((h) => (
+            <label key={h.id} className="layer-row">
+              <input type="checkbox" checked={!!layers[h.id]} onChange={() => onToggle(h.id)} />
+              <span>{h.label}</span>
+            </label>
+          ))}
+        </aside>
+      )}
+    </>
   )
 }

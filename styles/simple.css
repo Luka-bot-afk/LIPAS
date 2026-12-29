@@ -1,0 +1,331 @@
+:root {
+  --font-ui: "Inter", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-mono: "Inter", system-ui, sans-serif;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+html body,
+html body *:not(svg):not(svg *) {
+  font-family: var(--font-ui) !important;
+}
+
+/* Top bar: logo with the theme toggle beside it. */
+html body nav.topnav {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 52px !important;
+  padding: 8px 14px !important;
+}
+html body nav.topnav .ops-switch {
+  position: relative !important;
+  left: auto !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  flex: 0 0 auto;
+}
+html body nav.topnav .ops-switch .brand-mark {
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.14em !important;
+  padding: 6px 8px !important;
+  border-radius: var(--radius-sm) !important;
+}
+html body nav.topnav .theme-toggle {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: var(--radius-sm) !important;
+}
+html body nav.topnav .theme-toggle svg { width: 14px; height: 14px; }
+html body nav.topnav .nav-links {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html body nav.topnav .nav-links a {
+  display: inline-flex !important;
+  white-space: nowrap;
+  padding: 6px 10px !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 12px !important;
+}
+html body nav.topnav .ops-menu { border-radius: var(--radius) !important; }
+html body nav.topnav .ops-menu a { border-radius: var(--radius-sm) !important; }
+
+/* One section style. */
+html body #mainContent :is(.slider-section, .ops-section, .ov-panel, .fact-section, .solar-section, .graph-section, .advice-box, .pdf-box, .disclaimer-box, .map-container, .moon-map-container),
+html body .lipas-group {
+  background: color-mix(in srgb, var(--card) 70%, transparent) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+  padding: 14px !important;
+  margin: 0 0 10px !important;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+html body #mainContent :is(.slider-title, .ops-title, .ov-title, .fact-title, .solar-title, .graph-title, .warnings-title, .forecast-title, .advice-title, .metrics-title, .pdf-title, .disclaimer-title, .map-title) {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--text) !important;
+  margin: 0 0 4px !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+html body #mainContent :is(.slider-sub, .ops-sub, .ov-sub, .solar-sub, .graph-sub, .forecast-header, .accuracy-text, .graph-accuracy, .norm-hint, .driver-viz-caption),
+html body .solar-card-meta {
+  display: none !important;
+}
+html body #mainContent .advice-head { margin: 0 0 6px !important; }
+
+/* Inner cards. */
+html body :is(.solar-card, .metric-box, .ops-card, .warning-box, .driver-viz-card, .rank-col, .nf-col, .term-col, .forecast-day, .channel-slider-row, .hour-item, .rank-row, .solar-storm-banner, .graph-canvas-container, .hour-slider-container, .location-item, .search-bar, .metric-chip, .sat-card, .alert, .kpi, .advice-item, .evo-panel, .modal-content, .sidebar, .panel, .control-panel, .legend-panel, .loc-search-panel, .sat-panel, .globe-timebar, .wx-card, .world, .glass-stat, .status-strip) {
+  border-radius: var(--radius-sm) !important;
+}
+html body :is(.sidebar, .panel, .control-panel, .legend-panel, .loc-search-panel, .sat-panel, .globe-timebar, .wx-card, .world, .evo-panel, .modal-content) {
+  border-radius: var(--radius) !important;
+}
+html body #mainContent :is(.solar-card, .metric-box, .ops-card, .warning-box, .forecast-day, .rank-col, .nf-col, .term-col) {
+  background: color-mix(in srgb, var(--ink) 80%, transparent) !important;
+  border: 1px solid var(--line) !important;
+  padding: 10px !important;
+  transform: none !important;
+}
+html body #mainContent :is(.ops-card, .metric-box, .warning-box).go { box-shadow: inset 2px 0 0 var(--go) !important; }
+html body #mainContent :is(.ops-card, .metric-box, .warning-box).caution { box-shadow: inset 2px 0 0 var(--caution) !important; }
+html body #mainContent :is(.ops-card, .metric-box, .warning-box).nogo { box-shadow: inset 2px 0 0 var(--nogo) !important; }
+html body #mainContent :is(.ops-grid, .metrics-panel, .solar-metrics, .warnings-container, .term-cols, .nearfar-grid, .rank-grid) {
+  gap: 8px !important;
+}
+html body #mainContent .ops-card-value { font-size: 15px !important; }
+html body #mainContent .solar-card-value { font-size: 16px !important; }
+html body #mainContent :is(.ops-card-conf, .solar-card-conf) { display: none !important; }
+html body #mainContent .lipas-group {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+html body #mainContent .forecast-container {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  max-height: none !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 4px 0 10px !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180, 200, 220, 0.55) transparent;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+html body #mainContent .forecast-day {
+  display: flex !important;
+  flex: 0 0 150px !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  border: 1px solid var(--line) !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding: 8px !important;
+  min-height: 0 !important;
+  gap: 4px !important;
+}
+html body #mainContent .forecast-day .day-name {
+  flex: none !important;
+  width: auto !important;
+}
+html body #mainContent .forecast-day .day-name { font-size: 13px !important; padding: 0 6px 4px !important; }
+html body #mainContent .forecast-values {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+}
+html body #mainContent .forecast-value {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  padding: 4px 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--muted) !important;
+  font-size: 12px !important;
+  text-align: left !important;
+  border-radius: 4px !important;
+}
+html body #mainContent .forecast-value:hover { background: rgba(140, 170, 200, 0.14) !important; color: var(--text) !important; }
+html body #mainContent .forecast-value strong {
+  display: inline !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+}
+html body #mainContent .forecast-value.caution strong { color: var(--caution) !important; }
+html body #mainContent .forecast-value.nogo strong { color: var(--nogo) !important; }
+html body #mainContent .warnings-container { margin: 0 !important; }
+
+/* Compact one-line button rows. */
+html body #mainContent :is(.metric-buttons, .forecast-horizon-row, .graph-controls, .risk-legend, .term-chips),
+html body :is(.metric-pills, .merc-cut-tabs, .merc-color-modes) {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  max-width: 100%;
+  padding: 0 0 6px !important;
+  margin: 0 0 8px !important;
+  scrollbar-width: thin;
+}
+html body #mainContent .graph-controls { overflow: visible !important; flex-wrap: wrap !important; }
+html body #mainContent :is(.metric-button, .horizon-btn, .term-chip, .nf-chip, .dropdown-trigger, .pdf-box button, .moon-map-btn),
+html body :is(.metric-pills button, .merc-cut-tabs button, .merc-color-modes button, .merc-zoom-btns button, .btn-globe, .btn) {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: auto !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body #mainContent .metric-button {
+  flex-direction: row !important;
+  background: color-mix(in srgb, var(--ink) 80%, transparent) !important;
+  color: var(--muted) !important;
+  border: 1px solid var(--line) !important;
+}
+html body #mainContent .metric-button.active,
+html body #mainContent .horizon-btn.active {
+  background: var(--text) !important;
+  color: var(--void) !important;
+  border-color: var(--text) !important;
+}
+html body #mainContent .metric-button::before { display: none !important; }
+html body #mainContent .metric-box {
+  min-height: 0 !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+}
+html body #mainContent .metric-box .metric-value { font-size: 13px !important; margin: 0 !important; }
+html body #mainContent .metric-box :is(.metric-accuracy, .metric-conf, .metric-ico) { display: none !important; }
+html body #mainContent .metric-box .metric-label { font-size: 11px !important; margin: 0 !important; }
+html body #mainContent .hour-item {
+  min-width: 52px !important;
+  height: 64px !important;
+  margin: 0 2px !important;
+  padding: 4px !important;
+  border-color: var(--line) !important;
+  background: transparent !important;
+}
+html body #mainContent .hour-item .value-number { font-size: 13px !important; font-weight: 600 !important; }
+html body #mainContent .hour-slider-container { min-height: 0 !important; padding: 4px !important; border: 0 !important; background: transparent !important; }
+html body #mainContent .hour-slider-container {
+  padding: 6px !important;
+  margin-top: 0 !important;
+  background: transparent !important;
+}
+html body #mainContent .hour-item {
+  min-width: 58px !important;
+  margin: 0 3px !important;
+  padding: 6px 4px !important;
+}
+html body #mainContent .hour-item .value-number { font-size: 13px !important; }
+html body #mainContent .term-belt { height: 22px !important; border-radius: var(--radius-sm) !important; }
+html body #mainContent :is(.driver-viz-caption, .term-belt-label) { border-radius: 4px !important; }
+html body #mainContent .driver-viz-card { padding: 0 !important; }
+html body #mainContent .driver-viz-card canvas { border-radius: 0 !important; }
+html body .li-image { border-radius: 4px !important; }
+html body .location-item { padding: 8px !important; margin-bottom: 6px !important; }
+
+/* Location header. */
+html body .location-header-wrap {
+  min-height: 64px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 8px !important;
+  border-radius: var(--radius) !important;
+  place-items: center start !important;
+}
+html body .location-header {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  text-align: left !important;
+  overflow-wrap: anywhere;
+}
+html body #mainContent :is(.cycle-info, .current-conditions, .dynamic-alert, .general-accuracy) {
+  font-size: 12px !important;
+  text-align: left !important;
+  margin: 0 0 4px !important;
+  padding: 0 2px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body #mainContent .general-accuracy,
+html body #mainContent .ops-card-meta { display: none !important; }
+html body #mainContent .dynamic-alert:empty { display: none !important; }
+
+html.lipas-split-embed body .container { height: calc(100vh - 52px) !important; }
+html.lipas-split-embed body .main-panel { border-radius: 0 !important; padding: 0 !important; }
+html.lipas-split-embed body #mainContent .ops-grid .ops-card {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+html.lipas-split-embed body #particle-section { overflow: visible !important; }
+html body #mainContent :is(.ops-grid, .metrics-panel, .solar-metrics) {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
+}
+html body #mainContent .lipas-group .advice-box {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  backdrop-filter: none !important;
+}
+html body .location-header-wrap .location-header { color: #f4f7fc !important; }
+html body #mainContent .risk-legend { justify-content: flex-start !important; gap: 12px !important; }
+html body #mainContent .risk-legend .legend-item { font-size: 11px !important; white-space: nowrap; gap: 5px; }
+html body #mainContent .risk-legend .legend-color { width: 8px !important; height: 8px !important; }
+html body #mainContent .advice-cta { display: block; margin-top: 4px; font-size: 11px !important; }
+html.lipas-split-embed body #mainContent .advice-item[data-action="focus"] .advice-cta { display: none !important; }
+html body #mainContent .hour-item .value-unit { font-size: 10px !important; }
+html body .location-item :is(.li-name, .li-coords, .li-summary, .li-info) { text-align: left !important; }
+html body .location-item .li-hdr { justify-content: flex-start !important; gap: 6px; }
+html body .location-item .li-name { font-size: 13px !important; }
+html body .location-item .li-info { flex: 1; min-width: 0; }
+html body #mainContent :is(.metric-button, .horizon-btn) { transition: none !important; }
+html body .fact-section,
+html body #rp-fact { display: none !important; }
+html body .location-header-wrap.craft-placeholder {
+  background:
+    linear-gradient(180deg, rgba(7, 8, 12, 0.35), rgba(7, 8, 12, 0.82)),
+    repeating-linear-gradient(135deg, #1a2230 0 12px, #121821 12px 24px) !important;
+}
+html body #mainContent .forecast-day .hazard-dot,
+html body #mainContent .day-conf,
+html body #mainContent .fv-conf { display: none !important; }
+html body :is(.evo-sub, .evo-meta) { display: none !important; }
