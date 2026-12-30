@@ -16,13 +16,14 @@ from scripts.run_14day_flagship_study import (
     HAZARDS,
     SITES,
     attach_history,
+    attach_lstm_output,
     build_site_rows,
     diviner_simplified_dayside_C,
     nasa_flagship_vector,
     predict_hybrid,
 )
 from lunar_physics import physics_dust
-from space_weather_model import load_archive_priors, load_blend_weights, load_saved_model
+from space_weather_model import load_blend_weights, load_saved_model, load_scaler
 
 
 # Evaluation windows. Choosing B also turns on the Window B label rules below.
@@ -55,6 +56,8 @@ def main():
     model = load_saved_model(args.model_dir, set_global=True)
     if model is None:
         raise SystemExit(f"Could not load a model from {args.model_dir}")
+    if load_scaler(args.model_dir) is None:
+        raise SystemExit(f"No scaler.npz in {args.model_dir}")
     load_blend_weights(args.model_dir)
     df = pd.read_csv(args.csv, parse_dates=["date"])
     start = pd.Timestamp(args.start)
@@ -62,9 +65,10 @@ def main():
     rows = []
     for site in SITES:
         sub = build_site_rows(df, site, start, end)
-        # Attach up to 72 days of history, used by the solar correction.
-        if (load_archive_priors(args.model_dir).get("nextday_serve") or {}).get("enabled"):
-            sub = attach_history(df, sub, site)
+        if sub.empty:
+            continue
+        # The LSTM and the solar correction both read the 72 days ending on the current day.
+        sub = attach_lstm_output(attach_history(df, sub, site))
         for _, row in sub.iterrows():
             doy = int(pd.Timestamp(row["date"]).day_of_year)
             # One call gives the LIPAS forecast and the physics estimate reused by the replicas.
@@ -88,7 +92,8 @@ def main():
             # Micrometeorites: label is the physics curve with showers, replica is the constant baseline.
             truth["meteor_flux_1e15"] = float(meteor_full)
             flag["meteor_flux_1e15"] = meteor_sphere
-            # Window B only: replace dayside temperature and all dust labels.
+            # Window B only: daytime temperature labels become the same day simplified Diviner formula,
+            # and dust labels become the physics calculation.
             if str(args.window_label).upper() == "B":
                 div_c = diviner_simplified_dayside_C(float(row["lat"]), float(row["local_solar_time"]))
                 if np.isfinite(div_c):

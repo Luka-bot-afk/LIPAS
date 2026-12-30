@@ -10,10 +10,10 @@ Table C.1. Replica RMSE by hazard.
 |---|---|---:|---:|
 | [Solar activity](solar/) | `solar_activity` | 0.748 | 29.90 |
 | [Radiation](radiation/) | `radiation_mSv` | 0.0497 | 0.116 |
-| [Temperature](temperature/) | `temperature_C` | 43.34 | 41.09 |
-| [Moonquake](moonquakes/) | `moonquakes_per_day` | 1.050 | 1.023 |
+| [Temperature](temperature/) | `temperature_C` | 48.05 | 45.06 |
+| [Moonquake](moonquakes/) | `moonquakes_per_day` | 1.269 | 1.254 |
 | [Micrometeorite](micrometeorites/) | `meteor_flux_1e15` | 0.240 | 0.377 |
-| [Dust](dust/) | `dust_g_cm3` | 0.039 | 0.170 |
+| [Dust](dust/) | `dust_g_cm3` | 0.048 | 0.170 |
 
 ## Rerun
 
@@ -29,4 +29,9 @@ Each command prints one line such as `Window B solar_activity: rows=84 replica_r
 
 ## Labels that differ between windows
 
-Temperature and dust use different labels in Window B. See [`temperature/`](temperature/) and [`dust/`](dust/). The package does not record why these labels were changed for Window B only.
+In Window B two kinds of target are replaced:
+
+- Daytime temperature targets are replaced with the output of a simplified Diviner formula (`diviner_simplified_dayside_C`) evaluated at the local solar time of the same day. This is a closed form calculation. It reads no Diviner measurements. See [`temperature/`](temperature/).
+- Dust targets are replaced with the physics calculation (`physics_dust`) using the seasonal flux without showers and a fixed factor for each site. See [`dust/`](dust/).
+
+Both replacements are inherited from the earlier study script. The package does not record why they were introduced for Window B only.

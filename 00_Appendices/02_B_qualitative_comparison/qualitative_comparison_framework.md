@@ -97,7 +97,7 @@ Table B.1. Ordinal ratings of LIPAS and six public systems. Column abbreviations
 
 ## Reasons for each score
 
-The reasons below come from the scoring rules, the basis recorded in Table B.1, and the descriptions of each system in the paper. Where those sources do not explain a rating, the entry says so. All ratings are unchanged.
+The reasons below come from the scoring rules, the basis recorded in Table B.1, and the descriptions of each system in the paper. Where those sources do not explain a rating, the entry says so. One entry is marked as a draft reason inferred from the original framework. All ratings are unchanged.
 
 ### LIPAS
 
@@ -191,7 +191,7 @@ Table B.7. Reasons for the ratings of MEM 3.
 | Spatial coverage | High | MEM 3 was judged to give global or near global coverage of the meteoroid environment. The original framework records no separate reason for this rating. |
 | Real-time operations | Low | MEM 3 is an engineering model and was not treated as a live feed. The original framework records no separate reason for this rating. |
 | Robustness and stability | High | MEM 3 is precise and stable within its engineering domain. |
-| Validation strength | High | MEM 3 is documented in a NASA technical report (Moorhead, 2020). The original framework records no separate reason for this rating. |
+| Validation strength | High | Draft reason: the original framework names the MEM 3 engineering flux among the agency products that score high on validation inside their own domain. MEM 3 is a model, so the Very High level for direct measurement does not apply. The cited source is a NASA technical report (Moorhead, 2020). |
 | Usability and readiness | Low | MEM 3 has a technical interface meant for trained users. |
 | Openness and accessibility | Moderate | Access is partial, and the model output needs processing before use. |
 

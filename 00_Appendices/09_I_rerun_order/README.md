@@ -58,7 +58,7 @@ For Window A, replace `B` with `A` in both commands. `python 07_G_checks/verify_
 
 ## 7. Mission simulation and ablation
 
-These use the older `locked_saved_model` settings. See [Appendix F](../06_F_ablation_and_mission/).
+These use the current model. See [Appendix F](../06_F_ablation_and_mission/).
 
 ```bash
 python 06_F_ablation_and_mission/run_mission_sim_radiation_eva.py
@@ -73,20 +73,20 @@ python 08_H_figures/plot_results.py
 
 ## Expected results and run times
 
-Run times were measured on a 4-core Linux CPU and will vary by machine. The times for Window A and the ablation are estimates scaled from shorter runs.
+Run times were measured on a 4-core Linux CPU and will vary by machine.
 
 | Step | Output | Expected result | Run time |
 |---|---|---|---|
 | Checks (step 2) | Screen | `PASS` | About a minute or less each |
 | Evaluation table | `04_D_data/rerun/` | 252,420 rows | Under a minute |
 | One replica | Screen | Values in [Appendix C](../03_C_replicated_models/) | Under a minute |
-| Window B | `05_E_lipas_model/rerun/windowB.json` | 84 rows, `PASS` on comparison | About 4 to 6 minutes |
-| Window A | `05_E_lipas_model/rerun/windowA.json` | 2193 rows, `PASS` on comparison | About 2 hours |
-| Mission simulation | `06_F_ablation_and_mission/rerun/mission_sim/` | Timings in [Appendix F](../06_F_ablation_and_mission/) | About 4 to 6 minutes |
-| Ablation | `06_F_ablation_and_mission/rerun/ablation/` | 22 configurations | About an hour |
+| Window B | `05_E_lipas_model/rerun/windowB.json` | 84 rows, `PASS` on comparison | Under a minute |
+| Window A | `05_E_lipas_model/rerun/windowA.json` | 2193 rows, `PASS` on comparison | About 1 to 2 minutes |
+| Mission simulation | `06_F_ablation_and_mission/rerun/mission_sim/` | Timings in [Appendix F](../06_F_ablation_and_mission/) | About a minute |
+| Ablation | `06_F_ablation_and_mission/rerun/ablation/` | 22 configurations | Under a minute |
 | Figures | `08_H_figures/rerun/` | 13 PNG files | Under a minute |
 
-LIPAS moonquake and dust scores vary slightly between runs. [Appendix E](../05_E_lipas_model/#how-the-lstm-is-run-during-scoring) explains why.
+Scoring is deterministic, so repeated runs give the same scores.
 
 ## April prototype
 

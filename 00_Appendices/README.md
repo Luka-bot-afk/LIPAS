@@ -11,8 +11,8 @@ Start with [Appendix I](09_I_rerun_order/) to set up Python and rerun the studie
 | Window A and Window B scores | [Appendix E](05_E_lipas_model/) | Yes |
 | Replica baselines | [Appendix C](03_C_replicated_models/) | Yes |
 | Qualitative comparison | [Appendix B](02_B_qualitative_comparison/) | By reading. There is no script |
-| Mission simulation | [Appendix F](06_F_ablation_and_mission/) | Yes, with the older settings |
-| Input ablation | [Appendix F](06_F_ablation_and_mission/) | Yes, with the older settings |
+| Mission simulation | [Appendix F](06_F_ablation_and_mission/) | Yes |
+| Input ablation | [Appendix F](06_F_ablation_and_mission/) | Yes |
 | Leakage and capability checks | [Appendix G](07_G_checks/) | Yes |
 | April prototype | [Appendix A](01_A_data_tables/) | No. Only recorded rows exist |
 
@@ -31,7 +31,7 @@ Start with [Appendix I](09_I_rerun_order/) to set up Python and rerun the studie
 
 Official RMSE for LIPAS, the replicas, and persistence, plus daily rows, data splits, mission timings, ablation tables, and the April prototype rows.
 
-[Overview](01_A_data_tables/) · [Official RMSE](01_A_data_tables/official_rmse.csv) · [Window A rows](01_A_data_tables/windowA_rows.csv) · [Window B rows](01_A_data_tables/windowB_rows.csv) · [Data splits](01_A_data_tables/train_val_test_splits.csv)
+[Overview](01_A_data_tables/) · [Official RMSE](01_A_data_tables/official_rmse.csv) · [Previous RMSE](01_A_data_tables/previous_rmse.csv) · [Window A rows](01_A_data_tables/windowA_rows.csv) · [Window B rows](01_A_data_tables/windowB_rows.csv) · [Data splits](01_A_data_tables/train_val_test_splits.csv)
 
 ## Appendix B: Qualitative comparison
 
@@ -59,7 +59,7 @@ The LIPAS forecasting and training code, the current model, and the scoring scri
 
 ## Appendix F: Ablation and mission simulation
 
-Code and stored results for the input ablation and the simulated EVA, both run with older model settings.
+Code and stored results for the input ablation and the simulated EVA, both run with the current model.
 
 [Overview](06_F_ablation_and_mission/) · [Ablation results](06_F_ablation_and_mission/results/ablation_5_18/) · [Mission results](06_F_ablation_and_mission/results/mission_sim/)
 
@@ -88,8 +88,6 @@ Step-by-step setup and the order in which to run the studies.
 - The script that selected the final solar rule was not saved, and earlier candidate rules were compared on Window B. The step that chose the blend and prior settings is also not included ([Appendix E](05_E_lipas_model/)).
 - The original training configuration and the exact original training file are not available ([Appendix E](05_E_lipas_model/)).
 - Some raw source archives are missing, so a full rebuild of the training table will differ. The bundled tables are sufficient for scoring ([Appendix D](04_D_data/)).
-- The reason for using different temperature and dust labels in Window B is not recorded ([Appendix C](03_C_replicated_models/)).
+- Window B replaces daytime temperature targets with a simplified Diviner formula and dust targets with the physics calculation. Why this applies only to Window B is not recorded ([Appendix C](03_C_replicated_models/)).
 - Some qualitative ratings have no recorded reason ([Appendix B](02_B_qualitative_comparison/)).
-- The ablation and mission simulation were not rerun with the current model ([Appendix F](06_F_ablation_and_mission/)).
-- The script that drew the stored figures is not included. A replacement script redraws the same data ([Appendix H](08_H_figures/)).
 - This repository has no license file.

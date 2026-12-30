@@ -8,7 +8,7 @@
     "eva_duration_min": 457,
     "apollo_reference": "Apollo 17 EVA-3 \u2248 7 h 37 min",
     "base_day_drivers_from": "2026-07-12",
-    "model": "train2 weights with the older locked_saved_model serve settings",
+    "model": "current model (chosen7)",
     "injection": {
       "T+40min": "solar/CME precursor rise (DONKI-like)",
       "T+50min": "IMF Bz turns southward",
@@ -28,8 +28,8 @@
   },
   "storm_onset_t_min": 40,
   "goes_proton_surge_t_min": 70,
-  "lipas_first_caution_t_min": 60,
-  "lipas_first_nogo_t_min": 85,
+  "lipas_first_caution_t_min": 55,
+  "lipas_first_nogo_t_min": 95,
   "nasa_physics_first_caution_t_min": 55,
   "nasa_physics_first_nogo_t_min": 70,
   "nasa_goes_first_caution_t_min": 80,
@@ -37,10 +37,10 @@
   "nasa_combined_first_caution_t_min": 55,
   "nasa_combined_first_nogo_t_min": 70,
   "lead_time_analysis": {
-    "lipas_caution_minus_storm_onset_min": 20,
-    "lipas_caution_minus_goes_surge_min": -10,
+    "lipas_caution_minus_storm_onset_min": 15,
+    "lipas_caution_minus_goes_surge_min": -15,
     "nasa_goes_caution_minus_goes_surge_min": 10,
-    "lipas_nogo_minus_nasa_goes_nogo_min": 20,
-    "recommended_return_call": "LIPAS NO-GO at T+85 min"
+    "lipas_nogo_minus_nasa_goes_nogo_min": 10,
+    "recommended_return_call": "LIPAS NO-GO at T+95 min"
   }
 }

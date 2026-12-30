@@ -2,7 +2,7 @@
 
 - **Site:** Apollo 11 (Mare Tranquillitatis)
 - **Duration:** 457 min (length of Apollo 17 EVA-3)
-- **Model:** train2 weights with the older locked_saved_model serve settings
+- **Model:** current model (chosen7)
 - **Base day:** 2026-07-12
 - **Step:** every 5 minutes
 
@@ -22,15 +22,15 @@ LIPAS and the physics path use the same alert rule. Caution applies when radiati
 
 | System | First caution | First no-go |
 |---|---|---|
-| LIPAS | T+60 min (1h 00m) | T+85 min (1h 25m) |
+| LIPAS | T+55 min (0h 55m) | T+95 min (1h 35m) |
 | GOES proton path | T+80 min (1h 20m) | T+105 min (1h 45m) |
 | Combined path (physics radiation + GOES) | T+55 min (0h 55m) | T+70 min (1h 10m) |
 
 Negative offsets mean earlier.
 
-- LIPAS caution relative to the precursor at T+40: 20 min
-- LIPAS caution relative to the proton surge at T+70: -10 min
+- LIPAS caution relative to the precursor at T+40: 15 min
+- LIPAS caution relative to the proton surge at T+70: -15 min
 - GOES path caution relative to the proton surge at T+70: 10 min
-- Minutes by which the LIPAS no-go leads the GOES path no-go: 20
+- Minutes by which the LIPAS no-go leads the GOES path no-go: 10
 
 Data files: `eva_timeline.csv` and `events.json`.

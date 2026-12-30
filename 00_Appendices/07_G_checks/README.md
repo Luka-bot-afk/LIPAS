@@ -13,7 +13,8 @@ This script checks:
 - the checksum of the current model's weights, its blend, and its priors;
 - the leakage audit and the stored data splits;
 - the official scores against the unrounded scores and against RMSE recomputed from the daily rows;
-- the stored mission timings, the ablation window and configuration count, and that the copies in Appendix A match Appendix F.
+- that the temperature formula used for the 0°N, 0°E site reproduces the Apollo 11 values in the table, and that no label at that site copies its replica;
+- that both studies in Appendix F used the current model, the stored ablation baselines, the stored mission timings, the ablation window and configuration count, and that the copies in Appendix A match Appendix F.
 
 | Option | Effect |
 |---|---|
@@ -25,7 +26,7 @@ This script checks:
 python 07_G_checks/verify_paper_metrics.py --holdout --rerun B
 ```
 
-Tolerances: a rerun must match the stored score within 0.1%. The stored daily rows and any rerun come from separate passes, so LIPAS moonquake and dust RMSE may differ by up to 2% ([Appendix E](../05_E_lipas_model/#how-the-lstm-is-run-during-scoring)).
+Tolerances: a rerun must match the stored score within 0.1%. Scoring is deterministic ([Appendix E](../05_E_lipas_model/#how-the-lstm-is-run-during-scoring)).
 
 ## Leakage audit
 

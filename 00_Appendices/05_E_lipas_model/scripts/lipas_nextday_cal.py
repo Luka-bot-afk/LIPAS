@@ -74,6 +74,7 @@ def main():
         r = g.iloc[i]
         ex = {k: float(r[k]) for k in ('kp_index', 'imf_bz', 'solar_wind_speed', 'solar_wind_density')}
         ex['model_dir'] = str(DST)
+        ex['date'] = r.date
         o = swm.refine_prediction([float(r[c]) for c in swm.CORE_FEATURE_NAMES], lat=r.lat, lon=r.lon,
                                   local_time=r.local_solar_time, extra=ex, day_of_year=r.date.day_of_year, fast=True)
         cur.append(o['hybrid']['radiation'])

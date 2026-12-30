@@ -8,9 +8,9 @@ The replica code is in [`replica.py`](replica.py). Shared physics functions live
 
 ## Evaluation label
 
-Window A is scored against `target_dust_g_cm3`. At the 0°N, 0°E site this column is replaced by the output of `physics_estimate` for the same day (see [Appendix E](../../05_E_lipas_model/#evaluation-sites)). There the label equals the replica exactly in Window A.
+Window A is scored against `target_dust_g_cm3`. In the table this value is identical at every site, so the 0°N, 0°E site uses the same value (see [Appendix E](../../05_E_lipas_model/#evaluation-sites)).
 
-Window B builds the label at all three sites from the seasonal flux without showers. It uses the site factors 0.82 (Nobile Rim), 0.95 (Apollo 11), and 1.05 (0°N, 0°E) and no regolith depth. The label uses the same day's local solar time. The package does not record how these factors were chosen.
+In Window B the dust targets at all three sites are replaced with the physics calculation `physics_dust`, driven by the seasonal flux without showers. It uses the site factors 0.82 (Nobile Rim), 0.95 (Apollo 11), and 1.05 (0°N, 0°E) and no regolith depth. The label uses the same day's local solar time. The package does not record how these factors were chosen.
 
 ## Rerun
 
@@ -27,7 +27,7 @@ Add `--out 03_C_replicated_models/rerun/dust.csv` to save the per-row values (`s
 
 | Window | Rows | Replica RMSE |
 |---|---:|---:|
-| A | 2193 | 0.039 |
+| A | 2193 | 0.048 |
 | B | 84 | 0.170 |
 
 The script prints six decimals. Rounded to the precision above, the result should match.

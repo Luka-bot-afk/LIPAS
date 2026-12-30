@@ -56,7 +56,7 @@ def plot_window(w, path, out, dpi):
                 scope = 'same at all three sites' if ch == 'solar_activity' else 'Apollo 11'
             else:
                 draw(first, df.groupby('date', as_index=False).mean(numeric_only=True), ch)
-                scope = 'three-site mean'
+                scope = 'mean of three sites'
             title, fname = f'Window {w}: {name} ({scope})', f'window{w}-{ch}.png'
         fig.suptitle(title)
         fig.legend(*first.get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(0.5, 0.95), ncol=3, frameon=False)
@@ -66,31 +66,32 @@ def plot_window(w, path, out, dpi):
         print('wrote', out / fname)
 
 
+# One row per system, so alerts at the same minute stay visible.
 def plot_mission(path, out, dpi):
     ev = json.loads(Path(path).read_text())
-    systems = [('nasa_combined', 'Combined path', 'D', '#2e7d32', -0.3), ('lipas', 'LIPAS', 'o', '#1f5f99', 0.3),
-               ('nasa_goes', 'GOES proton path', 's', '#d9731e', -0.3)]
+    systems = [('nasa_combined', 'Combined path', 'D', '#2e7d32'), ('lipas', 'LIPAS', 'o', '#1f5f99'),
+               ('nasa_goes', 'GOES proton path', 's', '#d9731e')]
     fig, axes = plt.subplots(2, 1, figsize=(8, 5), sharex=True)
-    for ax, (key, label) in zip(axes, (('caution', 'Caution'), ('nogo', 'No-go'))):
+    for ax, (key, label) in zip(axes, (('caution', 'Caution'), ('nogo', 'No go'))):
         for t, name in ((40, 'Precursor'), (55, 'Kp rise'), (70, 'Proton surge')):
             ax.axvline(t, color='grey', ls=':', lw=1)
             if key == 'caution':
                 ax.text(t, 1.02, name, transform=ax.get_xaxis_transform(), ha='center', fontsize=8)
-        for who, name, marker, color, off in systems:
+        for y, (who, name, marker, color) in enumerate(systems):
             t = ev.get(f'{who}_first_{key}_t_min')
             if t is None:
                 continue
-            ax.plot(t, 0, marker, color=color, ms=8, label=name)
-            ax.text(t, off, f'T+{t}', ha='center', va='center', color=color, fontsize=9)
-        ax.set_ylim(-0.6, 0.6)
-        ax.set_yticks([])
-        ax.set_ylabel(label)
+            ax.plot(t, y, marker, color=color, ms=7)
+            ax.annotate(f'T+{t}', (t, y), xytext=(8, 0), textcoords='offset points', va='center', color=color, fontsize=9,
+                        bbox=dict(fc='white', ec='none', pad=0.5))
+        ax.set_ylim(2.5, -0.5)
+        ax.set_yticks(range(3), [s[1] for s in systems])
+        ax.set_title(label, loc='left', fontsize=10)
     axes[1].set_xlim(0, 120)
     axes[1].set_xticks(range(0, 121, 10))
     axes[1].set_xlabel('Elapsed time (min)')
     fig.suptitle('Mission simulation decision timeline')
-    fig.legend(*axes[0].get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(0.5, 0.94), ncol=3, frameon=False)
-    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    fig.tight_layout()
     fig.savefig(out / 'mission-timeline.png', dpi=dpi)
     plt.close(fig)
     print('wrote', out / 'mission-timeline.png')
@@ -102,7 +103,7 @@ def main():
     ap.add_argument('--rows', help='daily rows CSV for the chosen window (default: stored rows in Appendix A)')
     ap.add_argument('--events', default=str(EVENTS), help='mission events JSON')
     ap.add_argument('--out-dir', default=str(HERE / 'rerun'), help='output folder (default: 08_H_figures/rerun)')
-    ap.add_argument('--dpi', type=int, default=300, help='image resolution (default: 300)')
+    ap.add_argument('--dpi', type=int, default=500, help='image resolution (default: 500)')
     args = ap.parse_args()
     if args.rows and not args.window_label:
         ap.error('--rows needs --window-label')

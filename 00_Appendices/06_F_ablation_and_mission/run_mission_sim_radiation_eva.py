@@ -9,6 +9,8 @@ ROOT = HERE.parent / '05_E_lipas_model'
 sys.path.insert(0, str(ROOT))
 from space_weather_model import (
     CORE_FEATURE_NAMES,
+    EXPANDED_FEATURE_NAMES,
+    SEQUENCE_LENGTH,
     load_saved_model,
     load_blend_weights,
     refine_prediction,
@@ -102,6 +104,9 @@ def base_row_from_csv(csv_path: str, site_name: str, day: str) -> dict:
         if c in row.index:
             out[c] = float(row[c])
     out['site'] = site_name
+    out['date'] = pd.Timestamp(row['date'])
+    past = df[(df['site'] == site_name) & (df['date'] <= row['date'])].sort_values('date').tail(SEQUENCE_LENGTH)
+    out['history'] = past[EXPANDED_FEATURE_NAMES].to_numpy(dtype=float)
     return out
 # The GOES path sees only the proton proxy.
 def nasa_goes_alert(protons: float) -> str:
@@ -122,8 +127,8 @@ def main():
     ap.add_argument('--day', default='2026-07-12')
     ap.add_argument(
         '--model-dir',
-        default=str(HERE / 'locked_saved_model'),
-        help='Older locked train-2 serve settings used for this study',
+        default=str(ROOT / 'models' / 'chosen7'),
+        help='model folder (default: the current model)',
     )
     ap.add_argument('--out-dir', default=str(HERE / 'rerun' / 'mission_sim'))
     args = ap.parse_args()
@@ -136,6 +141,8 @@ def main():
     base = base_row_from_csv(args.csv, SITE['name'], args.day)
     lat, lon = float(base['lat']), float(base['lon'])
     lst0 = float(base.get('local_solar_time', 12.0))
+    model_name = f'current model ({Path(args.model_dir).name})' if Path(args.model_dir).name == 'chosen7' else Path(args.model_dir).name
+    col = {c: i for i, c in enumerate(EXPANDED_FEATURE_NAMES)}
     rows = []
     for t in range(0, EVA_MINUTES + 1, STEP_MIN):
         storm = storm_profile(t)
@@ -161,7 +168,15 @@ def main():
             'regolith_depth': float(base.get('regolith_depth', 4.2)),
             'thermal_inertia': float(base.get('thermal_inertia', 48.0)),
             'model_dir': args.model_dir,
+            'date': str(base['date'].date()),
         }
+        # The 71 days before the base day, then the current step in the last slot.
+        hist = base['history'].copy()
+        hist[-1, :len(inputs)] = inputs
+        for c in ('kp_index', 'imf_bz', 'solar_wind_speed', 'solar_wind_density', 'local_solar_time', 'hour_of_day'):
+            hist[-1, col[c]] = extra[c]
+        extra['history'] = hist
+        extra['lstm_history'] = hist
         pred = refine_prediction(inputs, lat=lat, lon=lon, local_time=lst, extra=extra)
         hyb = pred['hybrid']
         lipas_rad = float(hyb['radiation'])
@@ -199,7 +214,7 @@ def main():
             'eva_duration_min': EVA_MINUTES,
             'apollo_reference': 'Apollo 17 EVA-3 ≈ 7 h 37 min',
             'base_day_drivers_from': args.day,
-            'model': 'train2 weights with the older locked_saved_model serve settings',
+            'model': model_name,
             'injection': {
                 'T+40min': 'solar/CME precursor rise (DONKI-like)',
                 'T+50min': 'IMF Bz turns southward',
@@ -269,7 +284,7 @@ def main():
 
 - **Site:** {SITE['name']}
 - **Duration:** {EVA_MINUTES} min (length of Apollo 17 EVA-3)
-- **Model:** train2 weights with the older locked_saved_model serve settings
+- **Model:** {model_name}
 - **Base day:** {args.day}
 - **Step:** every {STEP_MIN} minutes
 
@@ -304,7 +319,7 @@ Data files: `eva_timeline.csv` and `events.json`.
 """
     (out / 'REPORT.md').write_text(report, encoding='utf-8')
     section = f"""Operational mission simulation
-A controlled radiation-driven EVA simulation was run at Apollo 11 using the train2 weights with the older locked_saved_model serve settings. The EVA lasted 7 hours 37 minutes, the length of Apollo 17 EVA-3. Base values from {args.day} were advanced in 5-minute steps while a scripted storm was applied: a solar precursor rise at T+40 minutes, southward IMF Bz at T+50 minutes, a Kp rise at T+55 minutes, and a GOES-like proton surge at T+70 minutes. {rule}
+A controlled radiation-driven EVA simulation was run at Apollo 11 using the {model_name}. The EVA lasted 7 hours 37 minutes, the length of Apollo 17 EVA-3. Base values from {args.day} were advanced in 5-minute steps while a scripted storm was applied: a solar precursor rise at T+40 minutes, southward IMF Bz at T+50 minutes, a Kp rise at T+55 minutes, and a GOES-like proton surge at T+70 minutes. {rule}
 LIPAS issued its first caution at {fmt(lc)} and its first no-go at {fmt(ln)}. The GOES proton path reached caution at {fmt(gc)} and no-go at {fmt(gn)}. The combined path reached caution at {fmt(nc)} and no-go at {fmt(nn)}. Relative to the proton surge at T+70, the LIPAS caution occurred at {lead['lipas_caution_minus_goes_surge_min']} minutes (negative values mean earlier than the surge). The recommended return call under LIPAS was {lead['recommended_return_call']}.
 This scenario is intentionally focused on radiation because radiation is an operationally decisive EVA abort driver. It shows warning timing and return-call behavior under one shared script. It does not show overall superiority across hazards.
 """

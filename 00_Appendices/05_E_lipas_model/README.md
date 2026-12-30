@@ -35,8 +35,8 @@ Table E.2. Files of the current model.
 | `blend_weights.npy` | Machine-learning share for each hazard |
 | `archive_priors.json` | Radiation prior, radiation cap, and next-day corrections |
 | `meta.json` | Training record and the same blend weights |
-| `scaler.npz` | Input scaling from training. Used by the holdout checks |
-| `calibration.npz` | Output calibration from training. Not used by any study here |
+| `scaler.npz` | Input scaling from training. Applied whenever the LSTM is run |
+| `calibration.npz` | Output calibration from training. Not used by any study here. It would turn the moonquake output into a constant 46 |
 
 `refine_prediction` builds each forecast in four steps:
 
@@ -54,14 +54,15 @@ The blend entries in `meta.json` were updated to match `blend_weights.npy`. A du
 
 ### How the LSTM is run during scoring
 
-The published scores were produced with the serving code as it stands. During scoring that code differs from training in four ways:
+Scoring, the ablation, and the mission simulation run the LSTM as it was run in the holdout evaluation after training:
 
-- The inputs are passed to the LSTM without `scaler.npz`, and `calibration.npz` is not applied.
-- The 72-step input is the current row preceded by 71 padded copies (`_diurnal_pad_history`). The real 72-day history is used only by the solar correction.
-- The features `hour_of_day`, `day_of_month`, and `month_of_year` come from the UTC clock at the time of the run.
-- Each prediction averages two passes with dropout switched on (`MC_DROPOUT_PASSES=2`). No random seed is fixed.
+- Inputs are scaled with the mean and standard deviation in `scaler.npz`. Scoring stops if that file is missing.
+- `day_of_month` and `month_of_year` come from the date of the row. `hour_of_day` equals local solar time, as in the training table. The computer clock is not used.
+- The input is the real sequence of 72 days ending on the current day (`lstm_window`).
+- The output is one deterministic pass with dropout off (`lstm_predict_batch`), so repeated runs give the same scores. The adjustment of blend weights by dropout spread therefore does not apply.
+- `calibration.npz` is not applied, as in the holdout check.
 
-This code was kept unchanged so that the published scores can be reproduced. Moonquake and dust scores therefore vary slightly between runs. Leave `MC_DROPOUT_PASSES` unset, because the spread between passes also changes the blend weights.
+The earlier version of this package fed the LSTM unscaled inputs, dates from the computer clock, padded history, and random dropout. [Appendix A](../01_A_data_tables/#changes-from-the-previous-scores) compares the scores before and after. The weights were not retrained, and the blend weights were not refitted after the correction. The live server code in `space_weather_model.py` still uses the clock and padded history for requests without a date and history.
 
 ## Evaluation sites
 
@@ -73,7 +74,20 @@ Table E.3. Sites used for scoring.
 | Apollo 11 | 0.67408 | 23.47297 | Evaluation table |
 | Nobile Rim | -85.3 | 31.1 | Evaluation table |
 
-The 0°N, 0°E site is not in the evaluation table. `build_site_rows` copies the Apollo 11 inputs, solar label, and radiation label, shifts local solar time by the longitude difference, and sets the temperature, moonquake, and dust labels to the output of `physics_estimate` for the same day. At this site those labels equal the temperature and dust replicas in Window A and the moonquake replica in both windows. [Appendix C](../03_C_replicated_models/) describes the label for each hazard.
+### Construction of the 0°N, 0°E site
+
+The 0°N, 0°E site is a synthetic site that is not in the evaluation table. `build_site_rows` in `scripts/run_14day_flagship_study.py` builds it from the Apollo 11 rows with these rules:
+
+1. Latitude and longitude are set to 0.
+2. Local solar time is the Apollo 11 value shifted by the longitude difference, which is 23.47297 / 15 = 1.565 hours earlier. `hour_of_day` takes the same value. The sites in the table itself share one local solar time, so this shift is specific to the built site.
+3. Solar activity, radiation, moonquakes, micrometeorite flux, dust, their next day targets, and the space weather drivers are copied from Apollo 11. In the bundled training table each of these columns has the same value at all 12 sites on a given day. `regolith_depth` (4.5) and `thermal_inertia` (50) are also copied.
+4. Temperature is computed by `table_temperature_C` at latitude 0. The input uses today's local solar time and the target uses the time one day later (24 / 29.530588 hours). On the proxy rows after 16 July 2026 the target equals the input, as elsewhere in those rows.
+
+`table_temperature_C` reproduces every Apollo 11 temperature in the training table, which [Appendix G](../07_G_checks/) checks. By day it is `(1361 * 0.93 * cos(z) / (0.95 * sigma))^0.25 - 273.15`. By night it is the Apollo cooling polynomial in `lunar_physics.py`, reduced by `60 * (1 - cos(latitude))` and capped at 0 °C. The result is limited to the range from -200 to 130 °C.
+
+**What changed.** Previously the inputs were copied unchanged from Apollo 11 while local solar time was shifted, and the temperature, moonquake, and dust targets were the output of `physics_estimate` for the same day. Those targets equalled the temperature and dust replicas in Window A and the moonquake replica in both windows. No target at this site now equals its replica in either window.
+
+**Remaining limits.** The site adds little independent information, because five of its six channels repeat Apollo 11. Its temperature target, like those of the other sites, is generated by a formula nearly identical to the one in `nextday_serve.py`. [Appendix C](../03_C_replicated_models/) describes the label for each hazard.
 
 ## Score a window
 
@@ -90,7 +104,7 @@ The script prints one line per hazard. `hybrid` is LIPAS, `replica` is the basel
 | `--out path.json` | Save the scores elsewhere |
 | `--start YYYY-MM-DD --end YYYY-MM-DD` | Score a shorter range |
 
-Window A has 2193 rows and takes much longer than Window B. See [Appendix I](../09_I_rerun_order/#expected-results-and-run-times) for run times. To compare a saved result with the official scores:
+Window A has 2193 rows. See [Appendix I](../09_I_rerun_order/#expected-results-and-run-times) for run times. To compare a saved result with the official scores:
 
 ```bash
 python 07_G_checks/verify_paper_metrics.py --compare 05_E_lipas_model/rerun/windowB.json
@@ -110,9 +124,33 @@ This script produced an earlier version of the corrections, recorded in `calibra
 
 ### Selection of the final solar rule
 
-According to the author, the final solar rule (on a rising day, remove 30% of the excess above the 7 day 10th percentile when that excess is at least 10) was selected using 2011 to 2022 for fitting and 2023 to 2025 for validation, with the evaluation windows excluded. The selection script was not saved, so this cannot be checked from the package. The search in `lipas_nextday_cal.py` covers only gates 0, 3, and 6.
+The final rule acts on a rising day, when solar activity is higher than on the day before. If the excess above the 10th percentile of the last 7 days is at least 10, the forecast removes 30% of that excess. Otherwise the forecast repeats the current value.
 
-Earlier candidate rules were compared on Window B. The final rule should therefore not be treated as independent of the evaluation windows, and the Window B solar score may be optimistic.
+**What the author reports.** The rule was selected using 2011 to 2022 for fitting and 2023 to 2025 for validation, with the evaluation windows excluded. The selection script was not saved. Earlier candidate rules were compared on Window B.
+
+**What the package shows.**
+
+- The settings in use are stored in `models/chosen7/archive_priors.json` and applied by `solar_forecast` in `nextday_serve.py`.
+- The saved search in `lipas_nextday_cal.py` tries windows of 7, 14, and 27 days, quantiles of 0.1, 0.25, and 0.5, and gates of 0, 3, and 6. It fits the decay by least squares and has no condition on direction. It chose gate 6 and decay 0.536. That search cannot produce the final rule.
+- The earlier rule scored 8.80 against 10.46 for persistence on the validation period when applied on every day. Without a `when` entry, `solar_forecast` applies a rule only on falling days.
+
+**Check made after selection.** Applying the fixed final rule at Apollo 11 with the same periods and exclusions as `lipas_nextday_cal.py` gives the values below. This check was made afterwards and is not a reconstruction of the selection.
+
+Table E.4. Solar RMSE of the final rule outside the evaluation windows.
+
+| Period | Days | Days changed by the rule | Final rule | Persistence |
+|---|---:|---:|---:|---:|
+| 2011 to 2022 | 3579 | 43 | 2.91 | 3.25 |
+| 2023 to 2025 | 995 | 70 | 9.50 | 10.46 |
+
+**What cannot be shown.**
+
+- Which candidate windows, quantiles, gates, decays, and direction conditions were tried, and how many.
+- The criterion used to pick the final rule, and whether the decay of 0.3 was fitted or set by hand.
+- That the lost script excluded the evaluation windows, and with what margin.
+- Which earlier candidates were compared on Window B, and how much those comparisons shaped the candidates tried later.
+
+The final rule should therefore not be treated as independent of the evaluation windows. In Window B the rule is worse than persistence (21.07 against 20.29), and that score may still be optimistic. In Window A the gate never opens, so the rule equals persistence.
 
 **Gap:** the step that chose the current model's blend and priors is also not included, and the package cannot show whether the evaluation windows influenced that choice.
 
@@ -149,4 +187,4 @@ pip install pytest
 PYTHONPATH=05_E_lipas_model python -m pytest 05_E_lipas_model/tests
 ```
 
-All 12 tests should pass.
+All 15 tests should pass.

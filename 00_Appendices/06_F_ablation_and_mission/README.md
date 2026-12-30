@@ -2,26 +2,15 @@
 
 ## Model settings
 
-The ablation and the mission simulation were run earlier with the `locked_saved_model` settings: the same train-2 LSTM weights as the current model, with an older blend and older priors. They have not been rerun with the current model, so their numbers describe that older configuration.
+Both studies use the current model in `05_E_lipas_model/models/chosen7`, with the LSTM run as described in [Appendix E](../05_E_lipas_model/#how-the-lstm-is-run-during-scoring). The files in `results/` are the stored outputs. Earlier results from an older configuration were replaced.
 
-`locked_saved_model/` keeps those older settings for these two studies only. The weights file is stored once, in `05_E_lipas_model/models/chosen7/model.keras`, and `shared_weights.json` points to it.
-
-Table F.1. Differences between the two configurations.
-
-| Setting | `locked_saved_model` (these studies) | Current model (Windows A and B) |
-|---|---|---|
-| Blend weights | `[0.45, 0.0, 0.0, 0.15, 0.0, 0.2]` | `[1.0, 0.0, 0.0, 0.7, 0.0, 0.2]` |
-| Radiation prior scale | 1.15 | 1.45 |
-| Quiet radiation cap | 0.09 | 0.15 |
-| Next-day corrections | off | on |
-
-The files in `results/` are the stored outputs of the original runs. The LSTM is run in the same way as during scoring ([Appendix E](../05_E_lipas_model/#how-the-lstm-is-run-during-scoring)).
+In the current model the solar forecast comes only from the solar input and its history, and the radiation forecast is 99% the radiation input plus 1% of a physics estimate driven by solar activity and space weather. The LSTM affects neither output, so both studies mainly show the behaviour of these rules.
 
 ## Mission simulation
 
 `run_mission_sim_radiation_eva.py` simulates a 457-minute EVA (extravehicular activity) at Apollo 11 in five-minute steps, from T+0 to T+455. It takes base values from 2026-07-12 and applies a scripted storm defined in `storm_profile`. This is a constructed scenario.
 
-Table F.2. Scripted storm.
+Table F.1. Scripted storm.
 
 | Driver | Course |
 |---|---|
@@ -30,9 +19,9 @@ Table F.2. Scripted storm.
 | Kp | 2.5 until T+55, rises to 7.5 at T+100, holds until T+180, then falls |
 | Proton proxy | 1 until T+70, rises to 81 at T+120, then falls |
 
-Solar wind speed and density rise with Kp. The radiation input is `physics_radiation` applied to these drivers.
+Solar wind speed and density rise with Kp. The radiation input is `physics_radiation` applied to these drivers. The history given to the model is the 71 days before the base day followed by the values of the current step. The solar rule was designed for daily steps and is applied here unchanged.
 
-Table F.3. Alert rules.
+Table F.2. Alert rules.
 
 | Path | Caution | No-go |
 |---|---|---|
@@ -40,31 +29,33 @@ Table F.3. Alert rules.
 | GOES proton path | Proton proxy at least 10 | Proton proxy at least 50 |
 | Combined path | The more severe of the physics and GOES alerts | The more severe of the physics and GOES alerts |
 
-Table F.4. First alert times.
+Table F.3. First alert times.
 
 | System | First caution | First no-go |
 |---|---|---|
-| LIPAS | T+60 min | T+85 min |
+| LIPAS | T+55 min | T+95 min |
 | GOES proton path | T+80 min | T+105 min |
 | Combined path (physics radiation + GOES) | T+55 min | T+70 min |
 
-In the stored timeline the solar threshold triggers both alerts of the combined path and the LIPAS caution. The radiation threshold triggers the LIPAS no-go. The LIPAS caution comes before the proton surge because the script raises solar activity 30 minutes earlier and the GOES path sees only protons.
+The solar threshold triggers both alerts of the combined path and the LIPAS caution. The LIPAS caution comes at the same time as that of the combined path because the solar forecast then repeats its input. From T+65 the solar rule lowers the LIPAS solar forecast, so the radiation threshold triggers the LIPAS no go 25 minutes after the combined path. The LIPAS caution comes before the proton surge because the script raises solar activity 30 minutes earlier and the GOES path sees only protons.
 
-Outputs are in [`results/mission_sim/`](results/mission_sim/). The numbers are unchanged. The descriptive text was updated to match the alert rule in the code. `events.json` still lists `radiation_nogo_mSv_h` as 0.15, which applies only to the `lipas_rad_level` column. `verify_mission_sim.json` is a stored check from the original run, and the script that wrote it is not included.
+Outputs are in [`results/mission_sim/`](results/mission_sim/). In `events.json`, `radiation_nogo_mSv_h` (0.15) applies only to the `lipas_rad_level` column.
 
 ## Ablation
 
-`run_hazard_ablation_study.py` replaces one or two input channels with their mean over 5 to 18 July 2026 (42 site-days) and records the change in solar and radiation RMSE. The model is not retrained. There are 22 configurations: the full model, 6 single removals, and all 15 pairs. Outputs are in [`results/ablation_5_18/`](results/ablation_5_18/). This is a separate period from the current Windows A and B.
+`run_hazard_ablation_study.py` replaces one or two input channels with their mean over 5 to 18 July 2026 (42 site-days) and records the change in solar and radiation RMSE. A removed channel is replaced in the current input and in the whole 72 day history. The model is not retrained. There are 22 configurations: the full model, 6 single removals, and all 15 pairs. Outputs are in [`results/ablation_5_18/`](results/ablation_5_18/). This is a separate period from the current Windows A and B.
 
-The full model has a solar RMSE of 10.41 and a radiation RMSE of 0.0875. Most removals change RMSE by less than 0.2%. Replacing the solar input with its mean lowers solar RMSE by about 66% and radiation RMSE by about 11%. The last two days use proxy rows from the evaluation table.
+The full model has a solar RMSE of 17.81 and a radiation RMSE of 0.0629. Replacing the solar input lowers solar RMSE by about 70% and radiation RMSE by about 0.1%. Replacing the radiation input raises radiation RMSE by about 7.6%. Removing any of the other four channels changes neither score, because the current model computes solar activity and radiation without them.
+
+Most of the solar error comes from 5 July 2026, when the input is 71 and the target is 5. The last two days use proxy rows from the evaluation table.
 
 ## Rerun
 
-Run from the `00_Appendices` folder. Both commands default to the older settings and write to `06_F_ablation_and_mission/rerun/mission_sim/` and `06_F_ablation_and_mission/rerun/ablation/`.
+Run from the `00_Appendices` folder. Both commands use the current model and write to `06_F_ablation_and_mission/rerun/mission_sim/` and `06_F_ablation_and_mission/rerun/ablation/`.
 
 ```bash
 python 06_F_ablation_and_mission/run_mission_sim_radiation_eva.py
 python 06_F_ablation_and_mission/run_hazard_ablation_study.py
 ```
 
-The GOES and combined timings and the ablation radiation scores should match the stored values. LIPAS solar output depends on random dropout and on the clock at run time, so ablation solar RMSE varies slightly between runs and a LIPAS alert time close to a threshold may shift. The ablation makes 924 predictions and is the slower of the two. For a quick trial, add `--start 2026-07-05 --end 2026-07-05`. Its numbers will differ from the full run.
+Both runs should reproduce the stored values.

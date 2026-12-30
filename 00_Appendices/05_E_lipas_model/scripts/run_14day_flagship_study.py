@@ -6,6 +6,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import importlib.util
+import lunar_physics as lp
 from lunar_physics import physics_micrometeorite_flux
 from lunar_sites import get_site_by_name
 from space_weather_model import (
@@ -14,6 +15,7 @@ from space_weather_model import (
     load_blend_weights,
     physics_estimate,
     refine_prediction,
+    lstm_predict_batch,
     model_predict,
 )
 # The three evaluation sites.
@@ -40,61 +42,51 @@ def _load_replica(name):
     return mod
 REPLICAS = {n: _load_replica(n) for n in ('solar', 'radiation', 'temperature', 'moonquakes', 'micrometeorites', 'dust')}
 diviner_simplified_dayside_C = REPLICAS['temperature'].diviner_simplified_dayside_C
+LST_STEP_PER_DAY = 24.0 / 29.530588
+
+
 def _lon_lst_shift_hours(from_lon: float, to_lon: float) -> float:
     return (float(to_lon) - float(from_lon)) / 15.0
-# Return the rows of one site. A site missing from the table is built from Apollo 11.
+
+
+# Temperature formula that reproduces the low latitude sites of the bundled table.
+# Fixed 1361 W/m2, albedo 0.07, emissivity 0.95, no thermal inertia term, floor at -200 C.
+def table_temperature_C(lat, local_time):
+    lat_rad = np.radians(float(lat))
+    hour = np.asarray(local_time, dtype=float) % 24.0
+    cos_z = np.cos(lat_rad) * np.maximum(0.0, np.cos(np.pi * (hour - 12.0) / 12.0))
+    day = (1361.0 * (1.0 - 0.07) * cos_z / (0.95 * lp.SIGMA_SB)) ** 0.25 - 273.15
+    after = np.where(hour >= 18.0, hour - 18.0, hour + 6.0)
+    night = np.minimum(0.0, np.polyval(lp._APOLLO_NIGHTSIDE_POLY_COEFFS, after) - (1.0 - np.cos(lat_rad)) * 60.0)
+    return np.clip(np.where((hour >= 6.0) & (hour <= 18.0) & (cos_z > 1e-6), day, night), -200.0, 130.0)
+
+
+# Return the rows of one site. Only the equatorial site is built from Apollo 11 rows.
 def build_site_rows(df: pd.DataFrame, site: str, start, end) -> pd.DataFrame:
     sub = df[(df['site'] == site) & (df['date'] >= start) & (df['date'] <= end)].sort_values('date')
-    if not sub.empty:
+    if not sub.empty or site != SITES[0]:
         return sub.copy()
-    site_meta = get_site_by_name(site)
-    if site_meta is None:
-        return sub
-    tmpl = df[
-        (df['site'] == DRIVER_TEMPLATE_SITE) & (df['date'] >= start) & (df['date'] <= end)
-    ].sort_values('date')
-    if tmpl.empty:
-        return tmpl
-    rows = []
-    for _, row in tmpl.iterrows():
-        r = row.copy()
-        r['site'] = site
-        r['lat'] = float(site_meta.lat)
-        r['lon'] = float(site_meta.lon)
-        shift = _lon_lst_shift_hours(float(row['lon']), float(site_meta.lon))
-        r['local_solar_time'] = float((float(row['local_solar_time']) + shift) % 24.0)
-        if 'regolith_depth' in r.index:
-            r['regolith_depth'] = float(site_meta.regolith_depth)
-        if 'thermal_inertia' in r.index:
-            r['thermal_inertia'] = float(site_meta.thermal_inertia)
-        if 'albedo' in r.index:
-            r['albedo'] = float(site_meta.albedo)
-        if 'emissivity' in r.index:
-            r['emissivity'] = float(site_meta.emissivity)
-        doy = int(pd.Timestamp(r['date']).dayofyear)
-        inputs = [float(r[c]) for c in CORE_FEATURE_NAMES]
-        extra = {
-            'kp_index': float(r['kp_index']),
-            'imf_bz': float(r['imf_bz']),
-            'solar_wind_speed': float(r['solar_wind_speed']),
-            'solar_wind_density': float(r['solar_wind_density']),
-            'terrain': site_meta.terrain,
-            'regolith_depth': float(site_meta.regolith_depth),
-            'thermal_inertia': float(site_meta.thermal_inertia),
-            'albedo': float(site_meta.albedo),
-            'emissivity': float(site_meta.emissivity),
-        }
-        phys = physics_estimate(
-            inputs, lat=float(site_meta.lat), lon=float(site_meta.lon),
-            local_time=float(r['local_solar_time']), day_of_year=doy, extra=extra,
-        )
-        # For a built site these labels are the same day physics estimate.
-        r['target_temperature_C'] = float(phys['temperature'])
-        r['target_moonquakes_per_day'] = float(phys['moonquakes'])
-        r['target_meteor_flux_1e15'] = float(phys['micrometeorites'])
-        r['target_dust_g_cm3'] = float(phys['dust'])
-        rows.append(r)
-    return pd.DataFrame(rows)
+    meta = get_site_by_name(site)
+    # Every other column is shared by all sites in the table, so it is copied unchanged.
+    out = df[(df['site'] == DRIVER_TEMPLATE_SITE) & (df['date'] >= start) & (df['date'] <= end)].sort_values('date').copy()
+    if out.empty:
+        return out
+    shift = _lon_lst_shift_hours(float(out['lon'].iloc[0]), float(meta.lon))
+    lst = (out['local_solar_time'].to_numpy(float) + shift) % 24.0
+    out['site'] = site
+    out['lat'] = float(meta.lat)
+    out['lon'] = float(meta.lon)
+    out['local_solar_time'] = lst
+    out['hour_of_day'] = lst
+    # Input is today's temperature and the label is tomorrow's, as elsewhere in the table.
+    out['temperature_C'] = table_temperature_C(meta.lat, lst)
+    nxt = table_temperature_C(meta.lat, lst + LST_STEP_PER_DAY)
+    proxy = (out['label_source'] == 'post_train_proxy').to_numpy() if 'label_source' in out else np.zeros(len(out), bool)
+    # Proxy rows in the table use a same day label.
+    out['target_temperature_C'] = np.where(proxy, out['temperature_C'].to_numpy(), nxt)
+    return out
+
+
 # Collect all six replicas for one row.
 def nasa_flagship_vector(row, day_of_year: int, lipas_physics: dict | None = None):
     lat = float(row['lat'])
@@ -120,6 +112,11 @@ def attach_history(df, sub, site, n=72):
     sub = sub.copy()
     sub['history'] = [X[max(0, off + i - n + 1):off + i + 1] for i in range(len(sub))]
     return sub
+# Run the LSTM once for all rows of a site.
+def attach_lstm_output(sub):
+    sub = sub.copy()
+    sub['lstm_output'] = list(lstm_predict_batch(list(sub['history'])))
+    return sub
 def row_to_inputs(row):
     return [float(row[c]) for c in CORE_FEATURE_NAMES]
 # Run the full LIPAS serving path for one row.
@@ -138,6 +135,9 @@ def predict_hybrid(row, day_of_year: int, model_dir: str | None = None):
         extra['model_dir'] = model_dir
     if 'history' in row.index and row['history'] is not None:
         extra['history'] = row['history']
+        extra['lstm_history'] = row['history']
+    if 'lstm_output' in row.index:
+        extra['lstm_output'] = row['lstm_output']
     out = refine_prediction(
         inputs,
         lat=float(row['lat']),

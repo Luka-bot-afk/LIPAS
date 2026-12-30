@@ -39,19 +39,17 @@ CHANNELS = ['solar_activity', 'radiation_mSv', 'temperature_C', 'moonquakes_per_
 # Official RMSE as (LIPAS, replica, persistence), in channel order.
 WINDOWS = {
     'A': ('2019-01-01', '2020-12-31', 2193, [
-        ('0.363', '0.748', '0.363'), ('0.00080', '0.0497', '0.00076'), ('41.25', '43.34', '41.67'),
-        ('0.571', '1.050', '0.713'), ('0', '0.240', '0.221'), ('0.034', '0.039', '0.028')]),
+        ('0.363', '0.748', '0.363'), ('0.00080', '0.0497', '0.00076'), ('0.91', '48.05', '32.36'),
+        ('0.451', '1.269', '0'), ('0', '0.240', '0.221'), ('0.041', '0.048', '0.000140')]),
     'B': ('2024-05-01', '2024-05-28', 84, [
-        ('21.07', '29.90', '20.29'), ('0.0011', '0.116', '0'), ('44.15', '41.09', '39.22'),
-        ('0.567', '1.023', '0.726'), ('0', '0.377', '0.164'), ('0.162', '0.170', '0.179')]),
+        ('21.07', '29.90', '20.29'), ('0.0011', '0.116', '0'), ('17.97', '45.06', '28.09'),
+        ('0.426', '1.254', '0'), ('0', '0.377', '0.164'), ('0.162', '0.170', '0.179')]),
 }
 MISSION = {
-    'lipas_first_caution_t_min': 60, 'lipas_first_nogo_t_min': 85,
+    'lipas_first_caution_t_min': 55, 'lipas_first_nogo_t_min': 95,
     'nasa_goes_first_caution_t_min': 80, 'nasa_goes_first_nogo_t_min': 105,
     'nasa_combined_first_caution_t_min': 55, 'nasa_combined_first_nogo_t_min': 70,
 }
-# Channels that depend on the LSTM and vary slightly between runs.
-NOISY = ('moonquakes_per_day', 'dust_g_cm3')
 failures = []
 
 
@@ -85,17 +83,21 @@ def check_window(w, ev, table):
     scores = json.loads((TABLES / f'window{w}_scores.json').read_text())
     check(f'{w} rows and dates', len(rows) == n and scores['n'] == n and rows.date.min() == start and rows.date.max() == end
           and scores['window'] == {'start': start, 'end': end, 'label': w})
-    src = rows[['site', 'date']].copy()
-    # The equatorial site takes its inputs from Apollo 11.
-    src['site'] = src['site'].where(~src['site'].str.startswith('Equatorial'), 'Apollo 11 (Mare Tranquillitatis)')
-    src = src.merge(ev[['site', 'date'] + CHANNELS], on=['site', 'date'], how='left', validate='many_to_one')
+    # The equatorial site is rebuilt by the same code that scoring uses.
+    from scripts.run_14day_flagship_study import SITES, build_site_rows
+    src = pd.concat([build_site_rows(ev, s, pd.Timestamp(start), pd.Timestamp(end)) for s in SITES], ignore_index=True)
+    src['date'] = src['date'].dt.strftime('%Y-%m-%d')
+    src = rows[['site', 'date']].merge(src[['site', 'date'] + CHANNELS], on=['site', 'date'], how='left', validate='one_to_one')
     check(f'{w} persistence inputs found', len(src) == n and not src[CHANNELS].isna().any().any())
+    eq = rows[rows['site'] == SITES[0]]
+    check(f'{w} equatorial labels differ from replicas', not any(
+        np.allclose(eq[f'truth_{c}'], eq[f'flagship_{c}']) for c in ('temperature_C', 'moonquakes_per_day', 'dust_g_cm3')))
     for ch, off in zip(CHANNELS, official):
         truth = rows[f'truth_{ch}']
-        vals = (rmse(rows[f'hybrid_{ch}'], truth), rmse(rows[f'flagship_{ch}'], truth), rmse(src[ch], truth))
+        vals = (rmse(rows[f'hybrid_{ch}'], truth), rmse(rows[f'flagship_{ch}'], truth), rmse(rows[f'persist_{ch}'], truth))
         rec = scores['rmse'][ch]
         t = table[(table.window == w) & (table.channel == ch)].iloc[0]
-        good = all((matches(v, o) or (k == 'hybrid' and ch in NOISY and abs(v - rec[k]) <= 0.02 * rec[k]))
+        good = np.allclose(rows[f'persist_{ch}'], src[ch]) and all(matches(v, o)
                    and matches(rec[k], o) and t[c] == o
                    for v, o, k, c in zip(vals, off, ('hybrid', 'flagship', 'persist'), ('lipas', 'replica', 'persistence')))
         check(f'{w} {ch}', good, ' / '.join(f'{v:.6g}' for v in vals))
@@ -109,15 +111,14 @@ def rerun(w):
     compare(w, res)
 
 
-# Allow 2% for LIPAS on noisy channels and 0.1% for everything else.
+# Allow 0.1% for numerical differences between machines.
 def compare(w, res):
     ref = json.loads((TABLES / f'window{w}_scores.json').read_text())
     check(f'{w} rerun rows', res['n'] == ref['n'])
     for ch in CHANNELS:
         for k in ('hybrid', 'flagship', 'persist'):
             a, b = res['rmse'][ch][k], ref['rmse'][ch][k]
-            noisy = k == 'hybrid' and ch in NOISY
-            check(f'{w} rerun {ch} {k}', abs(a - b) <= (0.02 if noisy else 1e-3) * max(abs(b), 1e-3) + 1e-9, f'{a:.6g}')
+            check(f'{w} rerun {ch} {k}', abs(a - b) <= 1e-3 * max(abs(b), 1e-3) + 1e-9, f'{a:.6g}')
 
 
 def check_studies():
@@ -125,12 +126,17 @@ def check_studies():
     check('stored mission timings', all(events[k] == v for k, v in MISSION.items()))
     abl = json.loads((STUDIES / 'results/ablation_5_18/summary.json').read_text())
     check('stored ablation window', abl['window'] == {'start': '2026-07-05', 'end': '2026-07-18'} and abl['n_site_days'] == 42)
-    locked = STUDIES / 'locked_saved_model'
-    shared = (locked / json.loads((locked / 'shared_weights.json').read_text())['model_keras']).resolve()
-    check('older study settings', shared == (MODEL / 'model.keras').resolve()
-          and np.allclose(np.load(locked / 'blend_weights.npy'), [0.45, 0.0, 0.0, 0.15, 0.0, 0.2])
-          and 'nextday_serve' not in json.loads((locked / 'archive_priors.json').read_text()))
+    check('studies used the current model', abl.get('model') == 'chosen7' and 'chosen7' in events['scenario']['model'])
+    check('stored ablation baselines', round(abl['baseline_solar_rmse'], 2) == 17.81 and round(abl['baseline_radiation_rmse'], 4) == 0.0629)
 
+
+# The formula behind the equatorial site must reproduce the Apollo 11 temperatures.
+def check_equatorial_formula(ev):
+    from scripts.run_14day_flagship_study import DRIVER_TEMPLATE_SITE, LST_STEP_PER_DAY, table_temperature_C
+    a = ev[(ev['site'] == DRIVER_TEMPLATE_SITE) & (ev['label_source'] == 'training_table')]
+    lat, lst = float(a['lat'].iloc[0]), a['local_solar_time'].to_numpy()
+    check('temperature formula matches the table', np.allclose(table_temperature_C(lat, lst), a['temperature_C'], atol=1e-6)
+          and np.allclose(table_temperature_C(lat, lst + LST_STEP_PER_DAY), a['target_temperature_C'], atol=1e-6))
 
 # Check that the tables in Appendix A agree with their sources.
 def check_tables(report):
@@ -158,7 +164,8 @@ def main():
     df, split = load_split()
     report = audit(df, split)
     check('leakage audit', report['ok'])
-    ev = pd.read_csv(EVAL)
+    ev = pd.read_csv(EVAL, parse_dates=['date'])
+    check_equatorial_formula(ev)
     table = pd.read_csv(TABLES / 'official_rmse.csv', dtype=str)
     for w in WINDOWS:
         check_window(w, ev, table)

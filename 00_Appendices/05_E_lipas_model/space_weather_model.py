@@ -263,7 +263,7 @@ def _keras_custom_objects():
         objs['lipas>WeightedSum1D'] = WeightedSum1D
     return objs
 def load_saved_model(model_dir=MODEL_DIR, set_global=True):
-    global _MODEL
+    global _MODEL, _SCALER
     if not TF_AVAILABLE or tf is None:
         return None
     candidates = [
@@ -297,6 +297,8 @@ def load_saved_model(model_dir=MODEL_DIR, set_global=True):
             pass
     if loaded is not None and set_global:
         _MODEL = loaded
+        # Serve with the same input scaling that was fitted during training.
+        _SCALER = load_scaler(model_dir)
     return loaded
 def save_keras_model(model, model_dir=MODEL_DIR):
     os.makedirs(model_dir, exist_ok=True)
@@ -531,6 +533,14 @@ def _nearest_site_material(lat, lon):
         )
     except Exception:
         return 4.5, 50.0, 'mare', 0.07, 0.95
+def _row_date(extra):
+    d = (extra or {}).get('date')
+    if d is None:
+        return None
+    if hasattr(d, 'timetuple'):
+        return d.timetuple()
+    from datetime import datetime as _dt
+    return _dt.fromisoformat(str(d)[:10]).timetuple()
 def build_expanded_features(inputs, lat=None, lon=None, local_time=None, extra=None, timestamp=None):
     inputs = list(inputs)
     if len(inputs) >= NUM_EXPANDED_FEATURES:
@@ -540,11 +550,15 @@ def build_expanded_features(inputs, lat=None, lon=None, local_time=None, extra=N
         core.append(0.0)
     solar_activity, radiation = core[0], core[1]
     extra = extra or {}
-    t = time.gmtime(timestamp) if timestamp is not None else time.gmtime()
+    # A dated row supplies its own calendar features. Only undated live calls read the clock.
+    row_date = _row_date(extra)
+    t = row_date if row_date is not None else (time.gmtime(timestamp) if timestamp is not None else time.gmtime())
     lat_v = float(lat) if lat is not None else float(extra.get('lat', 0.0))
     lon_v = float(lon) if lon is not None else float(extra.get('lon', 0.0))
     local_solar_time = float(local_time) if local_time is not None else float(extra.get('local_solar_time', t.tm_hour))
-    hour_of_day = float(extra.get('hour_of_day', t.tm_hour))
+    # In the training table hour_of_day equals local solar time.
+    default_hour = local_solar_time % 24.0 if row_date is not None else t.tm_hour
+    hour_of_day = float(extra.get('hour_of_day', default_hour))
     day_of_month = float(extra.get('day_of_month', t.tm_mday))
     month_of_year = float(extra.get('month_of_year', t.tm_mon))
     kp_default = estimate_kp_proxy(solar_activity, radiation)
@@ -861,6 +875,20 @@ def mc_dropout_predict(model, X, n_passes=MC_DROPOUT_PASSES):
             return np.asarray(model.predict(X, verbose=0)), None
         except Exception:
             raise
+# Build the LSTM input the way training did: real daily history, then the training scaler.
+def lstm_window(history, sequence_length=SEQUENCE_LENGTH, scaler=None):
+    scaler = scaler if scaler is not None else _SCALER
+    if scaler is None:
+        raise RuntimeError('scaler.npz is required to run the LSTM on dated rows')
+    h = np.asarray(history, dtype=np.float32)
+    if h.shape != (sequence_length, NUM_EXPANDED_FEATURES) or not np.isfinite(h).all():
+        raise ValueError(f'Need {sequence_length} complete days of history, got shape {h.shape}')
+    return np.asarray(apply_scaler(h, scaler), dtype=np.float32)
+# Deterministic LSTM output with dropout off, as in the holdout evaluation.
+def lstm_predict_batch(windows, model=None):
+    model = model if model is not None else _MODEL
+    X = np.stack([lstm_window(w) for w in windows])
+    return np.asarray(apply_calibration(model.predict(X, verbose=0, batch_size=256), _CALIBRATION))
 def model_predict(inputs, model=None, use_ensemble=False, lat=None, lon=None, local_time=None, extra=None, fast=False):
     global _MODEL, _ENSEMBLE, _SCALER, _CALIBRATION
     if model is None:
@@ -873,6 +901,12 @@ def model_predict(inputs, model=None, use_ensemble=False, lat=None, lon=None, lo
                 Y = core.dot(_SURROGATE_COEFFS.T) + _SURROGATE_INTERCEPT
                 return {'mean': Y.flatten().tolist(), 'std': None, 'surrogate': True}
         return None
+    extra_in = extra or {}
+    if model is not None and not use_ensemble and extra_in.get('lstm_history') is not None:
+        mean = extra_in.get('lstm_output')
+        if mean is None:
+            mean = lstm_predict_batch([extra_in['lstm_history']], model=model)[0]
+        return {'mean': np.asarray(mean, dtype=float).flatten().tolist(), 'std': None, 'uncertainty_source': None}
     target_dim = _resolve_model_feature_dim(model=model, ensemble=_ENSEMBLE if use_ensemble else None, scaler=_SCALER)
     feature_vector = _feature_vector_for_dim(target_dim, inputs, lat=lat, lon=lon, local_time=local_time, extra=extra)
     X = feature_vector.reshape(1, -1)

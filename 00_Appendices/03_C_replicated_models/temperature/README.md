@@ -8,17 +8,17 @@ The replica code is in [`replica.py`](replica.py). Shared physics functions live
 
 ## Evaluation label
 
-Window A is scored against `target_temperature_C`, which is the value on the following day. At the 0°N, 0°E site this column is replaced by the output of `physics_estimate` for the same day (see [Appendix E](../../05_E_lipas_model/#evaluation-sites)). There the label equals the replica exactly.
+Window A is scored against `target_temperature_C`, which is the value on the following day. At the 0°N, 0°E site the same next day label is computed with the formula that generated the table (see [Appendix E](../../05_E_lipas_model/#evaluation-sites)). The LIPAS forecast uses nearly the same formula one day ahead, while the replica stays at the time of the current day. Much of the difference between them comes from that offset.
 
 ### Window B temperature rule
 
-In Window B, `diviner_simplified_dayside_C` replaces the label on every dayside row:
+In Window B, daytime targets are replaced with the output of `diviner_simplified_dayside_C`, a simplified Diviner formula evaluated for the same day. The function reads no Diviner measurements:
 
 `T (°C) = 392 * cos(z)^0.25 - 273`, where `cos(z) = cos(latitude) * max(0, cos(pi * (hour - 12) / 12))`.
 
 The replacement applies when local solar time is between 6 and 18 and `cos(z) > 1e-6`. All other rows keep the same label source as in Window A.
 
-This rule evaluates temperature at the same day's local solar time. The replica also uses that same-day time, while the LIPAS forecast in `nextday_serve.py` advances local solar time by one day. That offset works against LIPAS on these rows.
+This rule evaluates temperature at the same day's local solar time. The replica also uses that same-day time, while the LIPAS forecast in `nextday_serve.py` advances local solar time by one day. That offset works against LIPAS on these rows. The package does not record why this replacement is used only in Window B.
 
 ## Rerun
 
@@ -35,7 +35,7 @@ Add `--out 03_C_replicated_models/rerun/temperature.csv` to save the per-row val
 
 | Window | Rows | Replica RMSE |
 |---|---:|---:|
-| A | 2193 | 43.34 |
-| B | 84 | 41.09 |
+| A | 2193 | 48.05 |
+| B | 84 | 45.06 |
 
 The script prints six decimals. Rounded to the precision above, the result should match.

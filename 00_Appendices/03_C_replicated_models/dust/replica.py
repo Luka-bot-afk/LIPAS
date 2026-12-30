@@ -28,7 +28,7 @@ def replica(row, day_of_year, lipas_physics=None):
     )
 
 
-# Window B label: seasonal flux without showers, a fixed site factor and no regolith depth.
+# Window B replaces dust labels with this physics calculation: seasonal flux without showers, a fixed site factor and no regolith depth.
 def window_b_label(row, site, day_of_year):
     lat = float(row['lat'])
     seasonal = physics_micrometeorite_flux(day_of_year=day_of_year, lat=lat, use_mem3=True, include_showers=False)

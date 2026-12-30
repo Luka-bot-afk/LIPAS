@@ -8,7 +8,7 @@ The replica code is in [`replica.py`](replica.py). Shared physics functions live
 
 ## Evaluation label
 
-Both windows are scored against the `target_moonquakes_per_day` column of the evaluation table. At Apollo 11 and Nobile Rim this value is constant within each window. At the 0°N, 0°E site this column is replaced by the output of `physics_estimate` for the same day (see [Appendix E](../../05_E_lipas_model/#evaluation-sites)). There the label equals the replica exactly.
+Both windows are scored against the `target_moonquakes_per_day` column of the evaluation table. The value is constant at 46 within each window and identical at every site in the table, so the 0°N, 0°E site uses the same value (see [Appendix E](../../05_E_lipas_model/#evaluation-sites)).
 
 ## Rerun
 
@@ -25,7 +25,7 @@ Add `--out 03_C_replicated_models/rerun/moonquakes.csv` to save the per-row valu
 
 | Window | Rows | Replica RMSE |
 |---|---:|---:|
-| A | 2193 | 1.050 |
-| B | 84 | 1.023 |
+| A | 2193 | 1.269 |
+| B | 84 | 1.254 |
 
 The script prints six decimals. Rounded to the precision above, the result should match.

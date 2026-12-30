@@ -25,7 +25,7 @@ def replica(row, day_of_year, lipas_physics=None):
     return float(lipas_physics['temperature'])
 
 
-# Simplified Diviner style dayside temperature. Returns NaN at night.
+# Simplified Diviner formula for dayside temperature. It reads no measurements. Returns NaN at night.
 def diviner_simplified_dayside_C(lat, local_time):
     lat_rad = np.radians(float(np.clip(lat, -90, 90)))
     hour = float(local_time) % 24.0
@@ -37,7 +37,7 @@ def diviner_simplified_dayside_C(lat, local_time):
     return float(392.0 * (cos_z ** 0.25) - 273.0)
 
 
-# Window B replaces dayside labels and keeps the table label at night.
+# Window B replaces daytime labels with this same day formula and keeps the table label at night.
 def window_b_label(row):
     div_c = diviner_simplified_dayside_C(float(row['lat']), float(row['local_solar_time']))
     return float(div_c) if np.isfinite(div_c) else float(row['target_temperature_C'])
