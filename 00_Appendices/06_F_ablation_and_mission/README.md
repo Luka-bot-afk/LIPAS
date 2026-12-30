@@ -2,11 +2,11 @@
 
 ## Model settings
 
-The ablation and the mission simulation were run earlier with the `locked_saved_model` settings: the same train-2 LSTM weights as `chosen7`, with an older blend and older priors. They have not been rerun with `chosen7`, so their numbers describe that older configuration.
+The ablation and the mission simulation were run earlier with the `locked_saved_model` settings: the same train-2 LSTM weights as the current model, with an older blend and older priors. They have not been rerun with the current model, so their numbers describe that older configuration.
 
 `locked_saved_model/` keeps those older settings for these two studies only. The weights file is stored once, in `05_E_lipas_model/models/chosen7/model.keras`, and `shared_weights.json` points to it.
 
-| Setting | `locked_saved_model` (these studies) | `chosen7` (Windows A and B) |
+| Setting | `locked_saved_model` (these studies) | Current model (Windows A and B) |
 |---|---|---|
 | Blend weights | `[0.45, 0.0, 0.0, 0.15, 0.0, 0.2]` | `[1.0, 0.0, 0.0, 0.7, 0.0, 0.2]` |
 | Radiation prior scale | 1.15 | 1.45 |

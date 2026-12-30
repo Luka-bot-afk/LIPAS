@@ -1,4 +1,4 @@
-# Appendix E: LIPAS model
+# Appendix E: LIPAS code and model
 
 ## Code
 
@@ -19,7 +19,9 @@
 | `scripts/train_full.py`, `scripts/train_ensemble.py` | Older trainers for the smaller non-extended schema |
 | `tests/` | Unit tests |
 
-## Model package `models/chosen7`
+## The current model
+
+The files are in `models/chosen7`.
 
 The train-2 LSTM reads 72 days of 18 features. `blend_weights.npy` holds the machine-learning share for solar, radiation, temperature, moonquakes, micrometeorites, and dust: `[1.0, 0.0, 0.0, 0.7, 0.0, 0.2]`. `archive_priors.json` holds the priors and enables these next-day corrections:
 
@@ -37,7 +39,7 @@ The blend entries in `meta.json` were updated to match `blend_weights.npy`. A du
 python 05_E_lipas_model/scripts/lipas_nextday_cal.py
 ```
 
-This script produced an earlier version of the corrections, recorded in `calibration/earlier_nextday_cal.json`. Its radiation and temperature settings match `chosen7`, but its solar settings differ (gate 6, decay 0.536). The original input package is not available, so the script now starts from `chosen7` with the corrections switched off and reproduces the same fitted settings. Only the unused LSTM probe weight for temperature differs from the recorded file (0.06 against 0). The step that chose the final solar settings (gate 10, decay 0.3, rising only) and the `chosen7` blend and priors is not included in this package.
+This script produced an earlier version of the corrections, recorded in `calibration/earlier_nextday_cal.json`. Its radiation and temperature settings match the current model, but its solar settings differ (gate 6, decay 0.536). The original input package is not available, so the script now starts from the current model with the corrections switched off and reproduces the same fitted settings. Only the unused LSTM probe weight for temperature differs from the recorded file (0.06 against 0). The step that chose the final solar settings (gate 10, decay 0.3, rising only) and the current model's blend and priors is not included in this package.
 
 ## Score a window
 

@@ -1,22 +1,20 @@
 # LIPAS: Lunar Impact and Predictive Analysis System
 
-Supporting material for the paper *Building and evaluating a cross-hazard machine-learning approach to unified lunar forecasting* by Luka Takki.
+Supporting material for the paper *Building and evaluating a hybrid machine-learning approach to lunar space-weather forecasting* by Luka Takki.
 
 ## Appendices
 
-| Appendix | Contents |
-|---|---|
-| [A](00_Appendices/01_A_data_tables/) | Data tables |
-| [B](00_Appendices/02_B_qualitative_comparison/) | Qualitative comparison |
-| [C](00_Appendices/03_C_replicated_models/) | Replicated models |
-| [D](00_Appendices/04_D_data/) | Data and build scripts |
-| [E](00_Appendices/05_E_lipas_model/) | LIPAS code and model |
-| [F](00_Appendices/06_F_ablation_and_mission/) | Ablation and mission simulation |
-| [G](00_Appendices/07_G_checks/) | Checks |
-| [H](00_Appendices/08_H_figures/) | Figures |
-| [I](00_Appendices/09_I_rerun_order/) | Rerun order |
+- [Appendix A: Data tables](00_Appendices/01_A_data_tables/)
+- [Appendix B: Qualitative comparison](00_Appendices/02_B_qualitative_comparison/)
+- [Appendix C: Replicated models](00_Appendices/03_C_replicated_models/)
+- [Appendix D: Data and build scripts](00_Appendices/04_D_data/)
+- [Appendix E: LIPAS code and model](00_Appendices/05_E_lipas_model/)
+- [Appendix F: Ablation and mission simulation](00_Appendices/06_F_ablation_and_mission/)
+- [Appendix G: Checks](00_Appendices/07_G_checks/)
+- [Appendix H: Figures](00_Appendices/08_H_figures/)
+- [Appendix I: Rerun order](00_Appendices/09_I_rerun_order/)
 
-To reproduce the results, follow the [rerun order](00_Appendices/09_I_rerun_order/).
+The [appendices overview](00_Appendices/) describes each one. To reproduce the results, follow the [rerun order](00_Appendices/09_I_rerun_order/).
 
 ## Live interface
 
@@ -38,7 +36,7 @@ Root-mean-square error over three lunar sites. Lower is better.
 | Radiation | 0.00080 | 0.0497 | 0.00076 |
 | Temperature | 41.25 | 43.34 | 41.67 |
 | Moonquakes | 0.571 | 1.050 | 0.713 |
-| Micrometeorites (circular) | 0 | 0.240 | 0.221 |
+| Micrometeorites (same curve as label) | 0 | 0.240 | 0.221 |
 | Dust | 0.034 | 0.039 | 0.028 |
 
 Micrometeorite RMSE is zero because the score compares LIPAS with the same physics curve it uses as the forecast, so the two numbers match exactly.
@@ -51,7 +49,7 @@ Micrometeorite RMSE is zero because the score compares LIPAS with the same physi
 | Radiation | 0.0011 | 0.116 | 0 |
 | Temperature | 44.15 | 41.09 | 39.22 |
 | Moonquakes | 0.567 | 1.023 | 0.726 |
-| Micrometeorites (circular) | 0 | 0.377 | 0.164 |
+| Micrometeorites (same curve as label) | 0 | 0.377 | 0.164 |
 | Dust | 0.162 | 0.170 | 0.179 |
 
-The zero micrometeorite RMSE is circular here too.
+The zero micrometeorite RMSE has the same cause as in Window A.

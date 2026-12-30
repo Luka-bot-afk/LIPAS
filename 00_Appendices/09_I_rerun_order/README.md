@@ -29,7 +29,7 @@ python 04_D_data/scripts/build_eval_csv_draft27.py
 
 ## 4. Training (optional)
 
-The released `chosen7` model is used by default. See [Appendix E](../05_E_lipas_model/) to retrain.
+The current model is used by default. See [Appendix E](../05_E_lipas_model/) to retrain.
 
 ## 5. Replicated models
 

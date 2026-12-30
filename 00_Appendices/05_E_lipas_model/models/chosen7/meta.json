@@ -83,5 +83,5 @@
     "meteor_flux_1e15": 0.0,
     "dust_g_cm3": 0.2
   },
-  "blend_policy_note": "chosen7 serve settings. blend_weights.npy and archive_priors.json are authoritative; nextday_serve overrides solar, radiation and temperature."
+  "blend_policy_note": "Current model serve settings. blend_weights.npy and archive_priors.json are authoritative; nextday_serve overrides solar, radiation and temperature."
 }

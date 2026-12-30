@@ -8,7 +8,7 @@ The replica code is in [`replica.py`](replica.py). Shared physics functions live
 
 Both windows use the seasonal, latitude-adjusted flux with showers from `physics_micrometeorite_flux` as the label.
 
-Micrometeorite RMSE is zero because the score compares LIPAS with the same physics curve it uses as the forecast, so the two numbers match exactly. This result is circular and is not evidence of forecast skill.
+Micrometeorite RMSE is zero because the score compares LIPAS with the same physics curve it uses as the forecast, so the two numbers match exactly. This result is not evidence of forecast skill.
 
 ## Rerun
 

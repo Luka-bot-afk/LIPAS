@@ -12,7 +12,7 @@ Root-mean-square error over three sites (0°N 0°E, Apollo 11, Nobile Rim). Lowe
 | Radiation | 0.00080 | 0.0497 | 0.00076 |
 | Temperature | 41.25 | 43.34 | 41.67 |
 | Moonquakes | 0.571 | 1.050 | 0.713 |
-| Micrometeorites (circular) | 0 | 0.240 | 0.221 |
+| Micrometeorites (same curve as label) | 0 | 0.240 | 0.221 |
 | Dust | 0.034 | 0.039 | 0.028 |
 
 Micrometeorite RMSE is zero because the score compares LIPAS with the same physics curve it uses as the forecast, so the two numbers match exactly.
@@ -25,10 +25,10 @@ Micrometeorite RMSE is zero because the score compares LIPAS with the same physi
 | Radiation | 0.0011 | 0.116 | 0 |
 | Temperature | 44.15 | 41.09 | 39.22 |
 | Moonquakes | 0.567 | 1.023 | 0.726 |
-| Micrometeorites (circular) | 0 | 0.377 | 0.164 |
+| Micrometeorites (same curve as label) | 0 | 0.377 | 0.164 |
 | Dust | 0.162 | 0.170 | 0.179 |
 
-The zero micrometeorite RMSE is circular here too.
+The zero micrometeorite RMSE has the same cause as in Window A.
 
 Files: [`official_rmse.csv`](official_rmse.csv) and the unrounded scores in [`windowA_scores.json`](windowA_scores.json) and [`windowB_scores.json`](windowB_scores.json).
 
@@ -64,7 +64,7 @@ Files: [`mission_alert_times.csv`](mission_alert_times.csv) and the five-minute 
 
 [`table_solar_ablation.csv`](table_solar_ablation.csv) and [`table_radiation_ablation.csv`](table_radiation_ablation.csv) cover 5 to 18 July 2026 (42 site-days).
 
-The ablation and the mission simulation were run earlier with the `locked_saved_model` settings: the same train-2 LSTM weights as `chosen7`, with an older blend and older priors. They have not been rerun with `chosen7`, so their numbers describe that older configuration. See [Appendix F](../06_F_ablation_and_mission/).
+The ablation and the mission simulation were run earlier with the `locked_saved_model` settings: the same train-2 LSTM weights as the current model, with an older blend and older priors. They have not been rerun with the current model, so their numbers describe that older configuration. See [Appendix F](../06_F_ablation_and_mission/).
 
 ## April prototype rows
 

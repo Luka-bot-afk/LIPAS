@@ -8,7 +8,7 @@ Run from the `00_Appendices` folder.
 python 07_G_checks/verify_paper_metrics.py
 ```
 
-This checks the `chosen7` weights, blend, and priors, runs the leakage audit, and compares the official scores with the unrounded scores and with RMSE recomputed from the daily rows. It also confirms the stored mission timings and ablation window. It does not change any files.
+This checks the current model's weights, blend, and priors, runs the leakage audit, and compares the official scores with the unrounded scores and with RMSE recomputed from the daily rows. It also confirms the stored mission timings and ablation window. It does not change any files.
 
 The stored daily rows and any rerun come from separate passes, so LIPAS moonquake and dust RMSE may differ by up to 2% because of random dropout.
 

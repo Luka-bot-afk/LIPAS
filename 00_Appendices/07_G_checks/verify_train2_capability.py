@@ -20,7 +20,7 @@ def capability(split=None):
     meta = json.loads((MODEL / 'meta.json').read_text())
     model = load_saved_model(str(MODEL), set_global=False)
     if model is None:
-        raise SystemExit('could not load the chosen7 model')
+        raise SystemExit('could not load the current model')
     scaler = np.load(MODEL / 'scaler.npz')
     mean, std = scaler['mean'], scaler['std']
     X = split['X_test'].astype(np.float32)

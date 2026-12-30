@@ -71,8 +71,8 @@ def rmse(a, b):
 
 def check_model():
     check('model weights md5', hashlib.md5((MODEL / 'model.keras').read_bytes()).hexdigest() == WEIGHTS_MD5)
-    check('chosen7 blend weights', np.allclose(np.load(MODEL / 'blend_weights.npy'), BLEND))
-    check('chosen7 priors', json.loads((MODEL / 'archive_priors.json').read_text()) == PRIORS)
+    check('current model blend weights', np.allclose(np.load(MODEL / 'blend_weights.npy'), BLEND))
+    check('current model priors', json.loads((MODEL / 'archive_priors.json').read_text()) == PRIORS)
 
 
 def check_window(w, ev, table):
