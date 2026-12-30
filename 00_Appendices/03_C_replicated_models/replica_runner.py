@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 APP = HERE.parent
 sys.path.insert(0, str(APP / '05_E_lipas_model'))
 CSV = APP / '04_D_data/data/ingested_extended/extended_training_window_B_ready_eval.csv.xz'
-# Evaluation windows: A is quiet, B covers the May 2024 storm.
+# Evaluation windows: A covers 2019 and 2020, B covers May 2024.
 WINDOWS = {'A': ('2019-01-01', '2020-12-31'), 'B': ('2024-05-01', '2024-05-28')}
 
 

@@ -17,7 +17,7 @@ def shared_physics(row, day_of_year):
         local_time=float(row['local_solar_time']), day_of_year=day_of_year, extra=extra,
     )
 
-# Physics rate, mixed 65% with the current input when that input exceeds 5.
+# Physics rate. When the current input exceeds 5 it is 35% physics and 65% input.
 def replica(row, day_of_year, lipas_physics=None):
     if lipas_physics is None:
         lipas_physics = shared_physics(row, day_of_year)

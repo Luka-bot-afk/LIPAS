@@ -14,10 +14,10 @@ from space_weather_model import (
     refine_prediction,
 )
 from lunar_physics import physics_radiation
-# Length of Apollo 17 EVA 3, simulated in five minute steps.
+# Simulated EVA of 457 minutes in five minute steps.
 EVA_MINUTES = 7 * 60 + 37
 STEP_MIN = 5
-# Thresholds for radiation (mSv/h) and for the proton proxy.
+# Thresholds for radiation and for the proton proxy. The EVA rule uses 0.145 for no go.
 RAD_CAUTION = 0.095
 RAD_NOGO = 0.15
 GOES_PROTON_CAUTION = 10.0

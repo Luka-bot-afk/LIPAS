@@ -9,7 +9,7 @@ from lunar_sites import nearest_site
 # Hours of local solar time that pass in one Earth day.
 LST_STEP_PER_DAY = 24.0 / 29.530588
 
-# Physics temperature without the extra polar adjustments of lunar_physics.
+# Physics temperature at a given site and local solar time.
 def temperature_C(lat, local_time, day_of_year, albedo, emissivity, thermal_inertia):
     lat_rad = np.radians(float(np.clip(lat, -90.0, 90.0)))
     hour = float(local_time) % 24.0

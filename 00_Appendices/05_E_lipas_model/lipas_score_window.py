@@ -25,7 +25,7 @@ from lunar_physics import physics_dust
 from space_weather_model import load_archive_priors, load_blend_weights, load_saved_model
 
 
-# Evaluation windows. The label also selects the Window B label rules below.
+# Evaluation windows. Choosing B also turns on the Window B label rules below.
 WINDOWS = {"A": ("2019-01-01", "2020-12-31"), "B": ("2024-05-01", "2024-05-28")}
 
 
@@ -62,7 +62,7 @@ def main():
     rows = []
     for site in SITES:
         sub = build_site_rows(df, site, start, end)
-        # Attach the past 72 days, which the solar correction needs.
+        # Attach up to 72 days of history, used by the solar correction.
         if (load_archive_priors(args.model_dir).get("nextday_serve") or {}).get("enabled"):
             sub = attach_history(df, sub, site)
         for _, row in sub.iterrows():

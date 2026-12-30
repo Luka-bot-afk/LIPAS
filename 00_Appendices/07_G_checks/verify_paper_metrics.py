@@ -109,7 +109,7 @@ def rerun(w):
     compare(w, res)
 
 
-# Allow 2% for noisy channels and 0.1% for the rest.
+# Allow 2% for LIPAS on noisy channels and 0.1% for everything else.
 def compare(w, res):
     ref = json.loads((TABLES / f'window{w}_scores.json').read_text())
     check(f'{w} rerun rows', res['n'] == ref['n'])
