@@ -1,0 +1,36 @@
+{
+  "enabled": true,
+  "rad_gcr_prior": {
+    "enabled": true,
+    "scale": 1.45,
+    "add_mSv": 0.015
+  },
+  "dust_ldex_prior": {
+    "enabled": false
+  },
+  "false_alarm_guard": {
+    "enabled": true,
+    "levels": [
+      "quiet",
+      "unsettled",
+      "flare_rise"
+    ],
+    "quiet_rad_cap": 0.15
+  },
+  "nextday_serve": {
+    "enabled": true,
+    "solar": {
+      "window": 7,
+      "quantile": 0.1,
+      "gate": 10.0,
+      "decay": 0.3,
+      "when": "rising"
+    },
+    "radiation": {
+      "persist_weight": 0.99
+    },
+    "temperature": {
+      "bias_carry": 0.67
+    }
+  }
+}

@@ -1,4 +1,3 @@
-/** Coordinate helpers for Earth / Moon / deep-space contexts. */
 
 export const EARTH_RADIUS_KM = 6371
 export const MOON_RADIUS_KM = 1737.4
@@ -17,7 +16,6 @@ export function latLonAltToEcef(lat: number, lon: number, altKm: number, radiusK
   }
 }
 
-/** Scene units: 1 unit ≈ Earth radius. */
 export function latLonToScene(lat: number, lon: number, altKm: number, radiusUnits = 1, radiusKm = EARTH_RADIUS_KM) {
   const φ = (lat * Math.PI) / 180
   const λ = (lon * Math.PI) / 180

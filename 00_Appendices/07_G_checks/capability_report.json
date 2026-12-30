@@ -1,0 +1,39 @@
+{
+  "model_generation": "train2",
+  "schema": "extended_18_feature",
+  "sequence_length": 72,
+  "sites_trained": 12,
+  "blend_weights": {
+    "solar_activity": 1.0,
+    "radiation_mSv": 0.0,
+    "temperature_C": 0.0,
+    "moonquakes_per_day": 0.7,
+    "meteor_flux_1e15": 0.0,
+    "dust_g_cm3": 0.2
+  },
+  "nextday_serve": {
+    "enabled": true,
+    "solar": {
+      "window": 7,
+      "quantile": 0.1,
+      "gate": 10.0,
+      "decay": 0.3,
+      "when": "rising"
+    },
+    "radiation": {
+      "persist_weight": 0.99
+    },
+    "temperature": {
+      "bias_carry": 0.67
+    }
+  },
+  "holdout_raw_lstm": {
+    "scope": "Raw LSTM output pooled over six channels in their own units on the chronological test split. This is not the served LIPAS forecast and is dominated by temperature.",
+    "windows": 5292,
+    "lstm_rmse": 4.9603047370910645,
+    "persistence_rmse": 13.662871360778809,
+    "recorded_lstm_rmse": 4.9685004789450655,
+    "recorded_persistence_rmse": 13.662870918955756
+  },
+  "ok": true
+}

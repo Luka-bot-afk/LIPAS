@@ -7,7 +7,6 @@ export type LunarSite = {
   note: string
 }
 
-/** Research / landing sites adapted from LIPAS lunar catalogue (real NASA/CNSA/ISRO coords). */
 export const LUNAR_SITES: LunarSite[] = [
   { id: 'apollo11', name: 'Apollo 11 (Mare Tranquillitatis)', lat: 0.67408, lon: 23.47297, terrain: 'mare', note: 'First crewed landing.' },
   { id: 'apollo12', name: 'Apollo 12 (Oceanus Procellarum)', lat: -3.01381, lon: -23.42155, terrain: 'mare', note: 'Procellarum mare.' },
