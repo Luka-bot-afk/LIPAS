@@ -1,1 +1,0 @@
-"""Mercury module (public stubs)."""
