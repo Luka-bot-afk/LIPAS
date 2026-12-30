@@ -27,6 +27,7 @@ def main() -> None:
     ev = pd.read_csv(BASE, parse_dates=["date"]).copy()
 
     sites = sorted(ev.site.unique())
+    # Proxy rows appended after the end of the training table.
     dates = pd.date_range("2026-07-17", "2026-08-04", freq="D")
     rows = []
     for site in sites:
@@ -44,6 +45,7 @@ def main() -> None:
             bz = float(o.imf_bz) if pd.notna(o.imf_bz) else 0.0
             v = float(o.solar_wind_speed) if pd.notna(o.solar_wind_speed) else 400.0
             n = float(o.solar_wind_density) if pd.notna(o.solar_wind_density) else 5.0
+            # Solar activity derived from F10.7 and Kp.
             solar = float(np.clip(0.15 * (f107 - 70.0) + 5.0 + 1.2 * max(0.0, kp - 2), 0, 80))
             lat = float(last.lat)
             lon = float(last.lon)

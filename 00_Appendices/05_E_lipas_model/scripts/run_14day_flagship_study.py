@@ -16,6 +16,7 @@ from space_weather_model import (
     refine_prediction,
     model_predict,
 )
+# The three evaluation sites.
 SITES = [
     'Equatorial reference (0°N, 0°E)',
     'Apollo 11 (Mare Tranquillitatis)',
@@ -30,6 +31,7 @@ HAZARDS = [
     'meteor_flux_1e15',
     'dust_g_cm3',
 ]
+# Load the replica code from Appendix C so both paths share one implementation.
 def _load_replica(name):
     path = ROOT.parent / '03_C_replicated_models' / name / 'replica.py'
     spec = importlib.util.spec_from_file_location(f'replica_{name}', path)
@@ -40,6 +42,7 @@ REPLICAS = {n: _load_replica(n) for n in ('solar', 'radiation', 'temperature', '
 diviner_simplified_dayside_C = REPLICAS['temperature'].diviner_simplified_dayside_C
 def _lon_lst_shift_hours(from_lon: float, to_lon: float) -> float:
     return (float(to_lon) - float(from_lon)) / 15.0
+# Return the rows of one site. A site missing from the table is built from Apollo 11.
 def build_site_rows(df: pd.DataFrame, site: str, start, end) -> pd.DataFrame:
     sub = df[(df['site'] == site) & (df['date'] >= start) & (df['date'] <= end)].sort_values('date')
     if not sub.empty:
@@ -85,12 +88,14 @@ def build_site_rows(df: pd.DataFrame, site: str, start, end) -> pd.DataFrame:
             inputs, lat=float(site_meta.lat), lon=float(site_meta.lon),
             local_time=float(r['local_solar_time']), day_of_year=doy, extra=extra,
         )
+        # For a built site these labels are the same day physics estimate.
         r['target_temperature_C'] = float(phys['temperature'])
         r['target_moonquakes_per_day'] = float(phys['moonquakes'])
         r['target_meteor_flux_1e15'] = float(phys['micrometeorites'])
         r['target_dust_g_cm3'] = float(phys['dust'])
         rows.append(r)
     return pd.DataFrame(rows)
+# Collect all six replicas for one row.
 def nasa_flagship_vector(row, day_of_year: int, lipas_physics: dict | None = None):
     lat = float(row['lat'])
     lst = float(row['local_solar_time'])
@@ -104,6 +109,7 @@ def nasa_flagship_vector(row, day_of_year: int, lipas_physics: dict | None = Non
     out['meteor_flux_with_showers'] = float(lipas_physics['micrometeorites'])
     out['diviner_simplified_dayside_C'] = diviner_simplified_dayside_C(lat, lst)
     return out
+# Attach up to n days of inputs ending on the current day.
 def attach_history(df, sub, site, n=72):
     from space_weather_model import EXPANDED_FEATURE_NAMES
     first = sub['date'].min()
@@ -116,6 +122,7 @@ def attach_history(df, sub, site, n=72):
     return sub
 def row_to_inputs(row):
     return [float(row[c]) for c in CORE_FEATURE_NAMES]
+# Run the full LIPAS serving path for one row.
 def predict_hybrid(row, day_of_year: int, model_dir: str | None = None):
     inputs = row_to_inputs(row)
     extra = {

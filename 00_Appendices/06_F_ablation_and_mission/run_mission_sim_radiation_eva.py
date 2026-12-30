@@ -14,8 +14,10 @@ from space_weather_model import (
     refine_prediction,
 )
 from lunar_physics import physics_radiation
+# Length of Apollo 17 EVA 3, simulated in five minute steps.
 EVA_MINUTES = 7 * 60 + 37
 STEP_MIN = 5
+# Thresholds for radiation (mSv/h) and for the proton proxy.
 RAD_CAUTION = 0.095
 RAD_NOGO = 0.15
 GOES_PROTON_CAUTION = 10.0
@@ -31,12 +33,14 @@ def _lvl_rad(rad: float) -> str:
     if rad >= RAD_CAUTION:
         return 'yellow'
     return 'green'
+# Shared alert rule for LIPAS and the physics path. Either radiation or solar can trigger it.
 def _eva_status(rad: float, solar: float) -> str:
     if rad >= RAD_NOGO or solar >= 22 or rad > 0.145:
         return 'nogo'
     if rad >= RAD_CAUTION or solar >= 14 or rad > 0.095:
         return 'caution'
     return 'go'
+# Scripted storm: solar from T+40, Bz at T+50, Kp from T+55, protons from T+70.
 def storm_profile(t_min: float) -> dict:
     if t_min < 40:
         solar = 5.0
@@ -99,12 +103,14 @@ def base_row_from_csv(csv_path: str, site_name: str, day: str) -> dict:
             out[c] = float(row[c])
     out['site'] = site_name
     return out
+# The GOES path sees only the proton proxy.
 def nasa_goes_alert(protons: float) -> str:
     if protons >= GOES_PROTON_NOGO:
         return 'nogo'
     if protons >= GOES_PROTON_CAUTION:
         return 'caution'
     return 'go'
+# Minute of the first step with the given status.
 def first_time(rows, pred_key, status_value):
     for r in rows:
         if r[pred_key] == status_value:
@@ -134,6 +140,7 @@ def main():
     for t in range(0, EVA_MINUTES + 1, STEP_MIN):
         storm = storm_profile(t)
         lst = (lst0 + t / 60.0) % 24.0
+        # Physics radiation drives both the LIPAS input and the physics path.
         rad_phys = physics_radiation(
             storm['solar_activity'], storm['kp_index'], storm['proton_flux'],
             lat, storm['imf_bz'], storm['solar_wind_speed'],
@@ -165,6 +172,7 @@ def main():
         nasa_phys_status = _eva_status(nasa_rad, storm['solar_activity'])
         goes_status = nasa_goes_alert(storm['proton_flux'])
         rank = {'go': 0, 'caution': 1, 'nogo': 2}
+        # The combined path takes the more severe alert.
         nasa_status = max([nasa_phys_status, goes_status], key=lambda s: rank[s])
         rows.append({
             't_min': t,

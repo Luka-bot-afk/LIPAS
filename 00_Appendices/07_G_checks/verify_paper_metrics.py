@@ -20,6 +20,7 @@ TABLES = APP / '01_A_data_tables'
 MODEL = APP / '05_E_lipas_model/models/chosen7'
 EVAL = APP / '04_D_data/data/ingested_extended/extended_training_window_B_ready_eval.csv.xz'
 STUDIES = APP / '06_F_ablation_and_mission'
+# Expected fingerprint and settings of the published model.
 WEIGHTS_MD5 = '604c3f20b679fa98bfc5e975decddc9c'
 BLEND = [1.0, 0.0, 0.0, 0.7, 0.0, 0.2]
 PRIORS = {
@@ -35,6 +36,7 @@ PRIORS = {
     },
 }
 CHANNELS = ['solar_activity', 'radiation_mSv', 'temperature_C', 'moonquakes_per_day', 'meteor_flux_1e15', 'dust_g_cm3']
+# Official RMSE as (LIPAS, replica, persistence), in channel order.
 WINDOWS = {
     'A': ('2019-01-01', '2020-12-31', 2193, [
         ('0.363', '0.748', '0.363'), ('0.00080', '0.0497', '0.00076'), ('41.25', '43.34', '41.67'),
@@ -48,6 +50,7 @@ MISSION = {
     'nasa_goes_first_caution_t_min': 80, 'nasa_goes_first_nogo_t_min': 105,
     'nasa_combined_first_caution_t_min': 55, 'nasa_combined_first_nogo_t_min': 70,
 }
+# Channels that depend on the LSTM and vary slightly between runs.
 NOISY = ('moonquakes_per_day', 'dust_g_cm3')
 failures = []
 
@@ -58,6 +61,7 @@ def check(name, ok, detail=''):
         failures.append(name)
 
 
+# True when the value rounds to the published figure.
 def matches(value, official):
     if official == '0':
         return abs(value) < 1e-9
@@ -82,6 +86,7 @@ def check_window(w, ev, table):
     check(f'{w} rows and dates', len(rows) == n and scores['n'] == n and rows.date.min() == start and rows.date.max() == end
           and scores['window'] == {'start': start, 'end': end, 'label': w})
     src = rows[['site', 'date']].copy()
+    # The equatorial site takes its inputs from Apollo 11.
     src['site'] = src['site'].where(~src['site'].str.startswith('Equatorial'), 'Apollo 11 (Mare Tranquillitatis)')
     src = src.merge(ev[['site', 'date'] + CHANNELS], on=['site', 'date'], how='left', validate='many_to_one')
     check(f'{w} persistence inputs found', len(src) == n and not src[CHANNELS].isna().any().any())
@@ -104,6 +109,7 @@ def rerun(w):
     compare(w, res)
 
 
+# Allow 2% for noisy channels and 0.1% for the rest.
 def compare(w, res):
     ref = json.loads((TABLES / f'window{w}_scores.json').read_text())
     check(f'{w} rerun rows', res['n'] == ref['n'])
@@ -126,6 +132,7 @@ def check_studies():
           and 'nextday_serve' not in json.loads((locked / 'archive_priors.json').read_text()))
 
 
+# Check that the tables in Appendix A agree with their sources.
 def check_tables(report):
     splits = pd.read_csv(TABLES / 'train_val_test_splits.csv')
     check('stored data splits', len(splits) == 3 and all(

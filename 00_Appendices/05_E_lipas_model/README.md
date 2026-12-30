@@ -108,7 +108,13 @@ Output: `05_E_lipas_model/rerun/lipas_nextday_cal.json`.
 
 This script produced an earlier version of the corrections, recorded in `calibration/earlier_nextday_cal.json`. Its radiation and temperature settings match the current model, but its solar settings differ (gate 6, decay 0.536). The original input package is not available, so the script now starts from the current model with the corrections switched off and reproduces the same fitted settings. Only the unused LSTM probe weight for temperature differs from the recorded file (0.06 against 0).
 
-**Gap:** the step that chose the final solar settings (gate 10, decay 0.3, rising only) and the current model's blend and priors is not included in this package. The search in `lipas_nextday_cal.py` covers only gates 0, 3, and 6. The package therefore cannot show whether the evaluation windows influenced that choice.
+### Selection of the final solar rule
+
+According to the author, the final solar rule (on a rising day, remove 30% of the excess above the 7 day 10th percentile when that excess is at least 10) was selected using 2011 to 2022 for fitting and 2023 to 2025 for validation, with the evaluation windows excluded. The selection script was not saved, so this cannot be checked from the package. The search in `lipas_nextday_cal.py` covers only gates 0, 3, and 6.
+
+Earlier candidate rules were compared on Window B. The final rule should therefore not be treated as independent of the evaluation windows, and the Window B solar score may be optimistic.
+
+**Gap:** the step that chose the current model's blend and priors is also not included, and the package cannot show whether the evaluation windows influenced that choice.
 
 ## Training
 

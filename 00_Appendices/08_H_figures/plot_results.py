@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 APP = HERE.parent
 TABLES = APP / '01_A_data_tables'
 EVENTS = APP / '06_F_ablation_and_mission/results/mission_sim/events.json'
+# Title, axis label and layout for each hazard.
 CHANNELS = {
     'solar_activity': ('Solar activity', 'Solar activity (index)', 'one'),
     'radiation_mSv': ('Radiation', 'Radiation (mSv)', 'one'),

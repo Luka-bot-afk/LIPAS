@@ -33,7 +33,7 @@ Tolerances: a rerun must match the stored score within 0.1%. The stored daily ro
 python 07_G_checks/audit_split_leakage.py
 ```
 
-Every day of Window A (731) and Window B (28) falls in the test split of the LSTM training data. The result is in [`leakage_audit.json`](leakage_audit.json). The audit covers only that split. It does not cover how the serving settings were chosen (see [Appendix E](../05_E_lipas_model/)).
+Every day of Window A (731) and Window B (28) falls in the test split of the LSTM training data. The result is in [`leakage_audit.json`](leakage_audit.json). The audit covers only that split. It does not cover how the serving settings were chosen. Earlier candidate solar rules were compared on Window B (see [Appendix E](../05_E_lipas_model/#selection-of-the-final-solar-rule)).
 
 ## Capability check
 

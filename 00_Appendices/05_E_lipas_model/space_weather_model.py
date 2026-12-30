@@ -395,6 +395,7 @@ def calc_dust_activity(date=None, loc=None):
     mf = calc_meteor_flux(date, loc)
     scale = 1.0 + (mf - 1.6) * 0.12
     return float(max(0.5, min(5.0, proxy * scale)))
+# Physics value for each of the six hazards.
 def physics_estimate(inputs, lat=None, lon=None, local_time=None, day_of_year=None, extra=None):
     solar, rad, temp, quakes, flux, dust = [float(v) for v in inputs]
     extra = extra or {}
@@ -603,6 +604,7 @@ def record_feature_history(vector, lat=None, lon=None, timestamp=None):
         else:
             entry['deque'].append(vec)
             entry['date'] = day
+# Fill missing history with varied copies of the current row.
 def _diurnal_pad_history(seed_vector, n_pad, lat=None, lon=None):
     seed = np.asarray(seed_vector, dtype=np.float32).copy()
     dim = seed.shape[0]
@@ -845,6 +847,7 @@ def _feature_vector_for_dim(target_dim, inputs, lat=None, lon=None, local_time=N
         return np.pad(expanded, (0, target_dim - len(expanded)))
     return expanded
 MC_DROPOUT_PASSES = int(os.environ.get('MC_DROPOUT_PASSES', '2'))
+# Average several passes with dropout on. The spread also adjusts blend weights.
 def mc_dropout_predict(model, X, n_passes=MC_DROPOUT_PASSES):
     try:
         if int(n_passes) <= 1:
@@ -999,6 +1002,7 @@ def load_train2_capability(refresh=False):
         except Exception:
             pass
     return None
+# Lower the machine learning share in some conditions.
 def adaptive_channel_blend_weights(base_weights, physics_dict, ml_std=None, inputs=None, local_time=None):
     w = [float(x) for x in base_weights]
     w[2] = 0.0
@@ -1606,6 +1610,7 @@ def apply_archive_priors_to_hybrid(hybrid, physics_dict, lat=None, lon=None, loc
     return out, meta
 
 
+# Full serving path: physics, LSTM, blend, priors, then next day corrections.
 def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weight=DEFAULT_ML_BLEND_WEIGHT, use_ensemble=False, extra=None, day_of_year=None, fast=False):
     extra = dict(extra or {})
     if day_of_year is None:

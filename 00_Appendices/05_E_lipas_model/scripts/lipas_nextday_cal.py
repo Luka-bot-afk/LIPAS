@@ -23,6 +23,7 @@ def rmse(a, b):
     return float(np.sqrt(np.mean((np.asarray(a, float) - np.asarray(b, float)) ** 2)))
 
 
+# Fit on 2011 to 2022 and validate on 2023 to 2025, excluding both evaluation windows.
 def masks(dates):
     d = pd.DatetimeIndex(dates)
     ok = np.asarray((d >= '2011-01-01') & (d <= '2025-12-31'))

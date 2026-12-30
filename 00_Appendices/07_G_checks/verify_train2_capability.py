@@ -13,6 +13,7 @@ MODEL = APP / '05_E_lipas_model/models/chosen7'
 CHANNELS = ['solar_activity', 'radiation_mSv', 'temperature_C', 'moonquakes_per_day', 'meteor_flux_1e15', 'dust_g_cm3']
 
 
+# Recompute the raw LSTM holdout score recorded at training time.
 def capability(split=None):
     from space_weather_model import SEQUENCE_LENGTH, load_saved_model, make_sliding_windows_grouped
     if split is None:
@@ -28,6 +29,7 @@ def capability(split=None):
     Xw, Yw = make_sliding_windows_grouped((X - mean) / std, Y, split['groups_test'], sequence_length=SEQUENCE_LENGTH, stride=7)
     raw = Xw[:, -1, :] * std + mean
     preds = model.predict(Xw, verbose=0, batch_size=min(512, len(Xw)))
+    # Pooled over six channels in their own units, so temperature dominates.
     lstm = float(np.sqrt(np.mean((preds - Yw) ** 2)))
     pers = float(np.sqrt(np.mean((raw[:, :6] - Yw) ** 2)))
     priors = json.loads((MODEL / 'archive_priors.json').read_text())

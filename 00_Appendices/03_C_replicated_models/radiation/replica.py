@@ -8,6 +8,7 @@ from lunar_physics import physics_radiation
 HAZARD = 'radiation_mSv'
 
 
+# Cosmic ray background plus storm terms. Proton flux is held fixed at 1.0.
 def replica(row, day_of_year, lipas_physics=None):
     return physics_radiation(
         solar_activity=float(row['solar_activity']),

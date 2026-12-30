@@ -9,6 +9,7 @@ from space_weather_model import physics_estimate
 HAZARD = 'dust_g_cm3'
 
 
+# Compute the shared physics estimate that LIPAS also uses.
 def shared_physics(row, day_of_year):
     names = ['solar_activity', 'radiation_mSv', 'temperature_C', 'moonquakes_per_day', 'meteor_flux_1e15', 'dust_g_cm3']
     extra = {k: float(row[k]) for k in ('kp_index', 'imf_bz', 'solar_wind_speed', 'solar_wind_density')}
@@ -17,6 +18,7 @@ def shared_physics(row, day_of_year):
         local_time=float(row['local_solar_time']), day_of_year=day_of_year, extra=extra,
     )
 
+# Dust from the flux with showers, with the LDEX factor fixed at 1.0.
 def replica(row, day_of_year, lipas_physics=None):
     if lipas_physics is None:
         lipas_physics = shared_physics(row, day_of_year)
@@ -26,6 +28,7 @@ def replica(row, day_of_year, lipas_physics=None):
     )
 
 
+# Window B label: seasonal flux without showers, a fixed site factor and no regolith depth.
 def window_b_label(row, site, day_of_year):
     lat = float(row['lat'])
     seasonal = physics_micrometeorite_flux(day_of_year=day_of_year, lat=lat, use_mem3=True, include_showers=False)

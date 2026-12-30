@@ -13,11 +13,13 @@ CSV = '04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz'
 WINDOWS = {'window_A': ('2019-01-01', '2020-12-31'), 'window_B': ('2024-05-01', '2024-05-28')}
 
 
+# Recreate the chronological 70/15/15 split used in training.
 def load_split():
     df = pd.read_csv(APP / CSV, parse_dates=['date'])
     return df, split_extended_dataset(df, val_frac=0.15, test_frac=0.15, chronological=True)
 
 
+# Pass only if every evaluation day lies in the test split.
 def audit(df=None, split=None):
     if split is None:
         df, split = load_split()

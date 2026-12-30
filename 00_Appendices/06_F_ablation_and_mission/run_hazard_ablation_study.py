@@ -36,11 +36,13 @@ def _rmse(pred, truth):
     if m.sum() == 0:
         return float('nan')
     return float(np.sqrt(np.mean((a[m] - b[m]) ** 2)))
+# Replace the removed channels with their mean. The model is not retrained.
 def ablate_inputs(inputs, remove_names, fill_values):
     out = list(inputs)
     for name in remove_names:
         out[HAZARD_IDX[name]] = float(fill_values[name])
     return out
+# Return the LIPAS solar and radiation forecasts for one row.
 def predict_hybrid(row, inputs, day_of_year):
     extra = {
         'kp': float(row['kp_index']),
@@ -84,12 +86,14 @@ def main():
             rows.append(row)
     if not rows:
         raise SystemExit('No study rows')
+    # Fill value is the mean of each channel over the study window.
     fill_values = {}
     for name in CORE_FEATURE_NAMES:
         fill_values[name] = float(np.mean([float(r[name]) for r in rows]))
     truth_solar = [float(r['target_solar_activity']) for r in rows]
     truth_rad = [float(r['target_radiation_mSv']) for r in rows]
     others = list(CORE_FEATURE_NAMES)
+    # Full model, six single removals and all 15 pairs.
     configs = [('full model (all hazards)', [])]
     for name in others:
         configs.append((f'remove {SHORT[name]}', [name]))
@@ -118,6 +122,7 @@ def main():
     res = pd.DataFrame(results)
     base_s = float(res.loc[res.n_removed == 0, 'solar_rmse'].iloc[0])
     base_r = float(res.loc[res.n_removed == 0, 'radiation_rmse'].iloc[0])
+    # Change from the full model. Negative means the RMSE fell.
     res['solar_rmse_increase'] = res['solar_rmse'] - base_s
     res['radiation_rmse_increase'] = res['radiation_rmse'] - base_r
     res['solar_pct_worse'] = np.where(
@@ -127,6 +132,7 @@ def main():
     res.to_csv(out_dir / 'ablation_full_results.csv', index=False)
     one = res[res.n_removed == 1].copy()
     two = res[res.n_removed == 2].copy()
+    # Each table keeps the full model, all single removals and the top five pairs.
     rad_one = one.sort_values('radiation_rmse_increase', ascending=False)
     rad_two = two.sort_values('radiation_rmse_increase', ascending=False).head(5)
     rad_table = pd.concat([

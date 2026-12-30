@@ -6,8 +6,10 @@ import numpy as np
 import lunar_physics as lp
 from lunar_sites import nearest_site
 
+# Hours of local solar time that pass in one Earth day.
 LST_STEP_PER_DAY = 24.0 / 29.530588
 
+# Physics temperature without the extra polar adjustments of lunar_physics.
 def temperature_C(lat, local_time, day_of_year, albedo, emissivity, thermal_inertia):
     lat_rad = np.radians(float(np.clip(lat, -90.0, 90.0)))
     hour = float(local_time) % 24.0
@@ -31,11 +33,13 @@ def site_temperature(lat, lon, local_time, day_of_year):
     return temperature_C(lat, local_time, day_of_year, s.albedo, s.emissivity, s.thermal_inertia)
 
 
+# How far today sits above a low quantile of the recent window.
 def solar_excess(history, window, quantile):
     h = np.asarray(history, dtype=float)[-int(window):]
     return max(0.0, float(h[-1] - np.quantile(h, quantile)))
 
 
+# Start from persistence and remove part of the excess when the gate opens.
 def solar_forecast(obs, history, cfg):
     if history is None or len(history) < max(int(cfg['window']), 2):
         return float(obs)
@@ -51,6 +55,7 @@ def solar_forecast(obs, history, cfg):
     return float(obs - float(cfg['decay']) * excess)
 
 
+# Replace the solar, radiation and temperature outputs.
 def apply(hybrid, cfg, inputs, lat, lon, local_time, day_of_year, extra):
     out = dict(hybrid)
     hist = extra.get('history')
@@ -64,10 +69,12 @@ def apply(hybrid, cfg, inputs, lat, lon, local_time, day_of_year, extra):
     rad = cfg.get('radiation')
     if rad:
         w = float(rad['persist_weight'])
+        # Mostly persistence, with a small share of the blended forecast.
         out['radiation'] = float(np.clip(w * float(inputs[1]) + (1 - w) * out['radiation'], 0.0, 10.0))
 
     tmp = cfg.get('temperature')
     if tmp and None not in (lat, lon, local_time, day_of_year):
+        # Physics for tomorrow plus a share of today's offset from physics.
         now = site_temperature(lat, lon, local_time, day_of_year)
         nxt = site_temperature(lat, lon, float(local_time) + LST_STEP_PER_DAY, int(day_of_year) % 365 + 1)
         t = nxt + float(tmp['bias_carry']) * (float(inputs[2]) - now)

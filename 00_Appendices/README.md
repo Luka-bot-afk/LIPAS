@@ -85,7 +85,7 @@ Step-by-step setup and the order in which to run the studies.
 
 - The manuscript itself is not included here.
 - The April prototype runner is not available ([Appendix A](01_A_data_tables/)).
-- The step that chose the final solar, blend, and prior settings of the current model is not included ([Appendix E](05_E_lipas_model/)).
+- The script that selected the final solar rule was not saved, and earlier candidate rules were compared on Window B. The step that chose the blend and prior settings is also not included ([Appendix E](05_E_lipas_model/)).
 - The original training configuration and the exact original training file are not available ([Appendix E](05_E_lipas_model/)).
 - Some raw source archives are missing, so a full rebuild of the training table will differ. The bundled tables are sufficient for scoring ([Appendix D](04_D_data/)).
 - The reason for using different temperature and dust labels in Window B is not recorded ([Appendix C](03_C_replicated_models/)).
