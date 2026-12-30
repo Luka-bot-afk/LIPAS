@@ -1,9 +1,11 @@
 # Appendix B: Qualitative comparison
 
-[`qualitative_comparison_framework.md`](qualitative_comparison_framework.md) contains the nine criteria, the scoring rules, the assigned ratings for LIPAS and six public systems, and the references. The ratings are ordinal judgments, so there is no script to rerun. The ratings are unchanged from the original framework. Only the cross-references were updated.
+[`qualitative_comparison_framework.md`](qualitative_comparison_framework.md) compares LIPAS with six public systems on nine criteria. It contains the scoring rules, the assigned ratings, a reason for each rating, and the references.
 
-To view it from the `00_Appendices` folder:
+The ratings are ordinal judgments, so there is no script to rerun. To check this study:
 
-```bash
-cat 02_B_qualitative_comparison/qualitative_comparison_framework.md
-```
+1. Read the scoring rules for each criterion.
+2. Compare each rating in Table B.1 with its reason in Tables B.2 to B.8 and with the cited source.
+3. Confirm that the ratings match the qualitative comparison table in the paper.
+
+The ratings are unchanged from the original framework. The reasons were added later from the framework and the paper. Where neither source explains a rating, the entry says so.

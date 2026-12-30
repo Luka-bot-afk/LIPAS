@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -17,12 +18,15 @@ from build_real_dataset import (
     load_crater_dose_rates,
     load_ldex_local_time_profile,
     EARLIEST_USEFUL_DATE,
+    warn_missing_archives,
 )
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / 'data' / 'raw'
-OUT_DIR = ROOT / 'data' / 'ingested_extended'
+OUT_DIR = ROOT / 'rerun'
 OMNI_PATH = ROOT / 'data' / 'archives' / 'omni2_daily.csv'
 def main():
+    os.chdir(ROOT)
+    warn_missing_archives()
     print("Loading real NOAA SWPC data from data/raw/...")
     swpc_data = load_all_swpc_jsons(str(RAW_DIR))
     noaa_df = merge_swpc_observations(swpc_data)
@@ -41,7 +45,7 @@ def main():
     print("\nLoading real NASA OMNI2 solar wind / IMF / Kp / F10.7 data...")
     omni_df = load_omni2_daily(str(OMNI_PATH))
     if omni_df.empty:
-        print(f"  WARNING: {OMNI_PATH} not found or empty -- run 04_D_data/scripts/fetch_omni2.py first. "
+        print(f"  WARNING: {OMNI_PATH} not found or empty. Run 04_D_data/scripts/fetch_omni2.py first. "
               f"Continuing with median/zero fallback for solar_wind_speed/density/imf_bz/kp_index.")
     else:
         print(f"  Loaded {len(omni_df)} real OMNI2 days ({omni_df['date'].min()} to {omni_df['date'].max()})")
@@ -61,7 +65,7 @@ def main():
     out_path = OUT_DIR / f'extended_training_{int(time.time())}.csv'
     save_dataset(str(out_path), df)
     print(f"\nSaved extended real dataset to {out_path}")
-    print("\n--- Column variability report (real vs constant) ---")
+    print("\nColumn variability report (real vs constant):")
     for col in EXTENDED_TRAINING_COLUMNS:
         print(f"  {col:24s} nunique={df[col].nunique():6d}  min={df[col].min():.4g}  max={df[col].max():.4g}")
     return str(out_path)

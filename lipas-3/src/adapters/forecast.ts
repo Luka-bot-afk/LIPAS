@@ -134,7 +134,7 @@ function pickDefs(selection: Selection) {
 
 function buildKpis(selection: Selection, now: Record<string, number | string>): Kpi[] {
   const n = now as Record<string, number>
-  const fmt = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : '—')
+  const fmt = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : 'n/a')
 
   if (selection.kind === 'satellite' || selection.kind === 'debris') {
     return [

@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,7 +15,7 @@ if __name__ == '__main__':
     parser.add_argument('--end', type=str, help='End date for remote fetch (YYYY-MM-DD)')
     parser.add_argument('--nasa-key', type=str, default=None, help='NASA API key for DONKI fetch')
     parser.add_argument('--extra-url', action='append', default=[], help='Additional remote source URL in the form key=url')
-    parser.add_argument('--out-dir', type=str, default=str(ROOT / 'data' / 'ingested'), help='Directory to save ingested data')
+    parser.add_argument('--out-dir', type=str, default=str(ROOT / 'rerun' / 'ingested'), help='Directory to save ingested data')
     args = parser.parse_args()
     sources = {}
     if args.sources:
@@ -41,11 +42,11 @@ if __name__ == '__main__':
             if '=' in item:
                 key, url = item.split('=', 1)
                 extra_urls[key] = url
-        remote = fetch_real_source_data(start_date=args.start, end_date=args.end, nasa_key=args.nasa_key or 'DEMO_KEY', extra_urls=extra_urls)
+        remote = fetch_real_source_data(start_date=args.start, end_date=args.end, nasa_key=args.nasa_key or os.environ.get('NASA_KEY') or 'DEMO_KEY', extra_urls=extra_urls)
         sources.update(remote)
     if not sources:
         raise SystemExit('No source payloads provided. Use --sources or --fetch-remote.')
-    paths = batch_ingest_from_sources(sources, out_dir=args.out_dir)
+    paths = batch_ingest_from_sources(sources, out_dir=args.out_dir, parquet=False)
     print('Wrote ingested chunks:')
     for p in paths:
         print('-', p)

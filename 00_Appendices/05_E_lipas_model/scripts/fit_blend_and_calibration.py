@@ -193,6 +193,9 @@ def main():
             json.dump(meta, f, indent=2, default=str)
         print(f'\nSaved calibration + blend_weights.npy + updated {meta_path}')
     out_path = model_dir / 'blend_and_calibration_report.json'
+    if args.dry_run:
+        out_path = Path(__file__).resolve().parent.parent / 'rerun' / 'blend_and_calibration_report.json'
+        out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, 'w') as f:
         json.dump(out, f, indent=2, default=str)
     print(f'Wrote report to {out_path}')

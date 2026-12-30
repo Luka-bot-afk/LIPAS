@@ -77,8 +77,8 @@ export function ComparePanel() {
           {cmp.rows.map((r) => (
             <tr key={r.id}>
               <td>{r.label}</td>
-              <td className="mono">{r.a == null ? '—' : `${r.a} ${r.unit}`}</td>
-              <td className="mono">{r.b == null ? '—' : `${r.b} ${r.unit}`}</td>
+              <td className="mono">{r.a == null ? 'n/a' : `${r.a} ${r.unit}`}</td>
+              <td className="mono">{r.b == null ? 'n/a' : `${r.b} ${r.unit}`}</td>
             </tr>
           ))}
         </tbody>

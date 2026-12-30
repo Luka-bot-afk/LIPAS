@@ -13,13 +13,13 @@ from data_ingestion import (
     TRAINING_COLUMNS,
 )
 from ingest_swpc_data import load_all_swpc_jsons, merge_swpc_observations
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).resolve().parent.parent
 DONKI_HISTORY_DIR = ROOT / 'data' / 'archives' / 'donki_history'
 APOLLO_CATALOG_PATH = ROOT / 'data' / 'archives' / 'apollo_seismic' / 'levent.1008weber.csv'
 CRATER_DOSE_PATH = ROOT / 'data' / 'archives' / 'crater_dose' / 'crater_l30_daily_dose_rate.html'
 LDEX_DENSITY_PATH = ROOT / 'data' / 'archives' / 'ldex' / 'ldex_ltden_pds_derived.tab'
 RAW_DIR = ROOT / 'data' / 'raw'
-OUT_DIR = ROOT / 'data' / 'ingested_full'
+OUT_DIR = ROOT / 'rerun'
 CRATER_DOSE_QUALITY_FACTOR = 2.5
 def load_donki_events() -> dict:
     donki = {'flr': [], 'gst': [], 'sep': [], 'cme': []}
@@ -27,7 +27,7 @@ def load_donki_events() -> dict:
         for path in sorted(DONKI_HISTORY_DIR.glob(f'{etype}_*.json')):
             with path.open() as f:
                 donki[etype].extend(json.load(f))
-    print("DONKI real events loaded (full 2010-2026 history archive): "
+    print("DONKI real events loaded (donki_history archive): "
           + ", ".join(f"{k}={len(v)}" for k, v in donki.items()))
     return donki
 def load_apollo_moonquakes() -> pd.DataFrame:
@@ -122,7 +122,13 @@ def report_ldex_real_density() -> float:
           f"(from {len(vals)} real measured local-time/altitude bins)")
     return mean_density_m3
 EARLIEST_USEFUL_DATE = '1969-01-01'
+def warn_missing_archives():
+    for path in (DONKI_HISTORY_DIR, APOLLO_CATALOG_PATH, CRATER_DOSE_PATH, LDEX_DENSITY_PATH):
+        if not path.exists():
+            print(f"WARNING: {path.relative_to(ROOT)} is missing. Fallback values will be used.")
 def main():
+    os.chdir(ROOT)
+    warn_missing_archives()
     print("Loading real NOAA SWPC data from data/raw/...")
     swpc_data = load_all_swpc_jsons(str(RAW_DIR))
     noaa_df = merge_swpc_observations(swpc_data)
@@ -131,7 +137,7 @@ def main():
         noaa_df = noaa_df[noaa_df['date'].astype(str) >= EARLIEST_USEFUL_DATE]
         print(f"  NOAA merged real observations: {len(noaa_df)} rows "
               f"(dropped {before - len(noaa_df)} pre-{EARLIEST_USEFUL_DATE} solar-cycle-only rows "
-              f"that carried no other real source -- see EARLIEST_USEFUL_DATE comment)")
+              f"that carried no other real source)")
     else:
         print(f"  NOAA merged real observations: {len(noaa_df)} rows")
     print("\nLoading real NASA DONKI events...")
@@ -150,13 +156,12 @@ def main():
         apollo=apollo_df,
         crater=crater_df,
     )
-    print(f"Generated {len(df)} canonical rows from real sources "
-          f"(date range {df.shape[0] and 'n/a'})")
+    print(f"Generated {len(df)} canonical rows from real sources")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = OUT_DIR / f'real_combined_training_{int(time.time())}.csv'
     save_dataset(str(out_path), df)
     print(f"\nSaved combined real dataset to {out_path}")
-    print("\n--- Column variability report (real vs constant) ---")
+    print("\nColumn variability report (real vs constant):")
     for col in TRAINING_COLUMNS:
         print(f"  {col:28s} nunique={df[col].nunique():4d}  min={df[col].min():.4g}  max={df[col].max():.4g}")
     if ldex_mean is not None:

@@ -101,6 +101,10 @@ def rerun(w):
         out = Path(d) / 'out.json'
         subprocess.check_call([sys.executable, str(APP / '05_E_lipas_model/lipas_score_window.py'), '--window-label', w, '--out', str(out)])
         res = json.loads(out.read_text())
+    compare(w, res)
+
+
+def compare(w, res):
     ref = json.loads((TABLES / f'window{w}_scores.json').read_text())
     check(f'{w} rerun rows', res['n'] == ref['n'])
     for ch in CHANNELS:
@@ -122,25 +126,46 @@ def check_studies():
           and 'nextday_serve' not in json.loads((locked / 'archive_priors.json').read_text()))
 
 
+def check_tables(report):
+    splits = pd.read_csv(TABLES / 'train_val_test_splits.csv')
+    check('stored data splits', len(splits) == 3 and all(
+        report['splits'][s.split] == {'rows': s.rows, 'start': s.start, 'end': s.end} for s in splits.itertuples()))
+    times = pd.read_csv(TABLES / 'mission_alert_times.csv')
+    check('stored mission table', list(times[['first_caution_t_min', 'first_nogo_t_min']].to_numpy().ravel()) == list(MISSION.values()))
+    copies = {'mission_eva_timeline.csv': 'mission_sim/eva_timeline.csv',
+              'table_solar_ablation.csv': 'ablation_5_18/table_solar_ablation.csv',
+              'table_radiation_ablation.csv': 'ablation_5_18/table_radiation_ablation.csv'}
+    check('Appendix A copies match Appendix F', all(
+        (TABLES / a).read_bytes() == (STUDIES / 'results' / b).read_bytes() for a, b in copies.items()))
+    full = pd.read_csv(STUDIES / 'results/ablation_5_18/ablation_full_results.csv')
+    check('stored ablation configurations', len(full) == 22)
+
+
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description='Check the published LIPAS results.')
     ap.add_argument('--holdout', action='store_true', help='also recompute the raw LSTM holdout score')
     ap.add_argument('--rerun', nargs='*', default=[], choices=['A', 'B'], help='rescore these windows with the model')
+    ap.add_argument('--compare', nargs='+', default=[], metavar='JSON', help='compare saved output of lipas_score_window.py')
     args = ap.parse_args()
     check_model()
     df, split = load_split()
-    check('leakage audit', audit(df, split)['ok'])
+    report = audit(df, split)
+    check('leakage audit', report['ok'])
     ev = pd.read_csv(EVAL)
     table = pd.read_csv(TABLES / 'official_rmse.csv', dtype=str)
     for w in WINDOWS:
         check_window(w, ev, table)
     check_studies()
+    check_tables(report)
     if args.holdout:
         from verify_train2_capability import capability
         cap = capability(split)
         check('raw LSTM holdout', cap['ok'], f"{cap['holdout_raw_lstm']['lstm_rmse']:.4f}")
     for w in args.rerun:
         rerun(w)
+    for path in args.compare:
+        res = json.loads(Path(path).read_text())
+        compare(res['window']['label'], res)
     print('FAIL' if failures else 'PASS')
     return 1 if failures else 0
 

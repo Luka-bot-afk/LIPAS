@@ -47,6 +47,7 @@ def main():
         if pointer.exists():
             shutil.rmtree(pointer)
         shutil.copytree(backup, pointer)
+    tgt.mkdir(parents=True, exist_ok=True)
     for name in ('model.keras', 'best.keras', 'best.h5', 'meta.json', 'scaler.npz', 'history.json'):
         src = cand / name
         if src.exists():

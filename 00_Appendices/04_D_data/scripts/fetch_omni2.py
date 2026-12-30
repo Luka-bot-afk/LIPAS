@@ -112,6 +112,8 @@ def main():
         n_real = daily[col].notna().sum()
         print(f'  {col:20s}: {n_real} real (non-missing) days, '
               f'mean={daily[col].mean():.3f}' if n_real else f'  {col:20s}: 0 real days')
+    if daily.empty:
+        raise SystemExit('No OMNI2 data was downloaded. Nothing was written.')
     daily.to_csv(args.out, index=False)
     print(f'\nSaved daily-aggregated real OMNI2 data to {args.out}')
 if __name__ == '__main__':

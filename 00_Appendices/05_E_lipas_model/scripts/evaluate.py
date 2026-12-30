@@ -123,6 +123,7 @@ def main():
         out = evaluate_legacy_dense(args.csv, args.model_dir)
     print('Evaluation results:', json.dumps(out, indent=2))
     if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(out, indent=2))
         print('Wrote', args.out)
 if __name__ == '__main__':

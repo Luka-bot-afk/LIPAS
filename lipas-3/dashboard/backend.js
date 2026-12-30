@@ -604,7 +604,7 @@ function initMercuryLocations() {
     group: loc.group || 'sites',
     status: 'green',
     temperature: 0,
-    temperatureStr: '—',
+    temperatureStr: 'n/a',
     radiation: 0.06,
     radiationStr: '0.0600',
     dust: 0,
@@ -628,9 +628,9 @@ function initMercuryLocations() {
     solarOutput: 50,
     cos_z: 0.5,
     metrics: {
-      surfaceTemp: '—',
-      radiationLvl: '—',
-      solarAct: '—',
+      surfaceTemp: 'n/a',
+      radiationLvl: 'n/a',
+      solarAct: 'n/a',
       dustDensity: 'n/a',
       quakeFreq: 'n/a',
       quakeMag: 'n/a',
@@ -993,7 +993,7 @@ function genActivities(loc) {
     acts.push('Power: Optimise solar charging cycles and battery management');
   } else {
     if (hz.radiation==='red'||hz.solarStorms==='red') {
-      acts.push('⚠ EMERGENCY: Shelter in place - high radiation / solar storm event');
+      acts.push('⚠ EMERGENCY: Shelter in place, high radiation / solar storm event');
       acts.push('Protocol: Activate enhanced shielding and storm shelter procedures');
       acts.push('No EVA permitted: All external operations suspended immediately');
       acts.push('Medical: Prepare radiation exposure monitoring and treatment readiness');
@@ -1004,7 +1004,7 @@ function genActivities(loc) {
     acts.push('Remote: Use robotic systems for any critical surface tasks');
     acts.push('Emergency: Maintain constant contact with mission control');
     acts.push('Diagnostics: Verify all life support and backup systems are operational');
-    acts.push('Resources: Audit consumables - O₂, water, food, power reserves');
+    acts.push('Resources: Audit consumables, O₂, water, food, power reserves');
   }
   return acts;
 }
@@ -1956,12 +1956,12 @@ function updateWarnings() {
   const loc=currentLocation;
   const LABELS={radiation:'Radiation',solarStorms:'Solar Storms',dust:'Dust Activity',seismic:'Seismic Activity',meteor:'Micrometeorite Impact',temperature:'Temperature Extremes'};
   const DESCS={
-    radiation:{green:'Radiation nominal for operations.',yellow:'Elevated - limit EVA duration.',red:'CRITICAL - shelter required immediately.'},
-    solarStorms:{green:'No storm activity detected.',yellow:'Minor activity - monitor closely.',red:'MAJOR STORM - seek shelter now.'},
-    dust:{green:'Dust levels low.',yellow:'Elevated - check equipment seals.',red:'STORM - halt external operations.'},
-    seismic:{green:'No significant moonquake activity.',yellow:'Moderate - secure loose equipment.',red:'HIGH SEISMIC - emergency protocol.'},
-    meteor:{green:'Micrometeorite flux nominal.',yellow:'Elevated flux detected.',red:'EXTREME flux - seek cover.'},
-    temperature:{green:'Temperature within range.',yellow:'Extreme temps - limit surface exposure.',red:'Critical thermal conditions.'}
+    radiation:{green:'Radiation nominal for operations.',yellow:'Elevated, limit EVA duration.',red:'CRITICAL, shelter required immediately.'},
+    solarStorms:{green:'No storm activity detected.',yellow:'Minor activity, monitor closely.',red:'MAJOR STORM, seek shelter now.'},
+    dust:{green:'Dust levels low.',yellow:'Elevated, check equipment seals.',red:'STORM, halt external operations.'},
+    seismic:{green:'No significant moonquake activity.',yellow:'Moderate, secure loose equipment.',red:'HIGH SEISMIC, emergency protocol.'},
+    meteor:{green:'Micrometeorite flux nominal.',yellow:'Elevated flux detected.',red:'EXTREME flux, seek cover.'},
+    temperature:{green:'Temperature within range.',yellow:'Extreme temps, limit surface exposure.',red:'Critical thermal conditions.'}
   };
   const cont=document.getElementById('warningsContainer') || document.getElementById('warnings-container');
   if(!cont) return;
@@ -2137,25 +2137,25 @@ function updateMetricButtons() {
   cont.innerHTML=metrics.map(m=>`<button class="metric-btn${m.k===currentMetric?' active':''}" onclick="setRpMetric('${m.k}',this)">${m.l}</button>`).join('');
 }
 const MOON_FACTS=[
-  "If you yelled on the Moon, nobody would hear you - there's basically zero air to carry sound.",
+  "If you yelled on the Moon, nobody would hear you, there's basically zero air to carry sound.",
   "Moon dust is so sharp and clingy it once nearly wrecked Apollo seals and zippers. Think glitter from hell.",
   "A moonquake can keep ringing for 10+ minutes because the dry crust has almost no water to damp the shake.",
   "Permanently shadowed polar craters hide water ice colder than a freezer on Pluto vibes (−230°C-ish).",
-  "The Moon is tidally locked - Earth forever gets the same face, like a shy roommate who never turns around.",
+  "The Moon is tidally locked, Earth forever gets the same face, like a shy roommate who never turns around.",
   "The Moon likely formed when a Mars-sized rock smashed early Earth and the debris rebooted into a satellite.",
   "Daytime Moon can roast near +127°C, then plunge to −173°C at night. Pack for both summer and Antarctica.",
   "Without a thick atmosphere or magnetic field, cosmic rays keep tapping the surface like invisible rain.",
-  "Some Shackleton-rim peaks catch near-endless sunlight - free solar power next door to dark ice vaults.",
+  "Some Shackleton-rim peaks catch near-endless sunlight, free solar power next door to dark ice vaults.",
   "Mare regolith is only ~4-5 m deep; ancient highlands can bury you under 10-15 m of pulverized rock.",
   "Apollo heat-flow probes found the Moon still leaking warmth: roughly 16-21 mW per square meter.",
-  "DIVINER clocked some shadowed floors near −253°C - basically one notch above absolute zero cosplay.",
+  "DIVINER clocked some shadowed floors near −253°C, basically one notch above absolute zero cosplay.",
   "The Moon is ghosting Earth at ~3.8 cm/year. In a few billion years, total solar eclipses get awkward.",
-  "Micrometeoroids slam in at 10-70 km/s - tiny bullets making constant secondary crater confetti.",
-  "Artemis is aiming for a sustained south-pole presence - ice, power, and epic Earthrise optional.",
+  "Micrometeoroids slam in at 10-70 km/s, tiny bullets making constant secondary crater confetti.",
+  "Artemis is aiming for a sustained south-pole presence, ice, power, and epic Earthrise optional.",
   "A lunar day lasts ~29.5 Earth days, so \"afternoon\" can feel like a two-week camping trip.",
-  "Weird magnetic swirls on the Moon can locally deflect solar wind - natural mini force-fields.",
+  "Weird magnetic swirls on the Moon can locally deflect solar wind, natural mini force-fields.",
   "Apollo seismometers logged 22,000+ moonquakes. The Moon is quiet… until it isn't.",
-  "Footprints on the Moon can last millions of years - no wind, no rain, just eternal tourist photos.",
+  "Footprints on the Moon can last millions of years, no wind, no rain, just eternal tourist photos.",
   "Far-side radio silence is so perfect astronomers drool over putting telescopes where Earth never shouts.",
 ];
 let _moonFactRotatorStarted = false;
@@ -2220,7 +2220,7 @@ function updateTicker() {
     `Moonquakes: ${currentLocation.moonquakes}/day`,`Meteors: ${currentLocation.micrometeoritesStr} /m²/s`,
     `Hazard Score: ${currentLocation.hazardScore}/100`,`Status: ${currentLocation.status?.toUpperCase()}`,
     `ML Accuracy: ${modelAccuracy.overall.toFixed(2)}%`,`Lunar Phase: ${getLunarPhase()}`,
-    meteoroidFlux.showerActive?`⚠ METEOR SHOWER ACTIVE - ${meteoroidFlux.activeShowers[0]?.name}`:'No active meteor showers',
+    meteoroidFlux.showerActive?`⚠ METEOR SHOWER ACTIVE: ${meteoroidFlux.activeShowers[0]?.name}`:'No active meteor showers',
     `GCR: ${calcGCRRadiation().toFixed(4)} mSv/h · Solar Modulation: ${getSolarCyclePhase()>.0?'High':'Low'}`
   ];
   el.textContent=items.join('   ·   ');
@@ -2476,7 +2476,7 @@ async function downloadPDF() {
     return;
   }
   if (!window.jspdf || !window.jspdf.jsPDF) {
-    alert('PDF library is still loading - wait a second and try again.');
+    alert('PDF library is still loading, wait a second and try again.');
     return;
   }
   try {
@@ -2610,7 +2610,7 @@ async function downloadPDF() {
   doc.setDrawColor(200, 210, 220); doc.line(M, y, PW - M, y); y += 4;
   if (!forecast.length) {
     doc.setTextColor(100, 110, 120);
-    doc.text('Forecast series not loaded yet - open a site on the dashboard, then regenerate.', M, y); y += 8;
+    doc.text('Forecast series not loaded yet, open a site on the dashboard, then regenerate.', M, y); y += 8;
   } else {
     forecast.slice(0, 48).forEach((p, i) => {
       check(6);
@@ -2656,13 +2656,13 @@ async function downloadPDF() {
   });
   y += 4;
   [
-    'NASA DONKI - flares, CMEs, SEPs, geomagnetic storms',
-    'NOAA SWPC / GOES - X-ray, protons, Kp',
-    'LRO/CRaTER - GCR radiation (Schwadron et al. 2014)',
-    'LRO/Diviner - temperature (Williams et al. 2017)',
-    'LADEE/LDEX - lunar dust (Horányi et al. 2015)',
-    'Apollo PSE - moonquake catalog',
-    'NASA MEM-3 - micrometeorite flux',
+    'NASA DONKI: flares, CMEs, SEPs, geomagnetic storms',
+    'NOAA SWPC / GOES: X-ray, protons, Kp',
+    'LRO/CRaTER: GCR radiation (Schwadron et al. 2014)',
+    'LRO/Diviner: temperature (Williams et al. 2017)',
+    'LADEE/LDEX: lunar dust (Horányi et al. 2015)',
+    'Apollo PSE: moonquake catalog',
+    'NASA MEM-3: micrometeorite flux',
   ].forEach((s) => { check(6); doc.text(`• ${s}`, M, y); y += 5; });
   footer();
   const safeName = String(loc.name || 'site').replace(/[^\w\-]+/g, '_');
@@ -2767,7 +2767,7 @@ async function initialize() {
         console.log('[LIPAS] Refresh complete.');
       } catch(e) { logErr('hourly refresh',e,'error'); }
     }, CONFIG.UPDATE_INTERVAL);
-    console.log(`[LIPAS v2.0] ✓ Ready - ML Accuracy: ${modelAccuracy.overall.toFixed(2)}%`);
+    console.log(`[LIPAS v2.0] ✓ Ready: ML Accuracy: ${modelAccuracy.overall.toFixed(2)}%`);
     console.log(`[LIPAS] GCR radiation: ${calcGCRRadiation().toFixed(4)} mSv/h`);
     console.log(`[LIPAS] Locations: ${locations.length} · Meteor showers tracked: ${Object.keys(CONFIG.METEOR_SHOWERS).length}`);
   } catch(e) {

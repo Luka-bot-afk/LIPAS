@@ -14,10 +14,10 @@ WINDOWS = {'A': ('2019-01-01', '2020-12-31'), 'B': ('2024-05-01', '2024-05-28')}
 
 def run(hazard, replica, label=None):
     from scripts.run_14day_flagship_study import SITES, build_site_rows
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--window-label', required=True, choices=['A', 'B'])
-    ap.add_argument('--csv', default=str(CSV))
-    ap.add_argument('--out')
+    ap = argparse.ArgumentParser(description=f'Score the {hazard} replica on Window A or Window B.')
+    ap.add_argument('--window-label', required=True, choices=['A', 'B'], help='evaluation window')
+    ap.add_argument('--csv', default=str(CSV), help='evaluation table')
+    ap.add_argument('--out', help='optional CSV path for daily rows')
     args = ap.parse_args()
     w = args.window_label
     start, end = (pd.Timestamp(x) for x in WINDOWS[w])
@@ -33,5 +33,6 @@ def run(hazard, replica, label=None):
     rmse = float(np.sqrt(np.mean((res['replica'] - res['truth']) ** 2)))
     print(f'Window {w} {hazard}: rows={len(res)} replica_rmse={rmse:.6f}')
     if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         res.to_csv(args.out, index=False)
     return rmse

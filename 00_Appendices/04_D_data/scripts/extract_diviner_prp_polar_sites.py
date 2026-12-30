@@ -95,6 +95,9 @@ def main() -> int:
             'source': 'diviner_prp',
         }
         print(f'  OK {t["name"][:40]} avgC={sites[t["name"]]["temp_avg_C"]} dist={sites[t["name"]]["dist_deg"]}')
+    if not sites:
+        print(f'No usable Diviner polar data in {PRP}. Nothing was written.')
+        return 1
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         'product': 'Diviner PRP polar site samples',

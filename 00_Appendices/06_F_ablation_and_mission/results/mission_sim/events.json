@@ -11,12 +11,16 @@
     "model": "train2 weights with the older locked_saved_model serve settings",
     "injection": {
       "T+40min": "solar/CME precursor rise (DONKI-like)",
-      "T+55min": "Kp / IMF coupling rise",
+      "T+50min": "IMF Bz turns southward",
+      "T+55min": "Kp rise",
       "T+70min": "GOES proton flux surge"
     },
     "thresholds": {
       "radiation_caution_mSv_h": 0.095,
       "radiation_nogo_mSv_h": 0.15,
+      "eva_radiation_nogo_above_mSv_h": 0.145,
+      "eva_solar_caution": 14,
+      "eva_solar_nogo": 22,
       "goes_proton_caution": 10.0,
       "goes_proton_nogo": 50.0
     },

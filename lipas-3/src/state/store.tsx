@@ -143,7 +143,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           catalog: 'error',
           catalogCount: 0,
           indexCount: 0,
-          label: 'Catalog load failed — using empty set',
+          label: 'Catalog load failed: using empty set',
         })
       }
     })()

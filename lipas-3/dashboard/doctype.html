@@ -2836,7 +2836,7 @@
             const isOverview = (idx | 0) === 0;
             if (mapWrap) mapWrap.classList.toggle('overview-cesium', isOverview);
             if (isOverview) {
-                if (mapTitle) mapTitle.textContent = 'Full Moon Map - Cesium 2D';
+                if (mapTitle) mapTitle.textContent = 'Full Moon Map: Cesium 2D';
                 if (embed) {
                     if (!embed.dataset.loaded || String(embed.src).indexOf('cesium_map') < 0) {
                         embed.src = 'cesium_map.html?embed=1&view=2d&v=15';
@@ -2856,7 +2856,7 @@
                 return;
             }
             TOPO.setLocation(idx);
-            if (mapTitle) mapTitle.textContent = 'Topographic Map - ' + (loc && loc.name ? loc.name : '');
+            if (mapTitle) mapTitle.textContent = 'Topographic Map: ' + (loc && loc.name ? loc.name : '');
         }
         let realDataAvailable = false;
         function scalarAt(v, index = 0) {
@@ -2897,7 +2897,7 @@
                     }
                 })
                 .catch(() => {
-                    console.log('Real-data endpoint unavailable — dashboard uses /api/forecast when a site is selected.');
+                    console.log('Real-data endpoint unavailable: dashboard uses /api/forecast when a site is selected.');
                 });
             fetch('/api/capability')
                 .then(r => r.ok ? r.json() : null)
@@ -2953,8 +2953,8 @@
             window._preferServerForecast = true;
             document.getElementById('dynamicAlert').textContent =
                 data.model_loaded
-                    ? 'Live trained LSTM model connection active - real-time hazard forecast streaming'
-                    : 'Live physics-based estimate active - trained model weights unavailable';
+                    ? 'Live trained LSTM model connection active, real-time hazard forecast streaming'
+                    : 'Live physics-based estimate active, trained model weights unavailable';
             if (Array.isArray(data.radiation_series) && data.radiation_series.length) {
                 const realSeries = {
                     time: data.time,
@@ -3139,7 +3139,7 @@
                 if(!resp.ok) throw new Error('bad');
                 return completeForecastPayload(await resp.json(), hours, { lat, lon });
             }catch(e){
-                console.warn('Forecast fetch failed — select a site when the server is running.', e);
+                console.warn('Forecast fetch failed: select a site when the server is running.', e);
                 return completeForecastPayload({}, hours, { lat, lon });
             }
         }
@@ -3205,14 +3205,14 @@
         }
         const evoColor = (key, v) => (evoRated(key) ? EVO_RISK[evoRisk(key, v)][1] : '#6eb6ff');
         function evoFmt(key, v) {
-            if (!Number.isFinite(v)) return '—';
+            if (!Number.isFinite(v)) return 'n/a';
             if (key === 'radiation') return v.toFixed(3);
             if (key === 'thermalStress') return v.toFixed(0);
             if (key === 'evaRisk' || key === 'comms') return v.toFixed(1);
             return fmtHazard(key, v);
         }
         function evoDelta(key, d) {
-            if (!Number.isFinite(d)) return '—';
+            if (!Number.isFinite(d)) return 'n/a';
             const s = evoFmt(key, Math.abs(d));
             return Number(s) === 0 ? s : (d > 0 ? '+' : '−') + s;
         }
@@ -3394,7 +3394,7 @@
                 html += head(dayVals[h], `Day ${d + 1} · ${what}`, d > 0, d < S.days - 1)
                     + evoDayChart(key, days, d, W, 220)
                     + `<div class="evo-key"><i></i>Daily range<i class="avg"></i>Daily average</div>`
-                    + `<div class="evo-stats">${stat('Lowest', evoFmt(key, cur.min), cur.minAt - d * 24)}${stat('Average', evoFmt(key, cur.avg))}${stat('Highest', evoFmt(key, cur.max), cur.maxAt - d * 24)}${stat('vs day before', d > 0 && days[d - 1] ? evoDelta(key, cur.avg - days[d - 1].avg) : '—')}</div>`
+                    + `<div class="evo-stats">${stat('Lowest', evoFmt(key, cur.min), cur.minAt - d * 24)}${stat('Average', evoFmt(key, cur.avg))}${stat('Highest', evoFmt(key, cur.max), cur.maxAt - d * 24)}${stat('vs day before', d > 0 && days[d - 1] ? evoDelta(key, cur.avg - days[d - 1].avg) : 'n/a')}</div>`
                     + `<div class="evo-sec">Day ${d + 1} hour by hour</div>`
                     + evoHourChart(key, dayVals, h, W, 130, false);
             }
@@ -3786,25 +3786,25 @@
             const causeHints = {
                 radiation: (v, lvl) => lvl === 'go'
                     ? `Radiation nominal at ${site} (${fmtHazard('radiation', v)} µSv/h).`
-                    : `Elevated radiation from GCR / SEP coupling - ${fmtHazard('radiation', v)} µSv/h at ${site}.`,
+                    : `Elevated radiation from GCR / SEP coupling, ${fmtHazard('radiation', v)} µSv/h at ${site}.`,
                 solar: (v, lvl) => lvl === 'go'
-                    ? `Solar quiet - index ${fmtHazard('solar', v)}.`
-                    : `Elevated solar drivers (flare / CME posture) - index ${fmtHazard('solar', v)}.`,
+                    ? `Solar quiet, index ${fmtHazard('solar', v)}.`
+                    : `Elevated solar drivers (flare / CME posture), index ${fmtHazard('solar', v)}.`,
                 dust: (v, lvl) => lvl === 'go'
                     ? `Dust channel quiet (${fmtHazard('dust', v)}).`
-                    : `Elevated dust lofting risk near ${site} - index ${fmtHazard('dust', v)}.`,
+                    : `Elevated dust lofting risk near ${site}, index ${fmtHazard('dust', v)}.`,
                 temperature: (v) => {
                     const n = Number(v);
-                    if (n > 80) return `Elevated thermal load from sunlit surface - ${fmtHazard('temperature', v)} °C.`;
-                    if (n < -80) return `Cold surface in shadow - ${fmtHazard('temperature', v)} °C.`;
-                    return `Thermal band workable - ${fmtHazard('temperature', v)} °C.`;
+                    if (n > 80) return `Elevated thermal load from sunlit surface, ${fmtHazard('temperature', v)} °C.`;
+                    if (n < -80) return `Cold surface in shadow, ${fmtHazard('temperature', v)} °C.`;
+                    return `Thermal band workable, ${fmtHazard('temperature', v)} °C.`;
                 },
                 micrometeorites: (v, lvl) => lvl === 'go'
                     ? `Micrometeoroid flux nominal (${fmtHazard('micrometeorites', v)} /m²·d).`
-                    : `Elevated micrometeoroid flux - ${fmtHazard('micrometeorites', v)} /m²·d near ${site}.`,
+                    : `Elevated micrometeoroid flux, ${fmtHazard('micrometeorites', v)} /m²·d near ${site}.`,
                 moonquakes: (v, lvl) => lvl === 'go'
                     ? `Seismic background quiet (${fmtHazard('moonquakes', v)} M eq.).`
-                    : `Elevated seismic activity from deep moonquakes - ${fmtHazard('moonquakes', v)} M eq.`,
+                    : `Elevated seismic activity from deep moonquakes, ${fmtHazard('moonquakes', v)} M eq.`,
             };
             const hideSurface = isOrbitalPick(window._lipasPick);
             const ranked = Object.keys(vals).map((key) => {
@@ -3851,9 +3851,9 @@
             const solLvl = riskLevel('solar', solar);
             if (solLvl !== 'go') push(solLvl, 'Solar storms', `Active Sun, proton risk up. Index ${fmtHazard('solar', solar)}.`, 'Disk wide');
             if (riskLevel('dust', dust) !== 'go') push(riskLevel('dust', dust), 'Dust belts', `Elevated dust activity strongest near terminator / mare edges (index ${fmtHazard('dust', dust)}).`, 'Regional');
-            if (temp > 80 || temp < -150) push('caution', 'Thermal extremes', `Worst thermal bands at equator noon / polar night - surface ~${fmtHazard('temperature', temp)} °C sample.`, 'Global extremes');
-            push('go', 'Best ops bands', 'Polar ridge illumination + lower noon thermal stress - prefer south-polar highlands for EVA staging.', 'Ranking');
-            push('caution', 'Avoid / monitor', 'Equatorial noon mare + fresh crater rays - higher thermal + micrometeoroid exposure.', 'Ranking');
+            if (temp > 80 || temp < -150) push('caution', 'Thermal extremes', `Worst thermal bands at equator noon / polar night, surface ~${fmtHazard('temperature', temp)} °C sample.`, 'Global extremes');
+            push('go', 'Best ops bands', 'Polar ridge illumination + lower noon thermal stress, prefer south-polar highlands for EVA staging.', 'Ranking');
+            push('caution', 'Avoid / monitor', 'Equatorial noon mare + fresh crater rays, higher thermal + micrometeoroid exposure.', 'Ranking');
             if (cards.length < 6 && radLvl === 'go' && solLvl === 'go') {
                 push('go', 'Quiet global posture', 'No major whole-Moon hazard escalation right now. Compare best vs worst sites below.', 'Overview');
             }
@@ -4452,7 +4452,7 @@
                 card.classList.remove('storm-green', 'storm-yellow', 'storm-red');
                 card.classList.add('storm-' + storm);
             }
-            if (metaEl) metaEl.textContent = storm === 'red' ? 'Major storm - shelter posture' : storm === 'yellow' ? 'Elevated - monitor SPE' : 'Quiet - ops nominal';
+            if (metaEl) metaEl.textContent = storm === 'red' ? 'Major storm, shelter posture' : storm === 'yellow' ? 'Elevated, monitor SPE' : 'Quiet, ops nominal';
             if (idxEl) idxEl.textContent = fmtHazard('solar', solar);
             if (idxMeta) idxMeta.textContent = window.LIPAS_MERCURY
                 ? `${loc?.name || 'Site'} · T+${hi}h · hybrid index`
@@ -4731,7 +4731,7 @@
                     if (hit && banner) {
                         banner.innerHTML = `<strong>${hit.label}</strong> · relative intensity ${hit.intensity}. Monitor flare potential before scheduling long EVA.`;
                     } else if (banner) {
-                        banner.innerHTML = `<strong>Disk selected.</strong> Solar index ${fmtHazard('solar', solarIndex)} - storm posture ${storm.toUpperCase()}.`;
+                        banner.innerHTML = `<strong>Disk selected.</strong> Solar index ${fmtHazard('solar', solarIndex)}, storm posture ${storm.toUpperCase()}.`;
                     }
                     setActiveHazardOverlays(['solar', 'radiation']);
                 });
@@ -4970,26 +4970,26 @@
             mp.innerHTML = '';
             const est = prediction && (prediction.refined_estimate || prediction.fast_estimate);
             const rows = [
-                { key: 'radiation', label: 'Radiation', value: (est?.radiation ?? currentRadiation) == null ? '—' : fmtHazard('radiation', est?.radiation ?? currentRadiation), unit: 'mSv/h' },
-                { key: 'solar', label: 'Solar', value: data.solar?.[0] == null ? '—' : fmtHazard('solar', data.solar[0]), unit: 'index' },
-                { key: 'dust', label: 'Dust', value: (est?.dust ?? currentDust) == null ? '—' : fmtHazard('dust', est?.dust ?? currentDust), unit: 'index' },
-                { key: 'temperature', label: 'Temperature', value: (est?.temperature ?? currentTemp) == null ? '—' : fmtHazard('temperature', est?.temperature ?? currentTemp), unit: '°C' },
-                { key: 'micrometeorites', label: 'Micrometeoroids', value: data.micrometeorites?.[0] == null ? '—' : fmtHazard('micrometeorites', data.micrometeorites[0]), unit: '/m²·d' },
-                { key: 'moonquakes', label: 'Seismic', value: data.moonquakes?.[0] == null ? '—' : fmtHazard('moonquakes', data.moonquakes[0]), unit: 'M eq.' },
-                { key: 'illumination', label: 'Illumination', value: data.illumination?.[0] == null ? '—' : fmtHazard('illumination', data.illumination[0]), unit: '%' },
+                { key: 'radiation', label: 'Radiation', value: (est?.radiation ?? currentRadiation) == null ? 'n/a' : fmtHazard('radiation', est?.radiation ?? currentRadiation), unit: 'mSv/h' },
+                { key: 'solar', label: 'Solar', value: data.solar?.[0] == null ? 'n/a' : fmtHazard('solar', data.solar[0]), unit: 'index' },
+                { key: 'dust', label: 'Dust', value: (est?.dust ?? currentDust) == null ? 'n/a' : fmtHazard('dust', est?.dust ?? currentDust), unit: 'index' },
+                { key: 'temperature', label: 'Temperature', value: (est?.temperature ?? currentTemp) == null ? 'n/a' : fmtHazard('temperature', est?.temperature ?? currentTemp), unit: '°C' },
+                { key: 'micrometeorites', label: 'Micrometeoroids', value: data.micrometeorites?.[0] == null ? 'n/a' : fmtHazard('micrometeorites', data.micrometeorites[0]), unit: '/m²·d' },
+                { key: 'moonquakes', label: 'Seismic', value: data.moonquakes?.[0] == null ? 'n/a' : fmtHazard('moonquakes', data.moonquakes[0]), unit: 'M eq.' },
+                { key: 'illumination', label: 'Illumination', value: data.illumination?.[0] == null ? 'n/a' : fmtHazard('illumination', data.illumination[0]), unit: '%' },
                 { key: 'sep', label: 'SEP flux', value: fmtHazard('sep', data.sep?.[0]), unit: 'idx' },
                 { key: 'protons', label: 'Protons', value: fmtHazard('protons', data.protons?.[0]), unit: 'idx' },
                 { key: 'flares', label: 'Flare index', value: fmtHazard('flares', data.flares?.[0]), unit: 'idx' },
                 { key: 'cme', label: 'CME risk', value: fmtHazard('cme', data.cme?.[0]), unit: 'idx' },
                 { key: 'kp', label: 'Kp index', value: fmtHazard('kp', data.kp?.[0]), unit: '' },
                 { key: 'storm', label: 'Storm lvl', value: fmtHazard('storm', data.storm?.[0]), unit: '0-3' },
-                { key: 'evaRisk', label: 'EVA risk', value: data.evaRisk?.[0] == null ? '—' : fmtHazard('evaRisk', data.evaRisk[0]), unit: '%' },
+                { key: 'evaRisk', label: 'EVA risk', value: data.evaRisk?.[0] == null ? 'n/a' : fmtHazard('evaRisk', data.evaRisk[0]), unit: '%' },
                 { key: 'comms', label: 'Comms', value: fmtHazard('comms', data.comms?.[0]), unit: '%' },
-                { key: 'solarOutput', label: 'Solar power', value: (data.solarOutput?.[0] ?? data.illumination?.[0]) == null ? '—' : fmtHazard('solarOutput', data.solarOutput?.[0] ?? data.illumination?.[0]), unit: '%' },
+                { key: 'solarOutput', label: 'Solar power', value: (data.solarOutput?.[0] ?? data.illumination?.[0]) == null ? 'n/a' : fmtHazard('solarOutput', data.solarOutput?.[0] ?? data.illumination?.[0]), unit: '%' },
                 { key: 'temperature', label: 'Thermal stress', value: (() => {
                     const t = Number(est?.temperature ?? currentTemp ?? data.temperature?.[0]);
                     const stress = Number.isFinite(t) ? Math.min(100, Math.round(Math.abs(t - 250) / 1.6)) : NaN;
-                    return Number.isFinite(stress) ? String(stress) : '—';
+                    return Number.isFinite(stress) ? String(stress) : 'n/a';
                 })(), unit: 'idx', lvl: (() => {
                     const t = Number(est?.temperature ?? currentTemp ?? data.temperature?.[0]);
                     if (!Number.isFinite(t)) return 'go';
@@ -5120,7 +5120,7 @@
             const label = { go: 'GO', caution: 'CAUTION', nogo: 'NO-GO' };
             grid.innerHTML = shown.map((r) => {
                 const why = r.reasons.size ? [...r.reasons].join(', ') : 'All core channels nominal';
-                return `<div class="ops-card ${r.status}"><div class="ops-card-label">${label[r.status]} · ${r.end - r.start}h</div><div class="ops-card-value">T+${r.start}h – T+${r.end}h</div><div class="ops-card-meta">${why}</div></div>`;
+                return `<div class="ops-card ${r.status}"><div class="ops-card-label">${label[r.status]} · ${r.end - r.start}h</div><div class="ops-card-value">T+${r.start}h to T+${r.end}h</div><div class="ops-card-meta">${why}</div></div>`;
             }).join('');
         }
         function renderTerminatorOverview() {
@@ -5187,7 +5187,7 @@
                     <div class="nf-hemi" aria-hidden="true"></div>
                     <span class="nf-badge">Radio quiet</span>
                     <h5>Far side · relay required</h5>
-                    <p>Beyond the limb - no Earth view. Needs orbiter/relay; ideal for radio astronomy.</p>
+                    <p>Beyond the limb, no Earth view. Needs orbiter/relay; ideal for radio astronomy.</p>
                     <div class="nf-chips">${pick(far).map(chip).join('')}</div>
                 </div>`;
             host.onclick = (e) => {
@@ -5204,7 +5204,7 @@
                     raw: 45,
                     label: 'Earth link',
                     value: 'Relay',
-                    meta: 'Far side - no Earth LOS · radio quiet',
+                    meta: 'Far side, no Earth LOS · radio quiet',
                     lvl: 'caution',
                 };
             }
@@ -5213,7 +5213,7 @@
                 raw: 88,
                 label: 'Earth link',
                 value: 'Direct',
-                meta: 'Near side - Earth LOS viable',
+                meta: 'Near side, Earth LOS viable',
                 lvl: 'go',
             };
         }

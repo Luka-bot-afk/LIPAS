@@ -104,7 +104,7 @@ def ingest_all_swpc(
     for category, data_list in swpc_data.items():
         print(f"  {category}: {len(data_list)} files")
     if not swpc_data:
-        print("No categorized SWPC files found -- nothing to ingest.")
+        print("No categorized SWPC files found, nothing to ingest.")
         return {'csv_path': None, 'report': {}, 'real_rows': 0, 'augmented': False}
     print("Merging observations across categories...")
     merged_obs = merge_swpc_observations(swpc_data)
@@ -113,7 +113,7 @@ def ingest_all_swpc(
     if apollo_catalog is not None:
         print(f"  Loaded real Apollo PSE catalog: {len(apollo_catalog)} distinct event-dates from {apollo_catalog_path}")
     else:
-        print(f"  No real Apollo PSE catalog found at {apollo_catalog_path} -- moonquakes_per_day will default to 0.0 for all rows")
+        print(f"  No real Apollo PSE catalog found at {apollo_catalog_path}. moonquakes_per_day will default to 0.0 for all rows")
     print("Building canonical per-date training rows via data_ingestion.build_training_dataset...")
     df = build_training_dataset(noaa=merged_obs, apollo=apollo_catalog)
     real_rows = len(df)

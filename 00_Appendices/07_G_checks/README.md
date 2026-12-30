@@ -1,6 +1,6 @@
 # Appendix G: Checks
 
-Run from the `00_Appendices` folder.
+Run from the `00_Appendices` folder. Each check ends with `PASS` on success and exits with a nonzero code on failure. None of them changes any files.
 
 ## Paper metrics
 
@@ -8,15 +8,24 @@ Run from the `00_Appendices` folder.
 python 07_G_checks/verify_paper_metrics.py
 ```
 
-This checks the current model's weights, blend, and priors, runs the leakage audit, and compares the official scores with the unrounded scores and with RMSE recomputed from the daily rows. It also confirms the stored mission timings and ablation window. It does not change any files.
+This script checks:
 
-The stored daily rows and any rerun come from separate passes, so LIPAS moonquake and dust RMSE may differ by up to 2% because of random dropout.
+- the checksum of the current model's weights, its blend, and its priors;
+- the leakage audit and the stored data splits;
+- the official scores against the unrounded scores and against RMSE recomputed from the daily rows;
+- the stored mission timings, the ablation window and configuration count, and that the copies in Appendix A match Appendix F.
+
+| Option | Effect |
+|---|---|
+| `--holdout` | Also run the capability check below |
+| `--rerun B` | Rescore Window B and compare. `--rerun A` does the same for Window A |
+| `--compare FILE.json` | Compare scores already saved by `lipas_score_window.py` |
 
 ```bash
 python 07_G_checks/verify_paper_metrics.py --holdout --rerun B
 ```
 
-`--rerun A` takes about 20 minutes.
+Tolerances: a rerun must match the stored score within 0.1%. The stored daily rows and any rerun come from separate passes, so LIPAS moonquake and dust RMSE may differ by up to 2% ([Appendix E](../05_E_lipas_model/#how-the-lstm-is-run-during-scoring)).
 
 ## Leakage audit
 
@@ -32,4 +41,4 @@ Every day of Window A (731) and Window B (28) falls in the test split of the LST
 python 07_G_checks/verify_train2_capability.py
 ```
 
-This recomputes the raw LSTM score on the chronological test split and compares it with the values recorded at training time (4.97 against 13.66 for persistence). That score pools six channels in their own units, is dominated by temperature, and describes the bare network. It is not a score of the served LIPAS forecast. The result is in [`capability_report.json`](capability_report.json).
+This recomputes the raw LSTM score on the chronological test split and compares it with the values recorded at training time (4.97 against 13.66 for persistence, tolerance 0.05). That score pools six channels in their own units, is dominated by temperature, and describes the bare network. It is not a score of the served LIPAS forecast. The result is in [`capability_report.json`](capability_report.json).

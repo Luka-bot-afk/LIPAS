@@ -100,6 +100,9 @@ def main():
                 f"OK {t['name'][:40]:40s} bins={len(best):3d} "
                 f"T=[{float(tc.min()):.1f},{float(tc.max()):.1f}] C"
             )
+    if not profiles:
+        print(f'No usable Diviner GCP data in {GCP}. Run fetch_diviner_gcp.py first. Nothing was written.')
+        return 1
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         'product': 'LRO-L-DLRE-5-GCP-V1.0 global_cumul_avg_cyl_*_002',

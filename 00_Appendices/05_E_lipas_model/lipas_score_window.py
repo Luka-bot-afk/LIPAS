@@ -36,14 +36,14 @@ def rmse(a, b):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--window-label", required=True, choices=["A", "B"])
-    ap.add_argument("--model-dir", default=str(ROOT / "models" / "chosen7"))
-    ap.add_argument("--csv", default=str(ROOT.parent / "04_D_data/data/ingested_extended/extended_training_window_B_ready_eval.csv.xz"))
-    ap.add_argument("--start")
-    ap.add_argument("--end")
-    ap.add_argument("--out")
-    ap.add_argument("--rows-out")
+    ap = argparse.ArgumentParser(description="Score LIPAS, the replicas, and persistence on Window A or Window B.")
+    ap.add_argument("--window-label", required=True, choices=["A", "B"], help="evaluation window")
+    ap.add_argument("--model-dir", default=str(ROOT / "models" / "chosen7"), help="model folder (default: models/chosen7)")
+    ap.add_argument("--csv", default=str(ROOT.parent / "04_D_data/data/ingested_extended/extended_training_window_B_ready_eval.csv.xz"), help="evaluation table")
+    ap.add_argument("--start", help="first date, YYYY-MM-DD (default: window start)")
+    ap.add_argument("--end", help="last date, YYYY-MM-DD (default: window end)")
+    ap.add_argument("--out", help="scores JSON path (default: 05_E_lipas_model/rerun/window<A or B>.json)")
+    ap.add_argument("--rows-out", help="optional CSV path for daily rows")
     args = ap.parse_args()
     args.start = args.start or WINDOWS[args.window_label][0]
     args.end = args.end or WINDOWS[args.window_label][1]
@@ -52,7 +52,7 @@ def main():
 
     model = load_saved_model(args.model_dir, set_global=True)
     if model is None:
-        raise SystemExit("no model")
+        raise SystemExit(f"Could not load a model from {args.model_dir}")
     load_blend_weights(args.model_dir)
     df = pd.read_csv(args.csv, parse_dates=["date"])
     start = pd.Timestamp(args.start)
@@ -109,8 +109,11 @@ def main():
                 rec[f"flagship_{h}"] = flag[h]
                 rec[f"persist_{h}"] = float(row[h])
             rows.append(rec)
+    if not rows:
+        raise SystemExit(f"No rows between {args.start} and {args.end}")
     res = pd.DataFrame(rows)
     if args.rows_out:
+        Path(args.rows_out).parent.mkdir(parents=True, exist_ok=True)
         res.to_csv(args.rows_out, index=False)
     out = {"window": {"start": args.start, "end": args.end, "label": args.window_label}, "n": len(res), "rmse": {}}
     for h in HAZARDS:
@@ -121,6 +124,7 @@ def main():
         print(f"{h} hybrid {hy:.6f} replica {fl:.6f} persist {pe:.6f}", flush=True)
     Path(args.out).write_text(json.dumps(out, indent=2))
     print("rows", len(res), flush=True)
+    print("wrote", args.out, flush=True)
 
 
 if __name__ == "__main__":

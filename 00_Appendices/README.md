@@ -2,7 +2,30 @@
 
 Supporting material for *Building and evaluating a hybrid machine-learning approach to lunar space-weather forecasting*.
 
-Start with [Appendix I](09_I_rerun_order/) to set up Python and rerun the studies. All commands are relative to this folder.
+Start with [Appendix I](09_I_rerun_order/) to set up Python and rerun the studies. All commands in every appendix are run from this folder (`00_Appendices`). Reruns write to a `rerun/` folder inside the relevant appendix and leave the published files unchanged.
+
+## Studies at a glance
+
+| Study | Where | Can it be rerun? |
+|---|---|---|
+| Window A and Window B scores | [Appendix E](05_E_lipas_model/) | Yes |
+| Replica baselines | [Appendix C](03_C_replicated_models/) | Yes |
+| Qualitative comparison | [Appendix B](02_B_qualitative_comparison/) | By reading. There is no script |
+| Mission simulation | [Appendix F](06_F_ablation_and_mission/) | Yes, with the older settings |
+| Input ablation | [Appendix F](06_F_ablation_and_mission/) | Yes, with the older settings |
+| Leakage and capability checks | [Appendix G](07_G_checks/) | Yes |
+| April prototype | [Appendix A](01_A_data_tables/) | No. Only recorded rows exist |
+
+## Terms used in the files
+
+| Term in files | Meaning |
+|---|---|
+| `truth` | Evaluation label (target) |
+| `hybrid` | LIPAS forecast |
+| `flagship` | Replica baseline |
+| `persist` | Persistence baseline, which repeats the current value |
+| `nasa_` | Simulated comparison paths in the mission simulation |
+| train-2, `train2` | The second LSTM training run, whose weights are used throughout |
 
 ## Appendix A: Data tables
 
@@ -12,7 +35,7 @@ Official RMSE for LIPAS, the replicas, and persistence, plus daily rows, data sp
 
 ## Appendix B: Qualitative comparison
 
-Criteria and ratings comparing LIPAS with six public systems.
+Criteria, ratings, and a reason for each rating comparing LIPAS with six public systems.
 
 [Overview](02_B_qualitative_comparison/) · [Comparison framework](02_B_qualitative_comparison/qualitative_comparison_framework.md)
 
@@ -48,9 +71,9 @@ Scripts that verify the reported scores, check for leakage between data splits, 
 
 ## Appendix H: Figures
 
-Result plots for both windows, the mission timeline, and screenshots of the interface.
+Result plots for both windows, the mission timeline, screenshots of the interface, and a script that redraws the plots.
 
-[Overview](08_H_figures/) · [Result plots](08_H_figures/results/) · [Mission timeline](08_H_figures/mission-timeline.png) · [Interface screenshots](08_H_figures/ui/)
+[Overview](08_H_figures/) · [Result plots](08_H_figures/results/) · [Mission timeline](08_H_figures/mission-timeline.png) · [Interface screenshots](08_H_figures/ui/) · [Plot script](08_H_figures/plot_results.py)
 
 ## Appendix I: Rerun order
 
@@ -61,8 +84,12 @@ Step-by-step setup and the order in which to run the studies.
 ## Known gaps
 
 - The manuscript itself is not included here.
-- The April prototype runner is not available.
+- The April prototype runner is not available ([Appendix A](01_A_data_tables/)).
 - The step that chose the final solar, blend, and prior settings of the current model is not included ([Appendix E](05_E_lipas_model/)).
+- The original training configuration and the exact original training file are not available ([Appendix E](05_E_lipas_model/)).
 - Some raw source archives are missing, so a full rebuild of the training table will differ. The bundled tables are sufficient for scoring ([Appendix D](04_D_data/)).
+- The reason for using different temperature and dust labels in Window B is not recorded ([Appendix C](03_C_replicated_models/)).
+- Some qualitative ratings have no recorded reason ([Appendix B](02_B_qualitative_comparison/)).
 - The ablation and mission simulation were not rerun with the current model ([Appendix F](06_F_ablation_and_mission/)).
-- The script that drew the final figures is not included ([Appendix H](08_H_figures/)).
+- The script that drew the stored figures is not included. A replacement script redraws the same data ([Appendix H](08_H_figures/)).
+- This repository has no license file.

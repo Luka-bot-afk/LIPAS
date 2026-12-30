@@ -14,7 +14,7 @@ export const LUNAR_SITES: LunarSite[] = [
   { id: 'apollo15', name: 'Apollo 15 (Hadley Rille)', lat: 26.13224, lon: 3.634, terrain: 'mare', note: 'Hadley Rille / heat flow.' },
   { id: 'apollo16', name: 'Apollo 16 (Descartes Highlands)', lat: -8.97341, lon: 15.49859, terrain: 'highland', note: 'Descartes highland.' },
   { id: 'apollo17', name: 'Apollo 17 (Taurus-Littrow)', lat: 20.1908, lon: 30.77168, terrain: 'mare', note: 'Final Apollo landing.' },
-  { id: 'nobile', name: 'Artemis III candidate — Nobile Rim 1', lat: -85.3, lon: 31.1, terrain: 'polar', note: 'South polar PSR-adjacent.' },
+  { id: 'nobile', name: 'Artemis III candidate: Nobile Rim 1', lat: -85.3, lon: 31.1, terrain: 'polar', note: 'South polar PSR-adjacent.' },
   { id: 'shackleton', name: 'Shackleton crater rim', lat: -89.9, lon: 0.0, terrain: 'polar', note: 'South pole reference.' },
   { id: 'equator', name: 'Equatorial reference (0°N, 0°E)', lat: 0, lon: 0, terrain: 'mare', note: 'Synthetic control site.' },
   { id: 'change4', name: "Chang'e-4 / Statio Tianhe", lat: -45.4446, lon: 177.5991, terrain: 'mare', note: 'Far-side Von Kármán.' },

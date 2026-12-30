@@ -2,23 +2,32 @@ import argparse
 import json
 import os
 import time
-from datetime import date
+from datetime import date, timedelta
 import requests
-from dotenv import load_dotenv
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUT_DIR = os.path.join(ROOT, 'data', 'archives', 'donki_history')
 DONKI_URLS = {
-    'FLR': 'https://api.nasa.gov/DONKI/FLR',
-    'CME': 'https://api.nasa.gov/DONKI/CME',
-    'SEP': 'https://api.nasa.gov/DONKI/SEP',
-    'GST': 'https://api.nasa.gov/DONKI/GST',
+    'FLR': 'https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR',
+    'CME': 'https://ccmc.gsfc.nasa.gov/DONKI-API/get/CME',
+    'SEP': 'https://ccmc.gsfc.nasa.gov/DONKI-API/get/SEP',
+    'GST': 'https://ccmc.gsfc.nasa.gov/DONKI-API/get/GST',
 }
-def fetch_year(event_type: str, url: str, year: int, api_key: str, max_retries: int = 4):
-    start = f'{year}-01-01'
-    end = f'{year}-12-31'
+def fetch_year(event_type: str, url: str, year: int):
+    events = []
+    start = date(year, 1, 1)
+    last = min(date(year, 12, 31), date.today())
+    while start <= last:
+        end = min(start + timedelta(days=59), last)
+        chunk = fetch_range(event_type, url, year, start.isoformat(), end.isoformat())
+        if chunk is None:
+            return None
+        events.extend(chunk)
+        start = end + timedelta(days=1)
+    return events
+def fetch_range(event_type: str, url: str, year: int, start: str, end: str, max_retries: int = 4):
     for attempt in range(max_retries):
         try:
-            r = requests.get(url, params={'startDate': start, 'endDate': end, 'api_key': api_key}, timeout=30)
+            r = requests.get(url, params={'startDate': start, 'endDate': end}, timeout=30)
         except requests.RequestException as e:
             print(f"  {event_type} {year}: request error ({e}), retrying...")
             time.sleep(2 * (attempt + 1))
@@ -36,24 +45,19 @@ def fetch_year(event_type: str, url: str, year: int, api_key: str, max_retries: 
             continue
         print(f"  {event_type} {year}: HTTP {r.status_code}, retrying (attempt {attempt + 1}/{max_retries})...")
         time.sleep(2 * (attempt + 1))
-    print(f"  {event_type} {year}: FAILED after {max_retries} attempts -- skipping this year")
+    print(f"  {event_type} {year}: FAILED after {max_retries} attempts, skipping this year")
     return None
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--start-year', type=int, default=2010)
     parser.add_argument('--end-year', type=int, default=date.today().year)
     args = parser.parse_args()
-    load_dotenv()
-    api_key = os.environ.get('NASA_KEY') or os.environ.get('NASA_API_KEY') or 'DEMO_KEY'
-    if api_key == 'DEMO_KEY':
-        print("WARNING: no NASA_KEY/NASA_API_KEY found in environment -- using DEMO_KEY "
-              "(30 req/hour limit, this script will almost certainly get rate-limited).")
     os.makedirs(OUT_DIR, exist_ok=True)
     summary = {}
     for event_type, url in DONKI_URLS.items():
         summary[event_type] = {'years_fetched': [], 'years_failed': [], 'total_events': 0}
         for year in range(args.start_year, args.end_year + 1):
-            data = fetch_year(event_type, url, year, api_key)
+            data = fetch_year(event_type, url, year)
             if data is None:
                 summary[event_type]['years_failed'].append(year)
                 continue
@@ -72,5 +76,7 @@ def main():
               f"({len(s['years_failed'])} years failed: {s['years_failed']})")
     with open(os.path.join(OUT_DIR, '_fetch_summary.json'), 'w') as f:
         json.dump(summary, f, indent=2)
+    if any(s['years_failed'] for s in summary.values()):
+        raise SystemExit('Some DONKI years could not be downloaded.')
 if __name__ == '__main__':
     main()

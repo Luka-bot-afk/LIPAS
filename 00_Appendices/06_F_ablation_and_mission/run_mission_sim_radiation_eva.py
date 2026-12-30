@@ -1,11 +1,8 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
-import numpy as np
 import pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / '05_E_lipas_model'
@@ -114,7 +111,7 @@ def first_time(rows, pred_key, status_value):
             return r['t_min']
     return None
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description='Run the scripted EVA mission simulation.')
     ap.add_argument('--csv', default=str(HERE.parent / '04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz'))
     ap.add_argument('--day', default='2026-07-12')
     ap.add_argument(
@@ -197,12 +194,16 @@ def main():
             'model': 'train2 weights with the older locked_saved_model serve settings',
             'injection': {
                 'T+40min': 'solar/CME precursor rise (DONKI-like)',
-                'T+55min': 'Kp / IMF coupling rise',
+                'T+50min': 'IMF Bz turns southward',
+                'T+55min': 'Kp rise',
                 'T+70min': 'GOES proton flux surge',
             },
             'thresholds': {
                 'radiation_caution_mSv_h': RAD_CAUTION,
                 'radiation_nogo_mSv_h': RAD_NOGO,
+                'eva_radiation_nogo_above_mSv_h': 0.145,
+                'eva_solar_caution': 14,
+                'eva_solar_nogo': 22,
                 'goes_proton_caution': GOES_PROTON_CAUTION,
                 'goes_proton_nogo': GOES_PROTON_NOGO,
             },
@@ -221,15 +222,6 @@ def main():
         'nasa_combined_first_caution_t_min': first_time(rows, 'nasa_combined_eva_status', 'caution'),
         'nasa_combined_first_nogo_t_min': first_time(rows, 'nasa_combined_eva_status', 'nogo'),
     }
-    for who, key in [
-        ('lipas', 'lipas_first_caution_t_min'),
-        ('lipas', 'lipas_first_nogo_t_min'),
-        ('nasa_combined', 'nasa_combined_first_caution_t_min'),
-        ('nasa_combined', 'nasa_combined_first_nogo_t_min'),
-        ('nasa_goes', 'nasa_goes_first_caution_t_min'),
-        ('nasa_goes', 'nasa_goes_first_nogo_t_min'),
-    ]:
-        pass
     events['lead_time_analysis'] = {
         'lipas_caution_minus_storm_onset_min': (
             None if events['lipas_first_caution_t_min'] is None else
@@ -260,47 +252,57 @@ def main():
         if t is None:
             return 'n/a'
         return f'T+{t} min ({t // 60}h {t % 60:02d}m)'
-    report = f"""# Mission Simulation — Radiation-Driven EVA Abort
-**Site:** {SITE['name']}
-**Duration:** {EVA_MINUTES} min (Apollo 17 EVA-3 length)
-**Model:** train2 weights with the older locked_saved_model serve settings
-**Base day drivers:** {args.day}
-**Step:** every {STEP_MIN} minutes
-Radiation is the scripted abort driver because EVA abort decisions are often radiation-led. This scenario does **not** claim LIPAS is best on every hazard.
+    lead = events['lead_time_analysis']
+    rule = ('LIPAS and the physics path use the same alert rule. Caution applies when radiation is at least 0.095 mSv/h '
+            'or solar activity is at least 14. No-go applies when radiation is above 0.145 mSv/h or solar activity is at least 22. '
+            'The GOES path alerts from the proton proxy alone, with caution at 10 and no-go at 50. '
+            'The combined path takes the more severe of the physics and GOES alerts.')
+    report = f"""# Mission simulation: radiation-driven EVA abort
 
-| Time | Event |
+- **Site:** {SITE['name']}
+- **Duration:** {EVA_MINUTES} min (length of Apollo 17 EVA-3)
+- **Model:** train2 weights with the older locked_saved_model serve settings
+- **Base day:** {args.day}
+- **Step:** every {STEP_MIN} minutes
+
+This is a constructed scenario. Radiation is the scripted abort driver because EVA abort decisions are often led by radiation. The scenario does not claim that LIPAS is best on every hazard.
+
+| Time (min) | Event |
 |---|---|
 | T+0 | EVA start (quiet) |
-| T+40 | Solar/CME precursor rises (DONKI-like) |
-| T+55 | Kp / IMF storm coupling rises |
-| T+70 | GOES proton flux surge |
-| T+120 | Storm peak region |
+| T+40 | Solar precursor starts rising |
+| T+50 | IMF Bz turns southward |
+| T+55 | Kp starts rising |
+| T+70 | Proton proxy surge starts |
+| T+120 | Storm peak |
 | T+{EVA_MINUTES} | Scheduled EVA end |
 
-| System | First CAUTION | First NO-GO |
-|---|---|---|
-| LIPAS hybrid | {fmt(lc)} | {fmt(ln)} |
-| NASA GOES proton product | {fmt(gc)} | {fmt(gn)} |
-| NASA combined (physics rad + GOES) | {fmt(nc)} | {fmt(nn)} |
+{rule}
 
-- Storm precursor onset: T+40
-- GOES proton surge: T+70
-- LIPAS caution relative to precursor: {events['lead_time_analysis']['lipas_caution_minus_storm_onset_min']} min
-- LIPAS caution relative to GOES surge: {events['lead_time_analysis']['lipas_caution_minus_goes_surge_min']} min
-- NASA GOES caution relative to proton surge: {events['lead_time_analysis']['nasa_goes_caution_minus_goes_surge_min']} min
-- Minutes LIPAS NO-GO leads NASA GOES NO-GO: {events['lead_time_analysis']['lipas_nogo_minus_nasa_goes_nogo_min']}
-- `eva_timeline.csv`
-- `events.json`
+| System | First caution | First no-go |
+|---|---|---|
+| LIPAS | {fmt(lc)} | {fmt(ln)} |
+| GOES proton path | {fmt(gc)} | {fmt(gn)} |
+| Combined path (physics radiation + GOES) | {fmt(nc)} | {fmt(nn)} |
+
+Negative offsets mean earlier.
+
+- LIPAS caution relative to the precursor at T+40: {lead['lipas_caution_minus_storm_onset_min']} min
+- LIPAS caution relative to the proton surge at T+70: {lead['lipas_caution_minus_goes_surge_min']} min
+- GOES path caution relative to the proton surge at T+70: {lead['nasa_goes_caution_minus_goes_surge_min']} min
+- Minutes by which the LIPAS no-go leads the GOES path no-go: {lead['lipas_nogo_minus_nasa_goes_nogo_min']}
+
+Data files: `eva_timeline.csv` and `events.json`.
 """
-    (out / 'REPORT.md').write_text(report)
+    (out / 'REPORT.md').write_text(report, encoding='utf-8')
     section = f"""Operational mission simulation
-A controlled radiation-driven EVA simulation was executed at Apollo 11 using the locked second-train hybrid model and an EVA duration matching Apollo 17 EVA-3 (7 hours 37 minutes). Quiet baseline drivers from {args.day} were advanced in 5-minute steps while a documented storm injection was applied: solar/CME precursor rise at T+40 minutes, geomagnetic coupling rise at T+55 minutes, and a GOES-like proton surge at T+70 minutes. Identical caution/no-go radiation thresholds were used for LIPAS and the NASA physics replica (caution at 0.095 mSv/h, no-go at 0.15 mSv/h), while the NASA GOES path alerted from the proton-flux product alone.
-LIPAS issued its first caution at {fmt(lc)} and first no-go at {fmt(ln)}. The NASA GOES proton product reached caution at {fmt(gc)} and no-go at {fmt(gn)}. The combined NASA stack (physics radiation plus GOES) reached caution at {fmt(nc)} and no-go at {fmt(nn)}. Relative to the proton surge at T+70, LIPAS caution occurred at {events['lead_time_analysis']['lipas_caution_minus_goes_surge_min']} minutes (negative values mean earlier than the surge). The recommended return call under LIPAS was {events['lead_time_analysis']['recommended_return_call']}.
-This scenario is intentionally radiation-focused because radiation is an operationally decisive EVA abort driver. It demonstrates warning timing and return-call behavior under a shared script, not overall multi-hazard superiority.
+A controlled radiation-driven EVA simulation was run at Apollo 11 using the train2 weights with the older locked_saved_model serve settings. The EVA lasted 7 hours 37 minutes, the length of Apollo 17 EVA-3. Base values from {args.day} were advanced in 5-minute steps while a scripted storm was applied: a solar precursor rise at T+40 minutes, southward IMF Bz at T+50 minutes, a Kp rise at T+55 minutes, and a GOES-like proton surge at T+70 minutes. {rule}
+LIPAS issued its first caution at {fmt(lc)} and its first no-go at {fmt(ln)}. The GOES proton path reached caution at {fmt(gc)} and no-go at {fmt(gn)}. The combined path reached caution at {fmt(nc)} and no-go at {fmt(nn)}. Relative to the proton surge at T+70, the LIPAS caution occurred at {lead['lipas_caution_minus_goes_surge_min']} minutes (negative values mean earlier than the surge). The recommended return call under LIPAS was {lead['recommended_return_call']}.
+This scenario is intentionally focused on radiation because radiation is an operationally decisive EVA abort driver. It shows warning timing and return-call behavior under one shared script. It does not show overall superiority across hazards.
 """
-    (out / 'summary.txt').write_text(section)
+    (out / 'summary.txt').write_text(section, encoding='utf-8')
     print(report)
-    print('\n--- PAPER SECTION ---\n')
+    print('Summary:\n')
     print(section)
 if __name__ == '__main__':
     main()

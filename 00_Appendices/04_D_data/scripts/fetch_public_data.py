@@ -79,16 +79,12 @@ def fetch_swpc_jsons(report):
             out = fetch_url(endpoint, dest)
             report['noaa_swpc']['sources'][endpoint] = out
 def fetch_nasa_donki(report):
-    api_key = os.environ.get('NASA_KEY') or os.environ.get('NASA_API_KEY', 'DEMO_KEY')
-    start = '2010-01-01'
-    end = datetime.utcnow().strftime('%Y-%m-%d')
-    urls = {
-        'FLR': f'https://api.nasa.gov/DONKI/FLR?startDate={start}&endDate={end}&api_key={api_key}',
-        'CME': f'https://api.nasa.gov/DONKI/CME?startDate={start}&endDate={end}&api_key={api_key}',
-        'SEP': f'https://api.nasa.gov/DONKI/SEP?startDate={start}&endDate={end}&api_key={api_key}'
-    }
+    now = datetime.utcnow()
+    start = (now - timedelta(days=59)).strftime('%Y-%m-%d')
+    end = now.strftime('%Y-%m-%d')
     report['nasa_donki'] = {}
-    for k, u in urls.items():
+    for k in ('FLR', 'CME', 'SEP'):
+        u = f'https://ccmc.gsfc.nasa.gov/DONKI-API/get/{k}?startDate={start}&endDate={end}'
         out = fetch_url(u, f'nasa_donki_{k}_{int(time.time())}.json')
         report['nasa_donki'][k] = out
 def fetch_lro_diviner(report):

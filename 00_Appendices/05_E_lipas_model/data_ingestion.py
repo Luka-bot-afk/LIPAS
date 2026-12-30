@@ -133,10 +133,10 @@ def safe_float(value: Any, default: float = 0.0) -> float:
     except Exception:
         return default
 NASA_DONKI_URLS = {
-    'SEP': 'https://api.nasa.gov/DONKI/SEP',
-    'FLR': 'https://api.nasa.gov/DONKI/FLR',
-    'CME': 'https://api.nasa.gov/DONKI/CME',
-    'GST': 'https://api.nasa.gov/DONKI/GST'
+    'SEP': 'https://ccmc.gsfc.nasa.gov/DONKI-API/get/SEP',
+    'FLR': 'https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR',
+    'CME': 'https://ccmc.gsfc.nasa.gov/DONKI-API/get/CME',
+    'GST': 'https://ccmc.gsfc.nasa.gov/DONKI-API/get/GST'
 }
 NOAA_SWPC_URLS = {
     'flux': 'https://services.swpc.noaa.gov/json/goes/primary/integral-protons-1-day.json',
@@ -157,7 +157,7 @@ def fetch_api_json(url: str, params: Optional[dict] = None, timeout: int = 15) -
 def fetch_nasa_donki(start_date: str, end_date: str, api_key: str = 'DEMO_KEY') -> dict:
     data = {}
     for key, url in NASA_DONKI_URLS.items():
-        data[key.lower()] = fetch_api_json(url, params={'startDate': start_date, 'endDate': end_date, 'api_key': api_key}) or []
+        data[key.lower()] = fetch_api_json(url, params={'startDate': start_date, 'endDate': end_date}) or []
     return data
 def fetch_noaa_swpc() -> dict:
     return {
