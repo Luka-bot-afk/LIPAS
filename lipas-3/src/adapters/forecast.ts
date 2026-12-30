@@ -1,7 +1,3 @@
-/**
- * Forecast adapter — context-aware KPIs matching the old LIPAS dashboard.
- * Series are demonstration data unless labeled otherwise.
- */
 
 export type HazardLevel = 'quiet' | 'elevated' | 'high' | 'severe' | 'go' | 'caution' | 'nogo'
 
@@ -182,7 +178,6 @@ export function buildForecast(selection: Selection, simHour = 0): ForecastBundle
 
   const channels: HazardChannel[] = defs.map((d, i) => {
     const series = wave(seed + i * 0.07, 25, d.base, d.amp, i)
-    // Dst thresholds are negative; invert level check for that channel
     const value = at(series, simHour)
     const level =
       d.id === 'dst'

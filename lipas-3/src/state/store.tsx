@@ -77,14 +77,14 @@ type Store = {
 }
 
 const DEFAULT_LAYERS: Record<HazardLayerId, boolean> = {
-  solar_wind: true,
-  geomagnetic: true,
+  solar_wind: false,
+  geomagnetic: false,
   particles: false,
   radiation: true,
   solar_storms: true,
-  micrometeorites: false,
+  micrometeorites: true,
   temperature: false,
-  dust: false,
+  dust: true,
   moonquakes: false,
 }
 
@@ -93,7 +93,7 @@ const Ctx = createContext<Store | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [selection, setSelection] = useState<Selection | null>(null)
   const [focus, setFocus] = useState<FocusBody>('system')
-  const [followSatellite, setFollowSatellite] = useState(false)
+  const [followSatellite, setFollowSatellite] = useState(true)
   const [simTime, setSimTime] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
@@ -121,9 +121,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     ;(async () => {
       try {
+        const base = import.meta.env.BASE_URL
         const [catRes, idxRes] = await Promise.all([
-          fetch('/data/satellites-demo.json'),
-          fetch('/data/satellite-index.json'),
+          fetch(`${base}data/satellites-demo.json`),
+          fetch(`${base}data/satellite-index.json`),
         ])
         const cat = await catRes.json()
         const idx = await idxRes.json()
@@ -181,6 +182,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setTeleportRequest({ key: tick.current, target, focus: focusBody })
   }, [])
 
+  const setSelectionWrapped = useCallback((s: Selection | null) => {
+    setSelection(s)
+  }, [])
+
   const value: Store = {
     selection,
     forecast,
@@ -196,7 +201,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     dataStatus,
     panel,
     compareWith,
-    setSelection,
+    setSelection: setSelectionWrapped,
     setFocus,
     setFollowSatellite,
     setSimTime,

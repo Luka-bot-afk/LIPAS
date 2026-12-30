@@ -23,7 +23,7 @@ function useTextureSafe(url: string) {
 }
 
 function orbitPosition(sat: SatelliteRecord, tSec: number, earthRadius = 1) {
-  const n = ((sat.meanMotion ?? 15) * 2 * Math.PI) / 86400 // rad/s approx from rev/day
+  const n = ((sat.meanMotion ?? 15) * 2 * Math.PI) / 86400
   const i = ((sat.inclination ?? 51) * Math.PI) / 180
   const raan = ((sat.raan ?? 0) * Math.PI) / 180
   const argp = ((sat.argp ?? 0) * Math.PI) / 180
@@ -115,7 +115,6 @@ function MoonBody({
   )
 }
 
-/** Soft frosted glass lattice instead of neon blue grid. */
 function SpatialGrid() {
   const lines = useMemo(() => {
     const pts: THREE.Vector3[][] = []
@@ -232,7 +231,6 @@ function CometLayer({ t }: { t: number }) {
   )
 }
 
-/** Frosted glass hazard blobs through near-Earth and cislunar space. */
 function HazardVolumes({
   layers,
   pulse,
@@ -337,7 +335,6 @@ function CameraRig({
       goal.current.copy(moonPos).add(new THREE.Vector3(0.35, 0.4, 1.05))
       look.current.copy(moonPos)
     } else {
-      // Default: zoomed-out system view
       goal.current.set(1.2, 3.4, 9.5)
       look.current.set(1.0, 0.1, -0.3)
     }
@@ -412,8 +409,6 @@ function SceneInner() {
       next = new THREE.Vector3(t.xyzKm.x * s, t.xyzKm.z * s, t.xyzKm.y * s)
     }
     setTeleportVec(next ? next.clone() : null)
-    // Only re-aim when a new teleport is requested (not every sim tick).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [teleportRequest?.key])
 
   return (

@@ -1,0 +1,96 @@
+:root {
+  --bg-0: #07080c;
+  --bg-1: #0b0e13;
+  --bg-2: #121821;
+  --glass: rgba(18, 24, 33, 0.55);
+  --glass-strong: rgba(14, 18, 28, 0.72);
+  --border: rgba(232, 238, 248, 0.16);
+  --border-soft: rgba(232, 238, 248, 0.1);
+  --accent: #e4c27a;
+  --steel: #9eb6ce;
+  --text: #eef3f8;
+  --muted: #a9b7c7;
+  --dim: #7e8da0;
+  --quiet: #3dca8c;
+  --elevated: #e0b14a;
+  --high: #e0b14a;
+  --severe: #ef6b6b;
+  --cyan: #c9d6e4;
+  --blue: #9eb6ce;
+  --violet: #c4b5a0;
+  --font-ui: 'Outfit', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.glass {
+  background: rgba(18, 24, 33, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.glass-strong {
+  background: rgba(14, 18, 28, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.32);
+}
+
+.level-quiet,
+.level-go { color: var(--quiet); }
+.level-elevated,
+.level-caution { color: var(--elevated); }
+.level-high,
+.level-severe,
+.level-nogo { color: var(--severe); }
+
+@keyframes pulse-hazard {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+
+@keyframes slide-in-left {
+  from { transform: translateX(-110%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fade-up {
+  from { transform: translateY(18px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes grid-drift {
+  from { background-position: 0 0; }
+  to { background-position: 80px 80px; }
+}

@@ -1,0 +1,10 @@
+numpy<2.4
+pandas
+requests
+scikit-learn
+tensorflow>=2.21.0,<2.22.0
+flask
+matplotlib
+python-dotenv
+beautifulsoup4
+lxml

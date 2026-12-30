@@ -1,11 +1,11 @@
-# LIPAS 3
+# LIPAS Moon interface
 
-3D space weather console for **Earth + Moon**. Dark Liquid Glass UI.
+Cesium Moon globe with hazard layers, craft, and a forecast sidebar. The hosted version is at [lipas.netlify.app](https://lipas.netlify.app).
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 ```
 
-Forecast numbers are demo labeled unless a live feed is connected. Satellite scene uses a CelesTrak subset.
+The sidebar page is bundled from `dashboard/`. `../netlify/functions/live.mjs` is a public stub, so live forecasts are unavailable in a local build.

@@ -1,8 +1,3 @@
-/**
- * LIPAS Netlify function — public stub.
- * Production live.mjs proxies NOAA/NASA feeds and runs body-specific
- * nowcasts. Proprietary forecast / magnetosphere math is not published.
- */
 const UA = "Mozilla/5.0 (compatible; LIPAS-public/3)";
 
 export async function handler(event) {

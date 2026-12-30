@@ -18,8 +18,10 @@
   --cyan: #c9d6e4;
   --blue: #9eb6ce;
   --violet: #c4b5a0;
-  --font-ui: 'Outfit', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Inter', system-ui, sans-serif;
+  --radius: 10px;
+  --radius-sm: 6px;
   color-scheme: dark;
 }
 
@@ -94,3 +96,59 @@ a {
   from { background-position: 0 0; }
   to { background-position: 80px 80px; }
 }
+
+html[data-theme='light'] .moon-globe {
+  color: var(--text);
+  --bg-0: #f3f0ea;
+  --bg-1: #fffdf9;
+  --bg-2: #efeae2;
+  --border: rgba(28, 25, 21, 0.18);
+  --border-soft: rgba(28, 25, 21, 0.1);
+  --accent: #8a6230;
+  --text: #1a1916;
+  --muted: #5c584f;
+  --dim: #7a756b;
+  color-scheme: light;
+}
+html[data-theme='light'] .moon-globe .glass,
+html[data-theme='light'] .moon-globe .glass-strong {
+  background: rgba(255, 253, 249, 0.82);
+  border-color: rgba(28, 25, 21, 0.14);
+  box-shadow: 0 8px 24px rgba(40, 32, 20, 0.08);
+}
+
+.lipas-logo {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  border-radius: var(--radius-sm);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.chip {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(127, 140, 160, 0.12);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip:hover { color: var(--text); }
+.chip.on { background: var(--text); border-color: var(--text); color: var(--bg-0); }

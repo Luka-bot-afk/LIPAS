@@ -1,0 +1,47 @@
+{
+  "csv": "04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz",
+  "splits": {
+    "train": {
+      "rows": 176544,
+      "start": "1969-01-01",
+      "end": "2009-04-12"
+    },
+    "val": {
+      "rows": 37824,
+      "start": "2009-04-13",
+      "end": "2017-11-28"
+    },
+    "test": {
+      "rows": 37824,
+      "start": "2017-11-29",
+      "end": "2026-07-16"
+    }
+  },
+  "windows": {
+    "window_A": {
+      "start": "2019-01-01",
+      "end": "2020-12-31",
+      "days": 731,
+      "membership": {
+        "TRAIN": 0,
+        "VAL": 0,
+        "TEST": 731,
+        "UNKNOWN": 0
+      },
+      "ok_test_only": true
+    },
+    "window_B": {
+      "start": "2024-05-01",
+      "end": "2024-05-28",
+      "days": 28,
+      "membership": {
+        "TRAIN": 0,
+        "VAL": 0,
+        "TEST": 28,
+        "UNKNOWN": 0
+      },
+      "ok_test_only": true
+    }
+  },
+  "ok": true
+}
