@@ -13,7 +13,7 @@ CSV = APP / '04_D_data/data/ingested_extended/extended_training_window_B_ready_e
 WINDOWS = {'A': ('2019-01-01', '2020-12-31'), 'B': ('2024-05-01', '2024-05-28')}
 
 
-# Score one replica over all three sites. label overrides the default target column.
+# Score one replica over both sites. label overrides the default target column.
 def run(hazard, replica, label=None):
     # Imported here because that module loads the replicas.
     from scripts.run_14day_flagship_study import SITES, build_site_rows

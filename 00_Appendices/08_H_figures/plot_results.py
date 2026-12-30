@@ -21,7 +21,7 @@ CHANNELS = {
     'meteor_flux_1e15': ('Micrometeorite flux', 'Micrometeorite flux (model units)', 'mean'),
     'dust_g_cm3': ('Dust', 'Dust (model units)', 'mean'),
 }
-SITES = [('Equatorial', '0°N, 0°E'), ('Apollo 11', 'Apollo 11'), ('Artemis', 'Nobile Rim')]
+SITES = [('Apollo 11', 'Apollo 11'), ('Artemis', 'Nobile Rim')]
 
 
 def draw(ax, df, ch):
@@ -44,7 +44,7 @@ def plot_window(w, path, out, dpi):
     df = pd.read_csv(path, parse_dates=['date'])
     for ch, (name, _, mode) in CHANNELS.items():
         if mode == 'site':
-            fig, axes = plt.subplots(3, 1, figsize=(8, 7.5), sharex=True)
+            fig, axes = plt.subplots(2, 1, figsize=(8, 5.5), sharex=True)
             for ax, (prefix, label) in zip(axes, SITES):
                 draw(ax, site_rows(df, prefix), ch)
                 ax.set_title(label, loc='left', fontsize=10)
@@ -53,10 +53,10 @@ def plot_window(w, path, out, dpi):
             fig, first = plt.subplots(figsize=(8, 3.8))
             if mode == 'one':
                 draw(first, site_rows(df, 'Apollo 11'), ch)
-                scope = 'same at all three sites' if ch == 'solar_activity' else 'Apollo 11'
+                scope = 'same at both sites' if ch == 'solar_activity' else 'Apollo 11'
             else:
                 draw(first, df.groupby('date', as_index=False).mean(numeric_only=True), ch)
-                scope = 'mean of three sites'
+                scope = 'mean of both sites'
             title, fname = f'Window {w}: {name} ({scope})', f'window{w}-{ch}.png'
         fig.suptitle(title)
         fig.legend(*first.get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(0.5, 0.95), ncol=3, frameon=False)

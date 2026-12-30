@@ -13,7 +13,7 @@ This script checks:
 - the checksum of the current model's weights, its blend, and its priors;
 - the leakage audit and the stored data splits;
 - the official scores against the unrounded scores and against RMSE recomputed from the daily rows;
-- that the temperature formula used for the 0°N, 0°E site reproduces the Apollo 11 values in the table, and that no label at that site copies its replica;
+- that only Apollo 11 and Nobile Rim are scored, and that the targets in both windows equal the next day values in the evaluation table, except micrometeorites;
 - that both studies in Appendix F used the current model, the stored ablation baselines, the stored mission timings, the ablation window and configuration count, and that the copies in Appendix A match Appendix F.
 
 | Option | Effect |

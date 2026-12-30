@@ -29,7 +29,7 @@ Add `--out 03_C_replicated_models/rerun/micrometeorites.csv` to save the per-row
 
 | Window | Rows | Replica RMSE |
 |---|---:|---:|
-| A | 2193 | 0.240 |
-| B | 84 | 0.377 |
+| A | 1462 | 0.231 |
+| B | 56 | 0.363 |
 
 The script prints six decimals. Rounded to the precision above, the result should match.

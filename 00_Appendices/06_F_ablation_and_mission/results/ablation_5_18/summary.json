@@ -5,35 +5,34 @@
   },
   "model": "chosen7",
   "sites": [
-    "Equatorial reference (0\u00b0N, 0\u00b0E)",
     "Apollo 11 (Mare Tranquillitatis)",
     "Artemis III candidate - Nobile Rim 1 (south polar)"
   ],
-  "n_site_days": 42,
+  "n_site_days": 28,
   "fill": "Study window mean of each hazard channel, applied to the current input and its 72 day history",
   "baseline_solar_rmse": 17.812749809834617,
-  "baseline_radiation_rmse": 0.06290200189093623,
+  "baseline_radiation_rmse": 0.06290285151860069,
   "worst_one_away_for_radiation": {
     "config": "remove radiation",
     "removed": "radiation",
     "n_removed": 1,
     "solar_rmse": 17.812749809834617,
-    "radiation_rmse": 0.06767208810768556,
+    "radiation_rmse": 0.06804165137139764,
     "solar_rmse_increase": 0.0,
-    "radiation_rmse_increase": 0.0047700862167493335,
+    "radiation_rmse_increase": 0.0051387998527969575,
     "solar_pct_worse": 0.0,
-    "radiation_pct_worse": 7.583361535965157
+    "radiation_pct_worse": 8.169422734798262
   },
   "worst_one_away_for_solar": {
     "config": "remove radiation",
     "removed": "radiation",
     "n_removed": 1,
     "solar_rmse": 17.812749809834617,
-    "radiation_rmse": 0.06767208810768556,
+    "radiation_rmse": 0.06804165137139764,
     "solar_rmse_increase": 0.0,
-    "radiation_rmse_increase": 0.0047700862167493335,
+    "radiation_rmse_increase": 0.0051387998527969575,
     "solar_pct_worse": 0.0,
-    "radiation_pct_worse": 7.583361535965157
+    "radiation_pct_worse": 8.169422734798262
   },
   "note": "Ablation replaces removed hazard inputs with their mean before refine_prediction. Higher RMSE is worse."
 }

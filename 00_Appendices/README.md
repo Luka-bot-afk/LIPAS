@@ -88,6 +88,4 @@ Step-by-step setup and the order in which to run the studies.
 - The script that selected the final solar rule was not saved, and earlier candidate rules were compared on Window B. The step that chose the blend and prior settings is also not included ([Appendix E](05_E_lipas_model/)).
 - The original training configuration and the exact original training file are not available ([Appendix E](05_E_lipas_model/)).
 - Some raw source archives are missing, so a full rebuild of the training table will differ. The bundled tables are sufficient for scoring ([Appendix D](04_D_data/)).
-- Window B replaces daytime temperature targets with a simplified Diviner formula and dust targets with the physics calculation. Why this applies only to Window B is not recorded ([Appendix C](03_C_replicated_models/)).
-- Some qualitative ratings have no recorded reason ([Appendix B](02_B_qualitative_comparison/)).
 - This repository has no license file.

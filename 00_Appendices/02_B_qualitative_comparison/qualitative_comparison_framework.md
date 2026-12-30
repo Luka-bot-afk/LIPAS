@@ -97,7 +97,7 @@ Table B.1. Ordinal ratings of LIPAS and six public systems. Column abbreviations
 
 ## Reasons for each score
 
-The reasons below come from the scoring rules, the basis recorded in Table B.1, and the descriptions of each system in the paper. Where those sources do not explain a rating, the entry says so. One entry is marked as a draft reason inferred from the original framework. All ratings are unchanged.
+The reasons below come from the scoring rules, the basis recorded in Table B.1, and the descriptions of each system in the paper. Where those sources gave no reason, the author accepted a reason added during review. All ratings are unchanged.
 
 ### LIPAS
 
@@ -107,13 +107,13 @@ Table B.2. Reasons for the ratings of LIPAS.
 |---|---|---|
 | Hazard coverage | Very High | LIPAS covers six hazards in one system: solar activity, radiation, temperature, moonquakes, micrometeorites, and dust. |
 | Data fusion | Very High | One ingestion pipeline joins live space weather feeds and lunar records into a single forecast path. |
-| Temporal forecasting | High | The dashboard shows outlooks over several days. The scored studies in Appendix A use a one day horizon. The original framework records no separate reason for this rating. The framework does not say why High was chosen over Very High. |
-| Spatial coverage | High | LIPAS estimates conditions across the lunar surface. The original framework records no separate reason for this rating. The framework does not say why High was chosen over Very High. |
+| Temporal forecasting | High | LIPAS gives a multi day outlook for its hazards, but the quantitative studies test only next day forecasts. |
+| Spatial coverage | High | LIPAS covers the lunar surface, but the scored sites are not the whole mapped surface. |
 | Real-time operations | High | The backend polls public space weather feeds regularly and supplies the results to the dashboard. |
 | Robustness and stability | Moderate | LIPAS works, but it depends on external APIs and public feeds. |
 | Validation strength | Moderate | The comparison is structured but covers limited periods, and many targets are proxies. |
 | Usability and readiness | Very High | LIPAS provides an interactive dashboard built for mission planning. |
-| Openness and accessibility | High | The interface opens in a browser and the research code is public. The original framework records no separate reason for this rating. The framework does not say why High was chosen over Very High. |
+| Openness and accessibility | High | The site opens in a browser, but the research code is separate from that interface. |
 
 ### DONKI
 
@@ -124,10 +124,10 @@ Table B.3. Reasons for the ratings of DONKI.
 | Hazard coverage | Low | DONKI catalogs solar flares, coronal mass ejections, and solar energetic particle events, which relate to solar activity and radiation. |
 | Data fusion | Low | DONKI is an event catalog and does not integrate other hazard types. |
 | Temporal forecasting | Low | DONKI is driven by events and does not itself produce forecasts over several days. |
-| Spatial coverage | Moderate | The rule for this level is broad regional coverage. The original framework records no separate reason for this rating. |
+| Spatial coverage | Moderate | DONKI alerts cover the Sun and Earth region, not one narrow site. |
 | Real-time operations | High | DONKI provides monitoring of space weather events close to real time. |
 | Robustness and stability | High | DONKI was judged stable within its narrow domain of space weather events. |
-| Validation strength | High | The rule for this level is peer reviewed validation against direct measurements. The original framework records no separate reason for this rating. The only source cited for DONKI is its API documentation. |
+| Validation strength | High | The catalog is an official NASA record, though this table cites only the DONKI web page. |
 | Usability and readiness | Moderate | DONKI is reached through an API that still needs specialist knowledge. |
 | Openness and accessibility | High | DONKI offers an open API. |
 
@@ -139,7 +139,7 @@ Table B.4. Reasons for the ratings of Diviner.
 |---|---|---|
 | Hazard coverage | Very Low | Diviner addresses one hazard, surface temperature. |
 | Data fusion | Low | Diviner is a single purpose source that was not built to work inside a broader forecasting system. |
-| Temporal forecasting | Low | Diviner describes measured or reconstructed conditions and does not itself produce forecasts. The original framework records no separate reason for this rating. The framework does not say why Low was chosen over None. |
+| Temporal forecasting | Low | Diviner reports measured temperature and does not issue its own forecast. |
 | Spatial coverage | Very High | Diviner products map surface temperature across the Moon (Williams et al., 2017). |
 | Real-time operations | Low | Diviner data are reached through an archive. |
 | Robustness and stability | Very High | Diviner is a long running calibrated mission instrument. |
@@ -158,8 +158,8 @@ Table B.5. Reasons for the ratings of LDEX.
 | Temporal forecasting | None | LDEX data are archival and give no direct predictive capability. |
 | Spatial coverage | Low | Coverage is limited to the orbit of the LADEE mission and is not global. |
 | Real-time operations | None | The LADEE mission ended in 2014. |
-| Robustness and stability | Moderate | The rule for this level describes dependence on external feeds. The original framework records no separate reason for this rating. The paper notes temporal and spatial gaps in the LDEX record. |
-| Validation strength | High | The LDEX record is supported by peer reviewed analysis (Horanyi et al., 2015). The original framework records no separate reason for this rating. The framework does not say why High was chosen over Very High. |
+| Robustness and stability | Moderate | The LDEX record has gaps in time and place. |
+| Validation strength | High | The measurements are published (Horanyi et al., 2015), but they are not a continuous global record, so the rating is not Very High. |
 | Usability and readiness | Very Low | The archive holds raw products that need specialist processing. |
 | Openness and accessibility | Moderate | The archive is public but needs processing before use. |
 
@@ -188,10 +188,10 @@ Table B.7. Reasons for the ratings of MEM 3.
 | Hazard coverage | Very Low | MEM 3 addresses one hazard, meteoroid impacts. |
 | Data fusion | Low | MEM 3 does not directly include secondary effects such as dust lofting. |
 | Temporal forecasting | Moderate | MEM 3 is a statistical engineering model that estimates meteoroid collision rates within its own domain. |
-| Spatial coverage | High | MEM 3 was judged to give global or near global coverage of the meteoroid environment. The original framework records no separate reason for this rating. |
-| Real-time operations | Low | MEM 3 is an engineering model and was not treated as a live feed. The original framework records no separate reason for this rating. |
+| Spatial coverage | High | The model covers the meteoroid environment around the Moon. |
+| Real-time operations | Low | MEM 3 is an engineering model, not a live feed. |
 | Robustness and stability | High | MEM 3 is precise and stable within its engineering domain. |
-| Validation strength | High | Draft reason: the original framework names the MEM 3 engineering flux among the agency products that score high on validation inside their own domain. MEM 3 is a model, so the Very High level for direct measurement does not apply. The cited source is a NASA technical report (Moorhead, 2020). |
+| Validation strength | High | MEM 3 is documented in a NASA technical report (Moorhead, 2020) and scores high on validation inside its own domain, but it is a model and not a direct measurement, so the rating is not Very High. |
 | Usability and readiness | Low | MEM 3 has a technical interface meant for trained users. |
 | Openness and accessibility | Moderate | Access is partial, and the model output needs processing before use. |
 
@@ -202,7 +202,7 @@ Table B.8. Reasons for the ratings of GOES-18.
 | Criterion | Rating | Reason |
 |---|---|---|
 | Hazard coverage | Low | GOES-18 monitors solar X ray flux and energetic particles, which relate to solar activity and radiation. |
-| Data fusion | Moderate | The X ray and proton streams were judged to be partly integrated. The original framework records no separate reason for this rating. |
+| Data fusion | Moderate | The X ray and proton streams are used together, but they stay separate products. |
 | Temporal forecasting | Moderate | GOES-18 monitors conditions in real time and gives no dedicated lunar radiation forecast over several days. |
 | Spatial coverage | Moderate | Measurements are made in Earth orbit and must be adapted for the lunar surface. |
 | Real-time operations | Very High | GOES-18 monitors continuously and its data are processed automatically. |

@@ -4,9 +4,9 @@
 
 The figures plot the daily rows in [Appendix A](../01_A_data_tables/). The black line is the target (evaluation label), the dashed orange line is the replica, and the blue markers are LIPAS. Persistence is not plotted.
 
-![Window A solar activity. Values are the same at all three sites.](results/windowA-solar_activity.png)
+![Window A solar activity. Values are the same at both sites.](results/windowA-solar_activity.png)
 
-Fig. H.1. Window A solar activity. Values are the same at all three sites.
+Fig. H.1. Window A solar activity. Values are the same at both sites.
 
 ![Window A radiation at Apollo 11.](results/windowA-radiation_mSv.png)
 
@@ -16,21 +16,21 @@ Fig. H.2. Window A radiation at Apollo 11.
 
 Fig. H.3. Window A temperature at each site.
 
-![Window A moonquakes per day, mean of the three sites.](results/windowA-moonquakes_per_day.png)
+![Window A moonquakes per day, mean of both sites.](results/windowA-moonquakes_per_day.png)
 
-Fig. H.4. Window A moonquakes per day, mean of the three sites.
+Fig. H.4. Window A moonquakes per day, mean of both sites.
 
-![Window A micrometeorite flux, mean of the three sites. The LIPAS markers lie on the target because both use the same physics curve.](results/windowA-meteor_flux_1e15.png)
+![Window A micrometeorite flux, mean of both sites. The LIPAS markers lie on the target because both use the same physics curve.](results/windowA-meteor_flux_1e15.png)
 
-Fig. H.5. Window A micrometeorite flux, mean of the three sites. The LIPAS markers lie on the target because both use the same physics curve.
+Fig. H.5. Window A micrometeorite flux, mean of both sites. The LIPAS markers lie on the target because both use the same physics curve.
 
-![Window A dust, mean of the three sites. The values are on the model scale described in Appendix A.](results/windowA-dust_g_cm3.png)
+![Window A dust, mean of both sites. The values are on the model scale described in Appendix A.](results/windowA-dust_g_cm3.png)
 
-Fig. H.6. Window A dust, mean of the three sites. The values are on the model scale described in Appendix A.
+Fig. H.6. Window A dust, mean of both sites. The values are on the model scale described in Appendix A.
 
-![Window B solar activity. Values are the same at all three sites.](results/windowB-solar_activity.png)
+![Window B solar activity. Values are the same at both sites.](results/windowB-solar_activity.png)
 
-Fig. H.7. Window B solar activity. Values are the same at all three sites.
+Fig. H.7. Window B solar activity. Values are the same at both sites.
 
 ![Window B radiation at Apollo 11.](results/windowB-radiation_mSv.png)
 
@@ -40,7 +40,7 @@ Fig. H.8. Window B radiation at Apollo 11.
 
 Fig. H.9. Window B temperature at each site.
 
-![Window B moonquakes per day, mean of the three sites.](results/windowB-moonquakes_per_day.png)
+![Window B moonquakes per day, mean of both sites.](results/windowB-moonquakes_per_day.png)
 
 Fig. H.13. First caution and no go times in the mission simulation, run with the current model ([Appendix F](../06_F_ablation_and_mission/)).
 

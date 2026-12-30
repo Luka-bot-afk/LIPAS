@@ -43,9 +43,9 @@ Outputs are in [`results/mission_sim/`](results/mission_sim/). In `events.json`,
 
 ## Ablation
 
-`run_hazard_ablation_study.py` replaces one or two input channels with their mean over 5 to 18 July 2026 (42 site-days) and records the change in solar and radiation RMSE. A removed channel is replaced in the current input and in the whole 72 day history. The model is not retrained. There are 22 configurations: the full model, 6 single removals, and all 15 pairs. Outputs are in [`results/ablation_5_18/`](results/ablation_5_18/). This is a separate period from the current Windows A and B.
+`run_hazard_ablation_study.py` replaces one or two input channels with their mean over 5 to 18 July 2026 (28 site-days at Apollo 11 and Nobile Rim) and records the change in solar and radiation RMSE. A removed channel is replaced in the current input and in the whole 72 day history. The model is not retrained. There are 22 configurations: the full model, 6 single removals, and all 15 pairs. Outputs are in [`results/ablation_5_18/`](results/ablation_5_18/). This is a separate period from the current Windows A and B.
 
-The full model has a solar RMSE of 17.81 and a radiation RMSE of 0.0629. Replacing the solar input lowers solar RMSE by about 70% and radiation RMSE by about 0.1%. Replacing the radiation input raises radiation RMSE by about 7.6%. Removing any of the other four channels changes neither score, because the current model computes solar activity and radiation without them.
+The full model has a solar RMSE of 17.81 and a radiation RMSE of 0.0629. Replacing the solar input lowers solar RMSE by about 70% and radiation RMSE by about 0.1%. Replacing the radiation input raises radiation RMSE by about 8.2%. Removing any of the other four channels changes neither score, because the current model computes solar activity and radiation without them.
 
 Most of the solar error comes from 5 July 2026, when the input is 71 and the target is 5. The last two days use proxy rows from the evaluation table.
 

@@ -80,8 +80,8 @@ Run times were measured on a 4-core Linux CPU and will vary by machine.
 | Checks (step 2) | Screen | `PASS` | About a minute or less each |
 | Evaluation table | `04_D_data/rerun/` | 252,420 rows | Under a minute |
 | One replica | Screen | Values in [Appendix C](../03_C_replicated_models/) | Under a minute |
-| Window B | `05_E_lipas_model/rerun/windowB.json` | 84 rows, `PASS` on comparison | Under a minute |
-| Window A | `05_E_lipas_model/rerun/windowA.json` | 2193 rows, `PASS` on comparison | About 1 to 2 minutes |
+| Window B | `05_E_lipas_model/rerun/windowB.json` | 56 rows, `PASS` on comparison | Under a minute |
+| Window A | `05_E_lipas_model/rerun/windowA.json` | 1462 rows, `PASS` on comparison | About 1 to 2 minutes |
 | Mission simulation | `06_F_ablation_and_mission/rerun/mission_sim/` | Timings in [Appendix F](../06_F_ablation_and_mission/) | About a minute |
 | Ablation | `06_F_ablation_and_mission/rerun/ablation/` | 22 configurations | Under a minute |
 | Figures | `08_H_figures/rerun/` | 13 PNG files | Under a minute |

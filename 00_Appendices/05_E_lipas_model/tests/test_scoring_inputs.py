@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 import space_weather_model as swm
-from scripts.run_14day_flagship_study import DRIVER_TEMPLATE_SITE, SITES, build_site_rows, table_temperature_C
+from scripts.run_14day_flagship_study import SITES, build_site_rows
 
 
 def test_date_features_come_from_row():
@@ -20,13 +20,9 @@ def test_lstm_window_uses_training_scaler():
         swm.lstm_window(h[:10], scaler=scaler)
 
 
-def test_equatorial_site_has_next_day_labels():
-    lst = np.array([10.0, 10.0 + 24 / 29.530588])
-    temp = table_temperature_C(0.67408, lst)
-    df = pd.DataFrame({'date': pd.date_range('2019-01-01', periods=2), 'site': DRIVER_TEMPLATE_SITE,
-                       'lat': 0.67408, 'lon': 23.47297, 'local_solar_time': lst, 'hour_of_day': lst,
-                       'temperature_C': temp, 'target_temperature_C': temp[::-1], 'target_moonquakes_per_day': 46.0})
-    out = build_site_rows(df, SITES[0], '2019-01-01', '2019-01-02')
-    assert np.isclose(out.local_solar_time.iloc[0], 10.0 - 23.47297 / 15)
-    assert np.isclose(out.target_temperature_C.iloc[0], out.temperature_C.iloc[1])
-    assert (out.target_moonquakes_per_day == 46.0).all()
+def test_site_rows_come_only_from_the_table():
+    df = pd.DataFrame({'date': pd.date_range('2019-01-01', periods=2).repeat(2), 'site': SITES * 2,
+                       'temperature_C': [1.0, 2.0, 3.0, 4.0]})
+    assert len(SITES) == 2
+    assert list(build_site_rows(df, SITES[1], '2019-01-01', '2019-01-02').temperature_C) == [2.0, 4.0]
+    assert build_site_rows(df, 'Site outside the table', '2019-01-01', '2019-01-02').empty

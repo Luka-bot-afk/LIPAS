@@ -25,7 +25,7 @@ Add `--out 03_C_replicated_models/rerun/radiation.csv` to save the per-row value
 
 | Window | Rows | Replica RMSE |
 |---|---:|---:|
-| A | 2193 | 0.0497 |
-| B | 84 | 0.116 |
+| A | 1462 | 0.0488 |
+| B | 56 | 0.115 |
 
 The script prints six decimals. Rounded to the precision above, the result should match.

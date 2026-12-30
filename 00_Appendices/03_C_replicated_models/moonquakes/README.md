@@ -8,7 +8,7 @@ The replica code is in [`replica.py`](replica.py). Shared physics functions live
 
 ## Evaluation label
 
-Both windows are scored against the `target_moonquakes_per_day` column of the evaluation table. The value is constant at 46 within each window and identical at every site in the table, so the 0°N, 0°E site uses the same value (see [Appendix E](../../05_E_lipas_model/#evaluation-sites)).
+Both windows are scored against the `target_moonquakes_per_day` column of the evaluation table. The value is constant at 46 within each window and identical at every site in the table.
 
 ## Rerun
 
@@ -25,7 +25,7 @@ Add `--out 03_C_replicated_models/rerun/moonquakes.csv` to save the per-row valu
 
 | Window | Rows | Replica RMSE |
 |---|---:|---:|
-| A | 2193 | 1.269 |
-| B | 84 | 1.254 |
+| A | 1462 | 1.286 |
+| B | 56 | 1.253 |
 
 The script prints six decimals. Rounded to the precision above, the result should match.

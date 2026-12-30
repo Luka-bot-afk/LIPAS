@@ -9,11 +9,11 @@ Table C.1. Replica RMSE by hazard.
 | Hazard | Column | Window A | Window B |
 |---|---|---:|---:|
 | [Solar activity](solar/) | `solar_activity` | 0.748 | 29.90 |
-| [Radiation](radiation/) | `radiation_mSv` | 0.0497 | 0.116 |
-| [Temperature](temperature/) | `temperature_C` | 48.05 | 45.06 |
-| [Moonquake](moonquakes/) | `moonquakes_per_day` | 1.269 | 1.254 |
-| [Micrometeorite](micrometeorites/) | `meteor_flux_1e15` | 0.240 | 0.377 |
-| [Dust](dust/) | `dust_g_cm3` | 0.048 | 0.170 |
+| [Radiation](radiation/) | `radiation_mSv` | 0.0488 | 0.115 |
+| [Temperature](temperature/) | `temperature_C` | 53.08 | 51.87 |
+| [Moonquake](moonquakes/) | `moonquakes_per_day` | 1.286 | 1.253 |
+| [Micrometeorite](micrometeorites/) | `meteor_flux_1e15` | 0.231 | 0.363 |
+| [Dust](dust/) | `dust_g_cm3` | 0.047 | 0.0437 |
 
 ## Rerun
 
@@ -25,13 +25,13 @@ for h in solar radiation temperature moonquakes micrometeorites dust; do
 done
 ```
 
-Each command prints one line such as `Window B solar_activity: rows=84 replica_rmse=29.895784`.
+Each command prints one line such as `Window B solar_activity: rows=56 replica_rmse=29.895784`.
 
-## Labels that differ between windows
+## Evaluation targets
 
-In Window B two kinds of target are replaced:
+The same target rules apply in Window A and Window B:
 
-- Daytime temperature targets are replaced with the output of a simplified Diviner formula (`diviner_simplified_dayside_C`) evaluated at the local solar time of the same day. This is a closed form calculation. It reads no Diviner measurements. See [`temperature/`](temperature/).
-- Dust targets are replaced with the physics calculation (`physics_dust`) using the seasonal flux without showers and a fixed factor for each site. See [`dust/`](dust/).
+- Solar activity, radiation, temperature, moonquakes, and dust are scored against the `target_` columns of the evaluation table, which hold the value on the following day.
+- Micrometeorites are scored against the physics curve with showers for the same day ([`micrometeorites/`](micrometeorites/)).
 
-Both replacements are inherited from the earlier study script. The package does not record why they were introduced for Window B only.
+An earlier version replaced the daytime temperature targets of Window B with a simplified Diviner formula and its dust targets with a separate physics calculation. Neither replacement was applied to Window A, so both were removed.

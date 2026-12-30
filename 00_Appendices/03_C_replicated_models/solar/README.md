@@ -25,7 +25,7 @@ Add `--out 03_C_replicated_models/rerun/solar.csv` to save the per-row values (`
 
 | Window | Rows | Replica RMSE |
 |---|---:|---:|
-| A | 2193 | 0.748 |
-| B | 84 | 29.90 |
+| A | 1462 | 0.748 |
+| B | 56 | 29.90 |
 
 The script prints six decimals. Rounded to the precision above, the result should match.

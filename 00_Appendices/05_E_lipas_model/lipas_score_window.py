@@ -18,15 +18,13 @@ from scripts.run_14day_flagship_study import (
     attach_history,
     attach_lstm_output,
     build_site_rows,
-    diviner_simplified_dayside_C,
     nasa_flagship_vector,
     predict_hybrid,
 )
-from lunar_physics import physics_dust
 from space_weather_model import load_blend_weights, load_saved_model, load_scaler
 
 
-# Evaluation windows. Choosing B also turns on the Window B label rules below.
+# Evaluation windows. The same target rules apply to both.
 WINDOWS = {"A": ("2019-01-01", "2020-12-31"), "B": ("2024-05-01", "2024-05-28")}
 
 
@@ -82,38 +80,12 @@ def main():
                     "moonquakes": physics_only["moonquakes_per_day"],
                 },
             )
-            # Default label is the value on the following day.
+            # The target is the value on the following day, in both windows.
             truth = {h: float(row[f"target_{h}"]) for h in HAZARDS}
-            meteor_full = physics_micrometeorite_flux(
+            # Micrometeorites in both windows: the target is the physics curve with showers.
+            truth["meteor_flux_1e15"] = float(physics_micrometeorite_flux(
                 day_of_year=doy, lat=float(row["lat"]), use_mem3=True, include_showers=True
-            )
-            meteor_seasonal = float(flag["meteor_flux_mem3_seasonal_no_shower"])
-            meteor_sphere = float(flag["meteor_flux_mem3_sphere_only"])
-            # Micrometeorites: label is the physics curve with showers, replica is the constant baseline.
-            truth["meteor_flux_1e15"] = float(meteor_full)
-            flag["meteor_flux_1e15"] = meteor_sphere
-            # Window B only: daytime temperature labels become the same day simplified Diviner formula,
-            # and dust labels become the physics calculation.
-            if str(args.window_label).upper() == "B":
-                div_c = diviner_simplified_dayside_C(float(row["lat"]), float(row["local_solar_time"]))
-                if np.isfinite(div_c):
-                    truth["temperature_C"] = float(div_c)
-                site_l = str(site).lower()
-                if "nobile" in site_l:
-                    ldex_f = 0.82
-                elif "apollo" in site_l:
-                    ldex_f = 0.95
-                else:
-                    ldex_f = 1.05
-                truth["dust_g_cm3"] = float(
-                    physics_dust(
-                        meteor_seasonal,
-                        lat=float(row["lat"]),
-                        local_time=float(row["local_solar_time"]),
-                        ldex_factor=ldex_f,
-                        regolith_depth=None,
-                    )
-                )
+            ))
             # hybrid is LIPAS, flagship is the replica, persist repeats the current input.
             rec = {"site": site, "date": str(pd.Timestamp(row["date"]).date())}
             for h in HAZARDS:
