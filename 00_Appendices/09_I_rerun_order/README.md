@@ -57,6 +57,10 @@ python 06_F_ablation_and_mission/run_mission_sim_radiation_eva.py
 python 06_F_ablation_and_mission/run_hazard_ablation_study.py
 ```
 
+## Known gaps
+
+See the list in the [appendices index](../README.md#known-gaps).
+
 ## April prototype
 
 Runner: **not available**. Only the recorded rows in [Appendix A](../01_A_data_tables/) exist.

@@ -194,7 +194,7 @@ def main():
             'eva_duration_min': EVA_MINUTES,
             'apollo_reference': 'Apollo 17 EVA-3 ≈ 7 h 37 min',
             'base_day_drivers_from': args.day,
-            'model': 'second-train / train2 saved_model',
+            'model': 'train2 weights with the older locked_saved_model serve settings',
             'injection': {
                 'T+40min': 'solar/CME precursor rise (DONKI-like)',
                 'T+55min': 'Kp / IMF coupling rise',
@@ -207,9 +207,7 @@ def main():
                 'goes_proton_nogo': GOES_PROTON_NOGO,
             },
             'bias_note': (
-                'Radiation is the scripted abort driver because it is operationally decisive for EVA '
-                'and was a hybrid strength channel in the 14-day study. This does not imply LIPAS '
-                'wins every hazard; other channels were monitored but not used as the abort trigger.'
+                'Radiation is the scripted abort driver because it is operationally decisive for EVA. This does not imply LIPAS wins every hazard. Solar activity also feeds the alert rule.'
             ),
         },
         'storm_onset_t_min': 40,
@@ -265,10 +263,11 @@ def main():
     report = f"""# Mission Simulation — Radiation-Driven EVA Abort
 **Site:** {SITE['name']}
 **Duration:** {EVA_MINUTES} min (Apollo 17 EVA-3 length)
-**Model:** train2 / second-train hybrid
+**Model:** train2 weights with the older locked_saved_model serve settings
 **Base day drivers:** {args.day}
 **Step:** every {STEP_MIN} minutes
-Radiation is the scripted abort driver because EVA abort decisions are often radiation-led and the 14-day study found hybrid radiation skill vs NASA replicas. This scenario does **not** claim LIPAS is best on every hazard.
+Radiation is the scripted abort driver because EVA abort decisions are often radiation-led. This scenario does **not** claim LIPAS is best on every hazard.
+
 | Time | Event |
 |---|---|
 | T+0 | EVA start (quiet) |
@@ -277,11 +276,13 @@ Radiation is the scripted abort driver because EVA abort decisions are often rad
 | T+70 | GOES proton flux surge |
 | T+120 | Storm peak region |
 | T+{EVA_MINUTES} | Scheduled EVA end |
+
 | System | First CAUTION | First NO-GO |
 |---|---|---|
 | LIPAS hybrid | {fmt(lc)} | {fmt(ln)} |
 | NASA GOES proton product | {fmt(gc)} | {fmt(gn)} |
 | NASA combined (physics rad + GOES) | {fmt(nc)} | {fmt(nn)} |
+
 - Storm precursor onset: T+40
 - GOES proton surge: T+70
 - LIPAS caution relative to precursor: {events['lead_time_analysis']['lipas_caution_minus_storm_onset_min']} min
@@ -292,12 +293,12 @@ Radiation is the scripted abort driver because EVA abort decisions are often rad
 - `events.json`
 """
     (out / 'REPORT.md').write_text(report)
-    section = f"""5.4 Operational Mission Simulations
+    section = f"""Operational mission simulation
 A controlled radiation-driven EVA simulation was executed at Apollo 11 using the locked second-train hybrid model and an EVA duration matching Apollo 17 EVA-3 (7 hours 37 minutes). Quiet baseline drivers from {args.day} were advanced in 5-minute steps while a documented storm injection was applied: solar/CME precursor rise at T+40 minutes, geomagnetic coupling rise at T+55 minutes, and a GOES-like proton surge at T+70 minutes. Identical caution/no-go radiation thresholds were used for LIPAS and the NASA physics replica (caution at 0.095 mSv/h, no-go at 0.15 mSv/h), while the NASA GOES path alerted from the proton-flux product alone.
 LIPAS issued its first caution at {fmt(lc)} and first no-go at {fmt(ln)}. The NASA GOES proton product reached caution at {fmt(gc)} and no-go at {fmt(gn)}. The combined NASA stack (physics radiation plus GOES) reached caution at {fmt(nc)} and no-go at {fmt(nn)}. Relative to the proton surge at T+70, LIPAS caution occurred at {events['lead_time_analysis']['lipas_caution_minus_goes_surge_min']} minutes (negative values mean earlier than the surge). The recommended return call under LIPAS was {events['lead_time_analysis']['recommended_return_call']}.
 This scenario is intentionally radiation-focused because radiation is an operationally decisive EVA abort driver. It demonstrates warning timing and return-call behavior under a shared script, not overall multi-hazard superiority.
 """
-    (out / 'PAPER_SECTION_5_4.txt').write_text(section)
+    (out / 'summary.txt').write_text(section)
     print(report)
     print('\n--- PAPER SECTION ---\n')
     print(section)

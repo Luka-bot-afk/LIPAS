@@ -25,17 +25,17 @@ The files in `results/` are the stored outputs of the original runs.
 | GOES proton path | T+80 min | T+105 min |
 | Combined path (physics radiation + GOES) | T+55 min | T+70 min |
 
-LIPAS and the physics path share the same alert rule: caution at radiation 0.095 or solar 14, and no-go at radiation above 0.145 or solar 22. The GOES path alerts at proton proxy values of 10 and 50. Outputs are in [`results/mission_sim/`](results/mission_sim/). The stored text files keep their original wording, including an older section number and a reference to an earlier 14-day study.
+LIPAS and the physics path share the same alert rule: caution at radiation 0.095 or solar 14, and no-go at radiation above 0.145 or solar 22. The GOES path alerts at proton proxy values of 10 and 50. Outputs are in [`results/mission_sim/`](results/mission_sim/). The numbers are unchanged. Only outdated descriptive wording in the text outputs was updated.
 
 ## Ablation
 
-`run_hazard_ablation_study.py` replaces one or two input channels with their mean over 5 to 18 July 2026 (42 site-days) and records the change in solar and radiation RMSE. The model is not retrained. Outputs are in [`results/ablation_5_18/`](results/ablation_5_18/).
+`run_hazard_ablation_study.py` replaces one or two input channels with their mean over 5 to 18 July 2026 (42 site-days) and records the change in solar and radiation RMSE. The model is not retrained. Outputs are in [`results/ablation_5_18/`](results/ablation_5_18/). This is a separate period from the current Windows A and B.
 
 Most removals change RMSE by less than 0.2%. Replacing the solar input with its mean lowers solar RMSE by about 66% and radiation RMSE by about 11%. The last two days use proxy rows from the evaluation table.
 
 ## Rerun
 
-Run from the `00_Appendices` folder. Both commands default to the older settings and write to `06_F_ablation_and_mission/rerun/`.
+Run from the `00_Appendices` folder. Both commands default to the older settings and write to `06_F_ablation_and_mission/rerun/`. Ablation solar RMSE varies slightly between runs because of random dropout.
 
 ```bash
 python 06_F_ablation_and_mission/run_mission_sim_radiation_eva.py

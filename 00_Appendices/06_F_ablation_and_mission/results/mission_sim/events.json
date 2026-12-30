@@ -8,7 +8,7 @@
     "eva_duration_min": 457,
     "apollo_reference": "Apollo 17 EVA-3 \u2248 7 h 37 min",
     "base_day_drivers_from": "2026-07-12",
-    "model": "second-train / train2 saved_model",
+    "model": "train2 weights with the older locked_saved_model serve settings",
     "injection": {
       "T+40min": "solar/CME precursor rise (DONKI-like)",
       "T+55min": "Kp / IMF coupling rise",
@@ -20,7 +20,7 @@
       "goes_proton_caution": 10.0,
       "goes_proton_nogo": 50.0
     },
-    "bias_note": "Radiation is the scripted abort driver because it is operationally decisive for EVA and was a hybrid strength channel in the 14-day study. This does not imply LIPAS wins every hazard; other channels were monitored but not used as the abort trigger."
+    "bias_note": "Radiation is the scripted abort driver because it is operationally decisive for EVA. This does not imply LIPAS wins every hazard. Solar activity also feeds the alert rule."
   },
   "storm_onset_t_min": 40,
   "goes_proton_surge_t_min": 70,

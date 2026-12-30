@@ -2,7 +2,7 @@
 
 Ordinal labels only. They are not converted to numbers and are not summed.
 
-Compact forms in Table 2: VH = Very High, H = High, M = Moderate, L = Low, VL = Very Low, N = None.
+Compact forms in the table below: VH = Very High, H = High, M = Moderate, L = Low, VL = Very Low, N = None.
 
 Systems compared: LIPAS, DONKI, Diviner, LDEX, Apollo PSE, MEM 3, GOES-18 primary products.
 
@@ -71,7 +71,7 @@ Systems compared: LIPAS, DONKI, Diviner, LDEX, Apollo PSE, MEM 3, GOES-18 primar
 - H = open API or published data products
 - VH = browser access without local setup for the interface itself
 
-## Assigned Table 2 scores (basis)
+## Assigned scores (basis)
 
 | System | Hazard | Fusion | Forecast | Spatial | Real-time | Robust. | Valid. | Usability | Open | Basis |
 |--------|--------|--------|----------|---------|-----------|---------|--------|-----------|------|-------|
@@ -89,7 +89,7 @@ LIPAS scores high on coverage, fusion, and usability because it joins six hazard
 
 Agency products score high on validation and robustness inside their own domain (Diviner temperature, GOES protons, Apollo seismicity, MEM 3 engineering flux) but score low on multi-hazard coverage and planner-facing fusion. The table is comparative context for RQ2, not a claim that LIPAS is safer or more accurate than those specialized systems.
 
-In plain terms: the qualitative matrix supports building one consultative dashboard, not replacing Diviner, GOES, MEM 3, or Apollo catalogs. High usability does not repair Moderate validation. That is why the locked RMSE windows, not this table, answer RQ3.
+In plain terms: the qualitative matrix supports building one consultative dashboard, not replacing Diviner, GOES, MEM 3, or Apollo catalogs. High usability does not repair Moderate validation. That is why the RMSE results for Windows A and B in Appendix A, not this table, answer RQ3.
 
 ## References used for the comparison
 

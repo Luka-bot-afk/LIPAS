@@ -1,0 +1,34 @@
+{
+  "config": {
+    "enabled": true,
+    "solar": {
+      "window": 7,
+      "quantile": 0.1,
+      "gate": 6.0,
+      "decay": 0.536
+    },
+    "radiation": {
+      "persist_weight": 0.99
+    },
+    "temperature": {
+      "bias_carry": 0.67
+    }
+  },
+  "validation_2023_2025": {
+    "solar_val": {
+      "new": 8.802109896630407,
+      "persist": 10.456616299798231
+    },
+    "radiation_val": {
+      "new": 0.0011515644635953627,
+      "current": 0.11515644635953655,
+      "persist": 0.0
+    },
+    "temperature_val": {
+      "new": 2.4771513036326995,
+      "lstm": 16.33254601700501,
+      "persist": 32.34980377501275,
+      "lstm_probe_weight": 0.0
+    }
+  }
+}

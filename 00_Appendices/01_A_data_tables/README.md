@@ -50,6 +50,8 @@ Chronological split within each of the 12 training sites ([`train_val_test_split
 
 ## Mission timeline
 
+This study and the ablation below used older serve settings. See the note under Ablation.
+
 | System | First caution | First no-go |
 |---|---|---|
 | LIPAS | T+60 min | T+85 min |

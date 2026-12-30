@@ -30,6 +30,8 @@ In the micrometeorite figure the LIPAS line lies on the label because both use t
 
 ## Mission simulation
 
+This figure shows the mission simulation run with the older `locked_saved_model` serve settings described in [Appendix F](../06_F_ablation_and_mission/).
+
 ![Mission timeline](mission-timeline.png)
 
 ## Interface

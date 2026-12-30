@@ -13,6 +13,11 @@
 | `data_ingestion.py`, `gap_fill.py`, `ingest_swpc_data.py`, `swpc_nowcast.py` | Data handling used by the model code |
 | `training_pipeline.py`, `scripts/train_extended.py` | Training |
 | `scripts/fit_blend_and_calibration.py`, `scripts/evaluate.py` | Blend fitting and holdout evaluation |
+| `scripts/backtest.py` | Raw LSTM backtest on known storms |
+| `scripts/lipas_nextday_cal.py` | Earlier calibration of the next-day corrections |
+| `scripts/promote_if_better.py` | Replaces a target model folder when a candidate scores better |
+| `scripts/train_full.py`, `scripts/train_ensemble.py` | Older trainers for the smaller non-extended schema |
+| `tests/` | Unit tests |
 
 ## Model package `models/chosen7`
 
@@ -24,7 +29,15 @@ The train-2 LSTM reads 72 days of 18 features. `blend_weights.npy` holds the mac
 
 The blend entries in `meta.json` were updated to match `blend_weights.npy`. A duplicate copy of the weights and two stale configuration files that the code does not read were left out.
 
-The available calibration script fitted an earlier version of these corrections (solar gate 6, decay 0.536) on 2011 to 2022 and checked it on 2023 to 2025, excluding both evaluation windows, the day before each, and the 72 days after. The step that chose the final solar settings (gate 10, decay 0.3, rising only) is not included in this package.
+### Calibration of the next-day corrections
+
+`scripts/lipas_nextday_cal.py` fits on 2011 to 2022 and checks on 2023 to 2025. It excludes both evaluation windows, the day before each, and the 72 days after. The 2023 to 2025 check period is later than Window A.
+
+```bash
+python 05_E_lipas_model/scripts/lipas_nextday_cal.py
+```
+
+This script produced an earlier version of the corrections, recorded in `calibration/earlier_nextday_cal.json`. Its radiation and temperature settings match `chosen7`, but its solar settings differ (gate 6, decay 0.536). The original input package is not available, so the script now starts from `chosen7` with the corrections switched off and reproduces the same fitted settings. Only the unused LSTM probe weight for temperature differs from the recorded file (0.06 against 0). The step that chose the final solar settings (gate 10, decay 0.3, rising only) and the `chosen7` blend and priors is not included in this package.
 
 ## Score a window
 
@@ -39,10 +52,18 @@ Output goes to `05_E_lipas_model/rerun/`. Window A takes about 20 minutes. Add `
 
 ## Training
 
-Retraining is optional and is not needed to reproduce the scores. A new training run will not reproduce the released weights exactly.
+Retraining is optional and is not needed to reproduce the scores. A new training run will not reproduce the released weights exactly. The original training configuration file and the exact original training CSV named in `meta.json` are not available, so the command uses the script defaults and the bundled table.
 
 ```bash
 python 05_E_lipas_model/scripts/train_extended.py --csv 04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz --model-dir 05_E_lipas_model/rerun/retrained
 python 05_E_lipas_model/scripts/fit_blend_and_calibration.py --csv 04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz --model-dir 05_E_lipas_model/rerun/retrained
 python 05_E_lipas_model/scripts/evaluate.py --csv 04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz
+python 05_E_lipas_model/scripts/backtest.py --csv 04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz
+```
+
+## Unit tests
+
+```bash
+pip install pytest
+PYTHONPATH=05_E_lipas_model python -m pytest 05_E_lipas_model/tests
 ```

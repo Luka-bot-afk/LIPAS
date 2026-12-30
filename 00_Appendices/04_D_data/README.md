@@ -35,7 +35,10 @@ python 04_D_data/scripts/extract_diviner_prp_polar_sites.py
 python 04_D_data/scripts/extract_mem3_user_export.py
 python 04_D_data/scripts/build_real_dataset.py
 python 04_D_data/scripts/build_extended_dataset.py
+python 04_D_data/scripts/run_batch_ingest.py --fetch-remote
 ```
+
+The evaluation table adds proxy rows for 17 July to 4 August 2026. Only the ablation in Appendix F uses any of them.
 
 `fetch_donki_history.py` and `fetch_public_data.py` use the `NASA_KEY` environment variable when it is set. Shared ingestion code is in `05_E_lipas_model/data_ingestion.py` and `05_E_lipas_model/ingest_swpc_data.py`.
 
