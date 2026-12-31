@@ -1,6 +1,6 @@
 # Appendix H: Figures
 
-All figures come from the files in [Appendix A](../01_A_data_tables/) and [Appendix F](../06_F_ablation_and_mission/) and [Appendix J](../10_J_prototype/). Every day is drawn, on the date of the answer. In all window figures the black line is the answer.
+All figures come from the files in [Appendix A](../01_A_data_tables/), [Appendix F](../06_F_ablation_and_mission/) and [Appendix J](../10_J_prototype/). Every day is drawn, on the date of the answer. In all window figures the black line is the answer.
 
 ![Figure H.1](results/windowA_solar.png)
 

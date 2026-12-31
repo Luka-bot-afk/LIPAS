@@ -15,7 +15,7 @@ The prototype is a small neural network that runs in a web browser. It uses only
 
 | File | Role |
 |---|---|
-| `index.html`, `network.js` | The browser page and the network |
+| `index.html`, `network.js`, `package.json` | The browser page and the network |
 | `make_data.py` | Writes the training rows and the rows of 2025 |
 | `train.mjs` | Trains the network and writes the weights |
 | `forecast.mjs` | Writes the forecasts |
@@ -24,7 +24,7 @@ The prototype is a small neural network that runs in a web browser. It uses only
 
 ## Rerun
 
-Run from the `00_Appendices` folder after the setup in [Appendix I](../09_I_rerun_order/). [Node.js](https://nodejs.org) 20 or newer is needed. The four commands take about one minute and write to `10_J_prototype/rerun/`.
+Run from the `00_Appendices` folder after the setup in [Appendix I](../09_I_rerun_order/). [Node.js](https://nodejs.org) 20 or newer is needed. The first four commands take about one minute and write to `10_J_prototype/rerun/`.
 
 ```bash
 python 10_J_prototype/make_data.py

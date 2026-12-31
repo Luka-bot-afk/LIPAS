@@ -19,7 +19,8 @@ This script checks that:
 - the answers in the daily rows equal the study table, the CRaTER file and the Diviner file on the next day, and persistence equals today's value;
 - every stored RMSE, and the ranges of the main sites, are found again from the daily rows;
 - the ablation and mission files agree with their summaries;
-- every line of the result tables in Appendix A and Appendix F is what the stored files give.
+- the prototype forecasts follow from its weights, and its scores follow from its rows;
+- every line of the result tables in Appendices A, F and J is what the stored files give.
 
 `--compare` also compares every file in the `rerun/` folders with its published copy and allows a difference of 0.1%. `python 07_G_checks/result_tables.py` prints the result tables from the stored files.
 

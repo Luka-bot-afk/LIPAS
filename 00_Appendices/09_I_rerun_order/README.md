@@ -1,6 +1,6 @@
 # Appendix I: Rerun order
 
-Follow the steps in order. Run every command from the `00_Appendices` folder. The commands are for a Linux or macOS shell. They were tested with Python 3.12 and the package versions in `requirements.txt`. Step 6 was tested with Node.js 24. No graphics card is needed, and TensorFlow warnings about missing drivers can be ignored.
+Follow the steps in order. Run every command from the `00_Appendices` folder. The commands are for a Linux or macOS shell. They were tested with Python 3.12 and the package versions in `requirements.txt`. Step 6 was tested with Node.js 20 and 24. No graphics card is needed, and TensorFlow warnings about missing drivers can be ignored.
 
 The bundled files are enough for every step. Reruns write only to `rerun/` folders and never change the published files.
 
@@ -83,7 +83,7 @@ Times were measured on a 4 core Linux computer without a graphics card. They var
 
 | Step | Writes | How to know it matched | Time |
 |---|---|---|---|
-| 2 | Nothing | Three lines that start with `PASS` | 15 s in total |
+| 2 | Nothing | Three lines that start with `PASS` | 20 s in total |
 | 3 | `04_D_data/rerun/lipas_study_table.csv.xz`, 252,192 rows | Last line starts with `PASS` | 35 s |
 | 4, Window A | `05_E_lipas_model/rerun/windowA_*`, 5 files | Step 7 | 35 s |
 | 4, Window B | `05_E_lipas_model/rerun/windowB_*`, 5 files | Step 7 | 10 s |
