@@ -57,4 +57,6 @@ RMSE, the typical size of the error, at Apollo 11 and a point near Nobile Rim. L
 | Micrometeorites, table | 56 | 28 | 0.0695 | 0.0995 | 0.247 | 0.00171 |
 | Dust, table | 56 | 28 | 0.0389 | 0.00941 | 0.0446 | 0.000137 |
 
+[Appendix J](00_Appendices/10_J_prototype/) holds the prototype scores for 2025.
+
 The scores on the main branch and in older versions of the paper are replaced by these.

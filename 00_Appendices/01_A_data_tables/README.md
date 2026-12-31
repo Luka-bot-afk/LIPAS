@@ -20,8 +20,8 @@ Table A.1. The answer used for each score.
 | Radiation, table | Formula based on solar radio brightness | Solar radio proxy | None. The column name says mSv |
 | Temperature, Diviner passes | Measured surface temperature | Measurement | °C |
 | Temperature, table | Formula close to the one in LIPAS | Formula | °C |
-| Moonquakes, table | Always the filled value 46 | Not a forecast test | Table value |
-| Micrometeorites, table | Formula that follows the season | Check of one formula against another | Table scale, base 1.6 |
+| Moonquakes, table | Always the filled value 46 | Filled value | Table value |
+| Micrometeorites, table | Formula that follows the season | Formula | Table scale, base 1.6 |
 | Dust, table | Formula that follows the micrometeorite value | Formula | Table scale, base 1.5 |
 
 Radiation is scored twice against CRaTER. The table input run uses the published input. The CRaTER input run uses today's CRaTER dose as the input.
