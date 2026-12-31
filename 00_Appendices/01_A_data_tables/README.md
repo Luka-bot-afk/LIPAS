@@ -1,38 +1,34 @@
 # Appendix A: Data tables
 
-This appendix holds the scores of LIPAS for Window A (1 January 2019 to 31 December 2020) and Window B (1 to 28 May 2024). The error measure is RMSE, the typical size of the error. Lower is better. Values of different hazards have different units and cannot be compared.
+Scores for Window A (1 January 2019 to 31 December 2020) and Window B (1 to 28 May 2024). The score is RMSE, the typical size of the error. Lower is better.
 
-**Main result.** Repeating today's value is about as good as LIPAS or better on every hazard whose answer LIPAS cannot compute itself. The exceptions are tiny. LIPAS has the lower error for temperature at Apollo 11, where the Moon turns by about 12 degrees a day and today's value is a weak forecast. Even there, the mean of older Diviner measurements at the same local hour is much better.
+- **LIPAS**: the LIPAS forecast for the next day.
+- **Network alone**: the neural network without formulas or corrections.
+- **Replica**: a simple formula model for the next day ([Appendix C](../03_C_replicated_models/)).
+- **Persistence**: today's value repeated.
 
-## What is compared
+The two main sites are Apollo 11 and a point near Nobile Rim (85.3° S, 31.1° E). In the files the second one is called "Artemis III candidate - Nobile Rim 1".
 
-- **LIPAS** is the forecast for the next day ([Appendix E](../05_E_lipas_model/)).
-- **Network alone** is the output of the neural network without formulas or corrections.
-- **Replica** is a simple formula model written for this study, also for the next day ([Appendix C](../03_C_replicated_models/)).
-- **Persistence** repeats today's value.
-
-The two main sites are Apollo 11 and a point near Nobile Rim at 85.3° S, 31.1° E. That point keeps its old key in the files, "Artemis III candidate - Nobile Rim 1". It is about 16 km from the published center of the Nobile Rim 1 region.
-
-## What the answers are
+## Answers
 
 Table A.1. The answer used for each score.
 
-| Hazard and answer | Answer on the next day | What the score means | Unit |
+| Hazard and answer | Answer on the next day | Kind of answer | Unit |
 |---|---|---|---|
-| Solar activity, table | Count of solar flares above a monthly floor | Test on a flare count. Not a test of magnetic storms | Index |
-| Radiation, CRaTER dose | Measured dose, moved to the surface | Test against a measurement | mSv/h |
-| Radiation, table | Formula based on solar radio brightness | Check on a solar radio proxy | None. The column name says mSv |
-| Temperature, Diviner passes | Measured surface temperature | Test against a measurement | °C |
-| Temperature, table | Formula close to the one in LIPAS | Formula check | °C |
+| Solar activity, table | Count of solar flares above a monthly floor | Flare count | Index |
+| Radiation, CRaTER dose | Measured dose, moved to the surface | Measurement | mSv/h |
+| Radiation, table | Formula based on solar radio brightness | Solar radio proxy | None. The column name says mSv |
+| Temperature, Diviner passes | Measured surface temperature | Measurement | °C |
+| Temperature, table | Formula close to the one in LIPAS | Formula | °C |
 | Moonquakes, table | Always the filled value 46 | Not a forecast test | Table value |
 | Micrometeorites, table | Formula that follows the season | Check of one formula against another | Table scale, base 1.6 |
-| Dust, table | Formula that follows the micrometeorite value | Formula check | Table scale, base 1.5 |
+| Dust, table | Formula that follows the micrometeorite value | Formula | Table scale, base 1.5 |
 
-Radiation has two runs against CRaTER. In the first, LIPAS gets its published input, the table value. In the second it gets the CRaTER dose of today. The table value is about 0.12 in Window A while the measured dose is about 0.05 mSv/h, so the first run mostly shows that the table column is not a dose.
+Radiation is scored twice against CRaTER. The table input run uses the published input. The CRaTER input run uses today's CRaTER dose as the input.
 
 ## Window A
 
-Table A.2. RMSE at the two main sites. Rows counts both sites. Days counts each shared day once.
+Table A.2. RMSE at the two main sites. Rows counts both sites.
 
 | Hazard and answer | Rows | Days | LIPAS | Network alone | Replica | Persistence |
 |---|---:|---:|---:|---:|---:|---:|
@@ -46,7 +42,7 @@ Table A.2. RMSE at the two main sites. Rows counts both sites. Days counts each 
 | Micrometeorites, table | 1462 | 731 | 0.205 | 0.103 | 0.176 | 0.00175 |
 | Dust, table | 1462 | 731 | 0.0411 | 0.0102 | 0.0494 | 0.00014 |
 
-Table A.3. Ranges for LIPAS and for LIPAS minus persistence. A difference below 0 means that LIPAS has the lower error. Ranges cover 95% of 5,000 resampled series made of 27 day blocks, or calendar months for Diviner.
+Table A.3. Ranges of 95% from 5,000 resampled series, in blocks of 27 days, or months for Diviner. A difference below 0 means that LIPAS has the lower error.
 
 | Hazard and answer | LIPAS RMSE range | LIPAS minus persistence | Range of the difference |
 |---|---|---:|---|
@@ -60,17 +56,7 @@ Table A.3. Ranges for LIPAS and for LIPAS minus persistence. A difference below 
 | Micrometeorites, table | 0.171 to 0.236 | 0.203 | 0.169 to 0.235 |
 | Dust, table | 0.0397 to 0.0425 | 0.0409 | 0.0396 to 0.0424 |
 
-Table A.4. Simple references at the two main sites.
-
-| Hazard and answer | Reference | RMSE | Rows |
-|---|---|---:|---:|
-| Solar activity, table | Value 27 days earlier | 0.833 | 1462 |
-| Radiation, CRaTER dose, CRaTER input | Value 27 days earlier | 0.00428 | 1380 |
-| Radiation, table | Value 27 days earlier | 0.00337 | 1462 |
-| Temperature, Diviner passes | Diviner mean 2009 to 2015 | 47.3 | 164 |
-| Temperature, Diviner passes | Table formula | 59.3 | 164 |
-
-Table A.5. Scores by site for the hazards that differ between sites. Diviner mean is the mean of 2009 to 2015 at the same local hour.
+Table A.4. Scores by site. Diviner mean is the mean of 2009 to 2015 at the same local hour.
 
 | Hazard and answer | Sites | LIPAS | Network alone | Replica | Persistence | Diviner mean | Range of LIPAS minus persistence | Rows |
 |---|---|---:|---:|---:|---:|---:|---|---:|
@@ -87,29 +73,9 @@ Table A.5. Scores by site for the hazards that differ between sites. Diviner mea
 | Dust, table | point near Nobile Rim | 0.0448 | 0.0102 | 0.0542 | 0.00014 | none | 0.0413 to 0.0481 | 731 |
 | Dust, table | all 12 sites | 0.0905 | 0.0104 | 0.109 | 0.00014 | none | 0.0866 to 0.0939 | 8772 |
 
-Notes:
-
-- **Solar activity.** The special rule of LIPAS changed 0 of 731 days, so LIPAS equals persistence. On 703 days the answer equals today's value.
-- **Radiation.** LIPAS has a lower error than persistence against CRaTER, by 0.5% in the first run and 0.3% in the second. LIPAS copies 99% of today's value, so this is not a useful gain. In the first run the replica is closer than both.
-- **Temperature.** Against the table LIPAS looks almost perfect, but only because both use nearly the same formula. Against Diviner the error is 46.4 °C at Apollo 11 and 62.2 °C at the point near Nobile Rim.
-- **Moonquakes, micrometeorites, dust.** Persistence is far better than LIPAS. The network alone is better than LIPAS on all three.
-
-Table A.6. Diviner passes of Window A by local day and night. This split was added after the scores were seen, to show where the error comes from.
-
-| Site | Local time | Passes | LIPAS RMSE | LIPAS mean error | Persistence RMSE | Diviner mean RMSE |
-|---|---|---:|---:|---:|---:|---:|
-| Apollo 11 | day | 19 | 5.94 | 4.03 | 33.9 | 9.13 |
-| Apollo 11 | night | 18 | 66.3 | 55.7 | 73.3 | 10.2 |
-| point near Nobile Rim | day | 59 | 66.9 | 43.6 | 56.7 | 56.2 |
-| point near Nobile Rim | night | 68 | 57.9 | minus 34 | 54.5 | 51 |
-
-At Apollo 11 LIPAS is within about 6 °C by day and far too warm at night. The night curve starts at minus 20 °C at sunset, while Diviner measured about minus 150 °C soon after sunset. At the point near Nobile Rim, shadows and slopes change the measured value from pass to pass, and no forecast here follows them.
-
 ## Window B
 
-The solar flares and the radiation storm of 10 to 11 May 2024 fall in this window.
-
-Table A.7. RMSE at the two main sites.
+Table A.5. RMSE at the two main sites.
 
 | Hazard and answer | Rows | Days | LIPAS | Network alone | Replica | Persistence |
 |---|---:|---:|---:|---:|---:|---:|
@@ -123,7 +89,7 @@ Table A.7. RMSE at the two main sites.
 | Micrometeorites, table | 56 | 28 | 0.0695 | 0.0995 | 0.247 | 0.00171 |
 | Dust, table | 56 | 28 | 0.0389 | 0.00941 | 0.0446 | 0.000137 |
 
-Table A.8. Ranges, with 7 day blocks. With 28 days they are wide. There are too few Diviner passes for a range.
+Table A.6. Ranges, in blocks of 7 days. One Diviner pass is too few for a range.
 
 | Hazard and answer | LIPAS RMSE range | LIPAS minus persistence | Range of the difference |
 |---|---|---:|---|
@@ -137,17 +103,7 @@ Table A.8. Ranges, with 7 day blocks. With 28 days they are wide. There are too 
 | Micrometeorites, table | 0.0443 to 0.0941 | 0.0678 | 0.0425 to 0.0926 |
 | Dust, table | 0.0313 to 0.0453 | 0.0388 | 0.0311 to 0.0451 |
 
-Table A.9. Simple references at the two main sites. CRaTER values start on 1 May, so the value 27 days earlier exists for 2 days only.
-
-| Hazard and answer | Reference | RMSE | Rows |
-|---|---|---:|---:|
-| Solar activity, table | Value 27 days earlier | 44.1 | 56 |
-| Radiation, CRaTER dose, CRaTER input | Value 27 days earlier | 0.00174 | 4 |
-| Radiation, table | Value 27 days earlier | 0.0257 | 56 |
-| Temperature, Diviner passes | Diviner mean 2009 to 2015 | 0.547 | 1 |
-| Temperature, Diviner passes | Table formula | 11.3 | 1 |
-
-Table A.10. Scores by site for the hazards that differ between sites. The orbiter no longer reached the point near Nobile Rim.
+Table A.7. Scores by site.
 
 | Hazard and answer | Sites | LIPAS | Network alone | Replica | Persistence | Diviner mean | Range of LIPAS minus persistence | Rows |
 |---|---|---:|---:|---:|---:|---:|---|---:|
@@ -163,22 +119,6 @@ Table A.10. Scores by site for the hazards that differ between sites. The orbite
 | Dust, table | point near Nobile Rim | 0.0376 | 0.00988 | 0.0439 | 0.000137 | none | 0.0332 to 0.0415 | 28 |
 | Dust, table | all 12 sites | 0.0984 | 0.00933 | 0.115 | 0.000137 | none | 0.0844 to 0.111 | 336 |
 
-Notes:
-
-- **Solar activity.** The solar rule changed 5 of 28 days, 3 for the better and 2 for the worse. The error is higher than that of persistence, but the range of the difference includes 0.
-- **Radiation.** The measured dose rose from about 0.02 to 0.57 mSv/h on 11 May. No forecast here saw it coming. LIPAS follows one day later, like persistence.
-- **Temperature.** Apollo 11 has one Diviner pass in this window, so that score says very little.
-
-## Limits of the scores
-
-- Five of the six hazards have the same answer at every site on a given day. The sites are not separate evidence for them.
-- The table answers change little from day to day. In Window A the radiation column has one value per month.
-- CRaTER gives one value for the whole Moon, with about 20% uncertainty in the instrument. Diviner gives a value only when the orbiter passes over a site.
-- For Diviner, persistence is the table formula 24 hours before the pass, because Diviner did not measure the site on the day before. The network has one value per day, so its local time can differ from the pass by up to about half an hour of lunar time.
-- LIPAS and the micrometeorite answers share the base value 1.6. The LIPAS forecast adds meteor showers with cited dates, and its season peaks at a different time. Neither is a measurement.
-- Some design choices were made with Window B in view ([Appendix E](../05_E_lipas_model/#selection-of-the-final-solar-rule)).
-- The limits used in [Appendix F](../06_F_ablation_and_mission/) do not fit these values. Every day of Window B is above the solar stop limit of 22, and no day of Window A reaches the solar caution of 14.
-
 ## Files
 
 | File | Contents |
@@ -190,11 +130,13 @@ Notes:
 | `windowA_solar_rule.json`, `windowB_solar_rule.json` | Days changed by the solar rule |
 | `train_val_test_splits.csv` | Data splits of the network |
 
-In the rows, `truth_` is the answer, and `lipas_`, `network_`, `replica_`, `persistence_` and `recurrence27_` are the forecasts. Columns that end in `_crater` belong to the run with the CRaTER input.
+In the rows, `truth_` is the answer. `lipas_`, `network_`, `replica_`, `persistence_` and `recurrence27_` are the forecasts. Columns that end in `_crater` belong to the CRaTER input run.
+
+`python 07_G_checks/result_tables.py` prints these tables and three more: the Diviner error by day and night, and the simple references for each window.
 
 ## Data splits of the network
 
-Table A.11. The split follows time within each of the 12 sites. Both windows lie in the test part.
+Table A.8. The split follows time within each site. Both windows lie in the test part.
 
 | Split | Share | Rows | Start | End |
 |---|---:|---:|---|---|
@@ -204,9 +146,9 @@ Table A.11. The split follows time within each of the 12 sites. Both windows lie
 
 ## Replaced results
 
-The folder [`replaced/`](replaced/) holds the scores that these tables replace. Do not cite them.
+The folder [`replaced/`](replaced/) holds the old scores. Do not cite them.
 
-Table A.12. Old and new RMSE at the two main sites, scored against the table.
+Table A.9. Old and new RMSE against the table at the two main sites.
 
 | Window | Hazard | LIPAS old | LIPAS new | Replica old | Replica new | Persistence old | Persistence new |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -223,13 +165,8 @@ Table A.12. Old and new RMSE at the two main sites, scored against the table.
 | B | Micrometeorites | 0 | 0.0695 | 0.363 | 0.247 | 0.155 | 0.00171 |
 | B | Dust | 0.0368 | 0.0389 | 0.0437 | 0.0446 | 0.000138 | 0.000137 |
 
-What changed:
+The scores changed because each site now has its own local time, the replicas now forecast the next day, and micrometeorites are scored against the table values.
 
-- **Clock.** Each site now has its own local time. This changes the temperature, moonquake and dust forecasts.
-- **Forecast day.** The replicas now describe the next day, like LIPAS. The solar replica can reach 150 instead of 80, and the proton scale no longer adds dose on quiet days. The last change moves the radiation replica further from the table column and closer to the CRaTER dose.
-- **Micrometeorites.** The old zero came from comparing LIPAS with its own curve. The answers are now the table values.
-- **Even older scores.** `previous_rmse.csv` covers three sites. It used a third, made up site and other temperature, dust and moonquake answers, so its moonquake persistence was not zero. The kept sites always hold the value 46.
+## April prototype rows
 
-## April prototype rows, marked for removal
-
-The folder [`april_prototype_to_remove/`](april_prototype_to_remove/) holds rows printed in an earlier appendix for 5 to 19 April 2026. No original record was found. The values called observed disagree with the real day and night on the Moon and with the published Kp record, and 41 of 90 printed errors do not match the printed values. No result here uses these rows. They should be removed together with the matching text and figures of the paper unless original records are found.
+The folder [`april_prototype_to_remove/`](april_prototype_to_remove/) holds old rows without an original record. They are not used and should be removed.

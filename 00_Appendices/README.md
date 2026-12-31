@@ -13,6 +13,7 @@ Start with [Appendix I](09_I_rerun_order/). It gives every command in order, wha
 | Qualitative comparison | [Appendix B](02_B_qualitative_comparison/) | By reading. There is no script |
 | Mission simulation | [Appendix F](06_F_ablation_and_mission/) | Yes |
 | Input ablation | [Appendix F](06_F_ablation_and_mission/) | Yes |
+| Prototype | [Appendix J](10_J_prototype/) | Yes |
 | Leakage and capability checks | [Appendix G](07_G_checks/) | Yes |
 
 ## Terms used in the files
@@ -82,10 +83,16 @@ Step-by-step setup and the order in which to run the studies.
 
 [Overview](09_I_rerun_order/)
 
+## Appendix J: Prototype
+
+The prototype code, its weights, the targets, the window dates and the commands to repeat the study.
+
+[Overview](10_J_prototype/) · [Scores](10_J_prototype/results/scores_2025.csv)
+
 ## Known gaps
 
 - The manuscript itself is not included here.
-- No original record of the April prototype rows was found. They are marked for removal ([Appendix A](01_A_data_tables/#april-prototype-rows-marked-for-removal)).
+- Some old rows have no original record and should be removed ([Appendix A](01_A_data_tables/#april-prototype-rows)).
 - The script that selected the final solar rule was not saved, and earlier candidate rules were compared on Window B. The step that chose the blend and prior settings is also not included ([Appendix E](05_E_lipas_model/)).
 - The original training configuration and the exact original training file are not available ([Appendix E](05_E_lipas_model/)).
 - Some raw source archives are missing, so the original training table cannot be built from raw data. The bundled files are enough for every study ([Appendix D](04_D_data/)).

@@ -14,7 +14,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent
-sys.path[:0] = [str(HERE), str(APP / '05_E_lipas_model'), str(APP / '04_D_data/scripts')]
+sys.path[:0] = [str(HERE), str(APP / '05_E_lipas_model'), str(APP / '04_D_data/scripts'), str(APP / '10_J_prototype')]
 
 from audit_split_leakage import audit, load_split
 from build_study_table import STUDY, shared_clock, table_dust, table_flux, table_temperature
@@ -25,6 +25,7 @@ TABLES = APP / '01_A_data_tables'
 MODEL = APP / '05_E_lipas_model/models/chosen7'
 MEASURED = APP / '04_D_data/data/measurements'
 STUDIES = APP / '06_F_ablation_and_mission'
+PROTOTYPE = APP / '10_J_prototype'
 WEIGHTS_MD5 = '604c3f20b679fa98bfc5e975decddc9c'
 BLEND = [1.0, 0.0, 0.0, 0.7, 0.0, 0.2]
 PRIORS_MD5 = '235160a96a981f7068429ee27dfae019'
@@ -128,6 +129,26 @@ def check_studies():
     check('mission alert times equal the timeline and the day list', bool(ok))
 
 
+def check_prototype(table):
+    from score_prototype import all_scores, numpy_forecast
+    d = PROTOTYPE / 'results'
+    model, rows, passes = json.loads((d / 'weights.json').read_text()), pd.read_csv(d / 'scored_rows_2025.csv'), pd.read_csv(d / 'scored_passes_2025.csv')
+    check('prototype rows, dates and sites', len(rows) == 730 and set(rows.site) == set(SITES) and rows.date.min() == '2025-01-01' and rows.date.max() == '2025-12-31')
+    t = table.assign(key=table.date.dt.strftime('%Y-%m-%d')).set_index(['site', 'key'])[HAZARDS]
+    for name, day in (('truth', 'target_date'), ('persistence', 'date')):
+        check(f'prototype {name} values equal the table', np.allclose(rows[[f'{name}_{h}' for h in HAZARDS]], t.loc[list(zip(rows.site, rows[day]))], rtol=1e-5))
+    dose = pd.read_csv(MEASURED / 'crater_daily_dose.csv').set_index('date').surface_mSv_h
+    check('prototype CRaTER answers equal the dose file', np.allclose(rows.truth_crater, rows.target_date.map(dose), rtol=1e-5, equal_nan=True))
+    p = pd.read_csv(MEASURED / 'diviner_passes.csv')
+    p = p[p.time_utc.str.startswith('2025') & p.site.isin(SITES)].sort_values(['site', 'time_utc'])
+    check('prototype Diviner answers equal the pass file', len(p) == len(passes) and np.allclose(p.temperature_C, passes.truth_diviner, rtol=1e-5))
+    check('prototype forecasts follow from the weights', np.allclose(
+        numpy_forecast(model, pd.read_csv(d / 'rows_2025.csv')), rows[[f'prototype_{h}' for h in HAZARDS]], rtol=1e-5, atol=1e-6))
+    new, old = all_scores(rows, passes), pd.read_csv(d / 'scores_2025.csv')
+    check('prototype scores and ranges equal those of the rows', np.allclose(
+        new.select_dtypes('number'), old[new.select_dtypes('number').columns], rtol=1e-3, atol=2e-6, equal_nan=True), f'{len(new)} scores')
+
+
 def check_splits(report):
     splits = pd.read_csv(TABLES / 'train_val_test_splits.csv')
     check('stored data splits', len(splits) == 3 and all(
@@ -136,8 +157,8 @@ def check_splits(report):
 
 # Every line of the result tables in the text is printed again from the stored files.
 def check_text():
-    from result_tables import appendix_a, appendix_f
-    for folder, tables in (('01_A_data_tables', appendix_a()), ('06_F_ablation_and_mission', appendix_f())):
+    from result_tables import appendix_a, appendix_f, appendix_j
+    for folder, tables in (('01_A_data_tables', appendix_a()), ('06_F_ablation_and_mission', appendix_f()), ('10_J_prototype', appendix_j())):
         text = (APP / folder / 'README.md').read_text().splitlines()
         missing = [x for lines in tables.values() for x in lines if x not in text]
         check(f'tables in {folder}/README.md equal the files', not missing, missing[0] if missing else '')
@@ -156,7 +177,8 @@ def same_values(a, b):
 # Compare each file made by a rerun with its stored copy. Numbers may differ by 0.1%.
 def compare_reruns():
     pairs = [(APP / '05_E_lipas_model/rerun', TABLES), (STUDIES / 'rerun/ablation', STUDIES / 'results/ablation'),
-             (STUDIES / 'rerun/mission', STUDIES / 'results/mission'), (APP / '04_D_data/rerun/measurements', MEASURED)]
+             (STUDIES / 'rerun/mission', STUDIES / 'results/mission'), (APP / '04_D_data/rerun/measurements', MEASURED),
+             (PROTOTYPE / 'rerun', PROTOTYPE / 'results')]
     found = 0
     for new, old in pairs:
         for path in sorted(old.iterdir()):
@@ -189,10 +211,11 @@ def main():
     for w in WINDOWS:
         check_window(w, table)
     check_studies()
+    check_prototype(table)
     check_text()
     if args.compare:
         compare_reruns()
-    print('FAIL' if failures else 'PASS: the stored files agree with each other. This does not show that the forecasts are good.')
+    print('FAIL' if failures else 'PASS: the stored files agree with each other.')
     return 1 if failures else 0
 
 

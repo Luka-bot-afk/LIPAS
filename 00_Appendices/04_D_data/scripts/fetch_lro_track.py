@@ -16,8 +16,8 @@ OUT = ROOT / 'rerun/measurements'
 API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
 MOON_KM = 1737.4
 MAX_DEG = 0.5
-# Each window, plus the extra day needed for next day values.
-SPANS = {'A': ('2019-01-01', '2021-01-02'), 'B': ('2024-05-01', '2024-05-30')}
+# Each window, plus the extra day needed for next day values. The prototype study uses 2025.
+SPANS = {'A': ('2019-01-01', '2021-01-02'), 'B': ('2024-05-01', '2024-05-30'), '2025': ('2025-01-01', '2026-01-03')}
 
 
 # The point of the Moon below the orbiter, every minute.
@@ -60,12 +60,15 @@ def passes(track):
     # Near the pole the orbiter passes many times a day. The closest pass of each day is kept.
     polar = df.site.str.contains('Nobile Rim')
     near = df[polar].groupby(df.time_utc.dt.date)['track_distance_deg'].idxmin()
-    return df[~polar | df.index.isin(near)].sort_values('julian_day')
+    df = df[~polar | df.index.isin(near)].sort_values('julian_day')
+    # The prototype study is scored at the two main sites only.
+    main_sites = df.site.str.startswith('Apollo 11') | df.site.str.contains('Nobile Rim')
+    return df[main_sites | (df.time_utc < SPANS['2025'][0])]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--window-label', choices=['A', 'B'], nargs='*', default=['A', 'B'])
+    ap.add_argument('--window-label', choices=list(SPANS), nargs='*', default=list(SPANS))
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     parts = []

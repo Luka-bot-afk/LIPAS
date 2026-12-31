@@ -1,0 +1,79 @@
+answer,hazard,sites,forecast,rows,days,rmse,rmse_low,rmse_high,minus_persistence,minus_low,minus_high
+table,solar_activity,main sites,prototype,730,365,7.239552,5.55496,8.792671,-0.151298,-0.6889815,0.4717547
+table,solar_activity,main sites,replica,730,365,9.497732,8.17474,10.85407,2.106881,1.355953,3.036945
+table,solar_activity,main sites,persistence,730,365,7.39085,5.384394,9.135912,,,
+table,radiation_mSv,main sites,prototype,730,365,0.005189164,0.004331971,0.00599622,0.002732489,0.001769211,0.003911352
+table,radiation_mSv,main sites,replica,730,365,0.1589571,0.1512694,0.1669099,0.1565004,0.149036,0.1644904
+table,radiation_mSv,main sites,persistence,730,365,0.002456675,0.001467145,0.003269942,,,
+table,temperature_C,main sites,prototype,730,365,15.53366,14.33218,16.7232,-15.68584,-17.83463,-13.59923
+table,temperature_C,main sites,replica,730,365,43.70978,41.8723,45.66726,12.49028,9.117375,15.35764
+table,temperature_C,main sites,persistence,730,365,31.2195,28.88779,33.88402,,,
+table,moonquakes_per_day,main sites,prototype,730,365,8.275114,5.516142,10.64983,8.275114,5.516142,10.64983
+table,moonquakes_per_day,main sites,replica,730,365,1.288289,1.272601,1.303476,1.288289,1.272601,1.303476
+table,moonquakes_per_day,main sites,persistence,730,365,0,0,0,,,
+table,meteor_flux_1e15,main sites,prototype,730,365,0.008154212,0.007257698,0.009051352,0.006401424,0.005511816,0.007219804
+table,meteor_flux_1e15,main sites,replica,730,365,0.1763633,0.1269254,0.2172507,0.1746105,0.1251839,0.2154064
+table,meteor_flux_1e15,main sites,persistence,730,365,0.001752787,0.001415066,0.002050894,,,
+table,dust_g_cm3,main sites,prototype,730,365,0.000351429,0.0003250545,0.0003755034,0.0002112053,0.0001799769,0.000245416
+table,dust_g_cm3,main sites,replica,730,365,0.04981724,0.04739394,0.05231052,0.04967702,0.04725686,0.05215572
+table,dust_g_cm3,main sites,persistence,730,365,0.0001402238,0.0001132075,0.0001640743,,,
+CRaTER,radiation_mSv,main sites,prototype,704,352,0.2319477,0.178441,0.3069795,-0.002635523,-0.004278578,-0.001335164
+CRaTER,radiation_mSv,main sites,replica,704,352,0.1558671,0.02991727,0.2675211,-0.07871606,-0.1621676,-0.03799396
+CRaTER,radiation_mSv,main sites,persistence,704,352,0.2345832,0.181458,0.3087654,,,
+CRaTER,radiation_mSv,main sites,crater_today,704,352,0.1660818,0.003492989,0.2896714,-0.06850143,-0.1912472,-0.01303349
+Diviner,temperature_C,main sites,prototype,22,12,38.64993,27.70178,46.56954,-22.44138,-42.9621,-5.263528
+Diviner,temperature_C,main sites,replica,22,12,37.00887,23.4279,47.21825,-24.08244,-44.70241,-9.999761
+Diviner,temperature_C,main sites,persistence,22,12,61.09131,40.82557,78.44169,,,
+Diviner,temperature_C,main sites,diviner_mean_2009_2015,22,12,10.32609,2.57529,15.23293,-50.76522,-64.78268,-37.37464
+table,solar_activity,Apollo 11 (Mare Tranquillitatis),prototype,365,365,7.139807,5.447518,8.692733,-0.2510429,-0.7794858,0.36156
+table,solar_activity,Apollo 11 (Mare Tranquillitatis),replica,365,365,9.497732,8.17474,10.85407,2.106881,1.355953,3.036945
+table,solar_activity,Apollo 11 (Mare Tranquillitatis),persistence,365,365,7.39085,5.384394,9.135912,,,
+table,radiation_mSv,Apollo 11 (Mare Tranquillitatis),prototype,365,365,0.004803959,0.003965987,0.00558171,0.002347284,0.001428632,0.003491938
+table,radiation_mSv,Apollo 11 (Mare Tranquillitatis),replica,365,365,0.1605928,0.1528967,0.1685924,0.1581361,0.1506405,0.166166
+table,radiation_mSv,Apollo 11 (Mare Tranquillitatis),persistence,365,365,0.002456675,0.001467145,0.003269942,,,
+table,temperature_C,Apollo 11 (Mare Tranquillitatis),prototype,365,365,14.08302,12.1249,15.89607,-22.59322,-26.17492,-18.99102
+table,temperature_C,Apollo 11 (Mare Tranquillitatis),replica,365,365,1.44935,1.14699,1.721784,-35.22688,-39.53512,-31.59158
+table,temperature_C,Apollo 11 (Mare Tranquillitatis),persistence,365,365,36.67623,32.99606,41.04035,,,
+table,moonquakes_per_day,Apollo 11 (Mare Tranquillitatis),prototype,365,365,8.520306,5.714212,10.94201,8.520306,5.714212,10.94201
+table,moonquakes_per_day,Apollo 11 (Mare Tranquillitatis),replica,365,365,1.226609,1.190125,1.256603,1.226609,1.190125,1.256603
+table,moonquakes_per_day,Apollo 11 (Mare Tranquillitatis),persistence,365,365,0,0,0,,,
+table,meteor_flux_1e15,Apollo 11 (Mare Tranquillitatis),prototype,365,365,0.007442965,0.006565067,0.008329864,0.005690177,0.004827752,0.006483303
+table,meteor_flux_1e15,Apollo 11 (Mare Tranquillitatis),replica,365,365,0.1763633,0.1269254,0.2172507,0.1746105,0.1251839,0.2154064
+table,meteor_flux_1e15,Apollo 11 (Mare Tranquillitatis),persistence,365,365,0.001752787,0.001415066,0.002050894,,,
+table,dust_g_cm3,Apollo 11 (Mare Tranquillitatis),prototype,365,365,0.0003161404,0.0002906695,0.0003398366,0.0001759167,0.0001449924,0.0002097521
+table,dust_g_cm3,Apollo 11 (Mare Tranquillitatis),replica,365,365,0.04488029,0.04126032,0.04918041,0.04474007,0.04112739,0.04903708
+table,dust_g_cm3,Apollo 11 (Mare Tranquillitatis),persistence,365,365,0.0001402238,0.0001132075,0.0001640743,,,
+CRaTER,radiation_mSv,Apollo 11 (Mare Tranquillitatis),prototype,352,352,0.232314,0.1788764,0.3072449,-0.002269183,-0.00376472,-0.001098821
+CRaTER,radiation_mSv,Apollo 11 (Mare Tranquillitatis),replica,352,352,0.1556261,0.02821348,0.2675239,-0.07895706,-0.1639471,-0.03798572
+CRaTER,radiation_mSv,Apollo 11 (Mare Tranquillitatis),persistence,352,352,0.2345832,0.181458,0.3087654,,,
+CRaTER,radiation_mSv,Apollo 11 (Mare Tranquillitatis),crater_today,352,352,0.1660818,0.003492989,0.2896714,-0.06850143,-0.1912472,-0.01303349
+Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),prototype,22,12,38.64993,27.70178,46.56954,-22.44138,-42.9621,-5.263528
+Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),replica,22,12,37.00887,23.4279,47.21825,-24.08244,-44.70241,-9.999761
+Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),persistence,22,12,61.09131,40.82557,78.44169,,,
+Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),diviner_mean_2009_2015,22,12,10.32609,2.57529,15.23293,-50.76522,-64.78268,-37.37464
+table,solar_activity,Artemis III candidate - Nobile Rim 1 (south polar),prototype,365,365,7.337941,5.659774,8.890228,-0.05290889,-0.6072457,0.586227
+table,solar_activity,Artemis III candidate - Nobile Rim 1 (south polar),replica,365,365,9.497732,8.17474,10.85407,2.106881,1.355953,3.036945
+table,solar_activity,Artemis III candidate - Nobile Rim 1 (south polar),persistence,365,365,7.39085,5.384394,9.135912,,,
+table,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),prototype,365,365,0.005547687,0.004658195,0.006383469,0.003091012,0.002082001,0.004311417
+table,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),replica,365,365,0.1573043,0.1496345,0.1652341,0.1548476,0.1474277,0.1627847
+table,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),persistence,365,365,0.002456675,0.001467145,0.003269942,,,
+table,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),prototype,365,365,16.85994,15.18803,18.50868,-7.71989,-10.30977,-5.166889
+table,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),replica,365,365,61.79797,59.1981,64.56777,37.21813,34.10766,40.54491
+table,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),persistence,365,365,24.57983,22.88734,26.13856,,,
+table,moonquakes_per_day,Artemis III candidate - Nobile Rim 1 (south polar),prototype,365,365,8.022431,5.296563,10.35936,8.022431,5.296563,10.35936
+table,moonquakes_per_day,Artemis III candidate - Nobile Rim 1 (south polar),replica,365,365,1.347149,1.325523,1.367837,1.347149,1.325523,1.367837
+table,moonquakes_per_day,Artemis III candidate - Nobile Rim 1 (south polar),persistence,365,365,0,0,0,,,
+table,meteor_flux_1e15,Artemis III candidate - Nobile Rim 1 (south polar),prototype,365,365,0.008808213,0.007869768,0.009724741,0.007055425,0.006125049,0.007902924
+table,meteor_flux_1e15,Artemis III candidate - Nobile Rim 1 (south polar),replica,365,365,0.1763633,0.1269254,0.2172507,0.1746105,0.1251839,0.2154064
+table,meteor_flux_1e15,Artemis III candidate - Nobile Rim 1 (south polar),persistence,365,365,0.001752787,0.001415066,0.002050894,,,
+table,dust_g_cm3,Artemis III candidate - Nobile Rim 1 (south polar),prototype,365,365,0.000383484,0.0003556088,0.0004084317,0.0002432602,0.0002110917,0.0002781663
+table,dust_g_cm3,Artemis III candidate - Nobile Rim 1 (south polar),replica,365,365,0.05430722,0.04862096,0.05963141,0.054167,0.04848099,0.05948646
+table,dust_g_cm3,Artemis III candidate - Nobile Rim 1 (south polar),persistence,365,365,0.0001402238,0.0001132075,0.0001640743,,,
+CRaTER,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),prototype,352,352,0.2315808,0.1779742,0.306714,-0.003002444,-0.004787682,-0.00157472
+CRaTER,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),replica,352,352,0.1561078,0.03154292,0.2675184,-0.07847544,-0.1604879,-0.03801692
+CRaTER,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),persistence,352,352,0.2345832,0.181458,0.3087654,,,
+CRaTER,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),crater_today,352,352,0.1660818,0.003492989,0.2896714,-0.06850143,-0.1912472,-0.01303349
+Diviner,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),prototype,0,0,,,,,,
+Diviner,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),replica,0,0,,,,,,
+Diviner,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),persistence,0,0,,,,,,
+Diviner,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),diviner_mean_2009_2015,0,0,,,,,,

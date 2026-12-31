@@ -1,6 +1,6 @@
 # Appendix I: Rerun order
 
-Follow the steps in order. Run every command from the `00_Appendices` folder. The commands are for a Linux or macOS shell. They were tested with Python 3.12 and the package versions in `requirements.txt`. No graphics card is needed, and TensorFlow warnings about missing drivers can be ignored.
+Follow the steps in order. Run every command from the `00_Appendices` folder. The commands are for a Linux or macOS shell. They were tested with Python 3.12 and the package versions in `requirements.txt`. Step 6 was tested with Node.js 24. No graphics card is needed, and TensorFlow warnings about missing drivers can be ignored.
 
 The bundled files are enough for every step. Reruns write only to `rerun/` folders and never change the published files.
 
@@ -48,15 +48,28 @@ python 06_F_ablation_and_mission/run_ablation.py
 python 06_F_ablation_and_mission/run_mission_simulation.py
 ```
 
-## Step 6. Compare your results with the published ones
+## Step 6. Run the prototype study
+
+This step also needs [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+python 10_J_prototype/make_data.py
+node 10_J_prototype/train.mjs
+node 10_J_prototype/forecast.mjs --rerun
+python 10_J_prototype/score_prototype.py --rerun
+```
+
+The last line must start with `PASS`.
+
+## Step 7. Compare your results with the published ones
 
 ```bash
 python 07_G_checks/verify_paper_metrics.py --compare
 ```
 
-This finds every file made in steps 4 and 5, compares each number with the published copy, and allows a difference of 0.1%. Each file has its own line, and the last line must start with `PASS`. If a line starts with `FAIL`, it names the file that differs.
+This finds every file made in steps 4, 5 and 6, compares each number with the published copy, and allows a difference of 0.1%. Each file has its own line, and the last line must start with `PASS`. If a line starts with `FAIL`, it names the file that differs.
 
-## Step 7. Draw the figures
+## Step 8. Draw the figures
 
 ```bash
 python 08_H_figures/plot_results.py
@@ -72,12 +85,13 @@ Times were measured on a 4 core Linux computer without a graphics card. They var
 |---|---|---|---|
 | 2 | Nothing | Three lines that start with `PASS` | 15 s in total |
 | 3 | `04_D_data/rerun/lipas_study_table.csv.xz`, 252,192 rows | Last line starts with `PASS` | 35 s |
-| 4, Window A | `05_E_lipas_model/rerun/windowA_*`, 5 files | Step 6 | 35 s |
-| 4, Window B | `05_E_lipas_model/rerun/windowB_*`, 5 files | Step 6 | 10 s |
-| 5, ablation | `06_F_ablation_and_mission/rerun/ablation/`, 2 files, 22 setups | Step 6 | 75 s |
-| 5, mission | `06_F_ablation_and_mission/rerun/mission/`, 6 files | Step 6 | 50 s |
-| 6 | Nothing | Last line starts with `PASS` | 5 s |
-| 7 | `08_H_figures/rerun/`, 14 images | By eye | 10 s |
+| 4, Window A | `05_E_lipas_model/rerun/windowA_*`, 5 files | Step 7 | 35 s |
+| 4, Window B | `05_E_lipas_model/rerun/windowB_*`, 5 files | Step 7 | 10 s |
+| 5, ablation | `06_F_ablation_and_mission/rerun/ablation/`, 2 files, 22 setups | Step 7 | 75 s |
+| 5, mission | `06_F_ablation_and_mission/rerun/mission/`, 6 files | Step 7 | 50 s |
+| 6 | `10_J_prototype/rerun/`, 9 files | Last line starts with `PASS`, then step 7 | 60 s |
+| 7 | Nothing | Last line starts with `PASS` | 10 s |
+| 8 | `08_H_figures/rerun/`, 16 images | By eye | 15 s |
 
 Runs are deterministic, so a second run gives the same numbers.
 

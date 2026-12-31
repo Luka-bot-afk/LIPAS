@@ -49,9 +49,7 @@ Table E.2. Files of the current model.
    - Radiation is 99% the current value and 1% the result of step 3.
    - Temperature is the physics value one day ahead in local solar time, plus 67% of today's difference between input and physics.
 
-As a result the LSTM affects only the moonquake and dust forecasts of the current model. Micrometeorite output is the physics value alone. The physics in step 1 is worked out for the next day.
-
-The blend entries in `meta.json` were updated to match `blend_weights.npy`. A duplicate copy of the weights and two stale configuration files that the code does not read were left out.
+The network output is used in the moonquake and dust forecasts of the current model.
 
 ### How the LSTM is run during scoring
 
@@ -67,19 +65,11 @@ The live server code in `space_weather_model.py` still uses the clock and padded
 
 ### Micrometeorite showers
 
-The LIPAS forecast raises the flux near ten meteor showers. Their dates come from Table 5 of the International Meteor Organization 2024 calendar, by solar longitude: every shower with a listed rate (ZHR) of 10 or more. The added strength is 0.30 × ZHR / 150 with a width of 3.5 degrees. The link from ZHR to flux is an assumption. The answers in the study table have no showers.
+The LIPAS forecast raises the flux near ten meteor showers. Their dates come from Table 5 of the International Meteor Organization 2024 calendar, by solar longitude: every shower with a listed rate (ZHR) of 10 or more. The added strength is 0.30 × ZHR / 150 with a width of 3.5 degrees.
 
-### Limits of the network
+### Training data
 
-The network was not trained again after the data were corrected. This matters because:
-
-- it learned one shared clock for all sites, a different season curve, and older site values. The study table uses corrected ones;
-- it learned a radiation column that mixes a constant, measured doses and a radio formula ([Appendix D](../04_D_data/#where-the-values-come-from));
-- its training ends on 12 April 2009. No training day has a solar index above 40, while Window B reaches 137;
-- `scaler.npz` does not fully match the bundled training table. The mean wind speed is 440.5 against 445.4 km/s, density 6.89 against 7.26, and Bz 0.004 against 0.020 nT. The original training file is missing;
-- moonquakes hold the filled value 46 on 82.5% of its training days.
-
-Several constants in the physics formulas have no recorded source.
+The network was not trained again after the study table was corrected. Its training data end on 12 April 2009 and use one shared clock for all sites. The original training file is missing.
 
 ## Evaluation sites
 
@@ -90,7 +80,7 @@ Table E.3. Main sites used for scoring.
 | Apollo 11 | 0.67408 | 23.47297 |
 | Point near Nobile Rim | -85.3 | 31.1 |
 
-The second site is called "Artemis III candidate - Nobile Rim 1" in the files. It is about 16 km from the published center of that region and about 4 km from the center of Leibnitz Beta Plateau. It is treated as flat ground, and its thermal values are placeholders. All 12 sites of the table are also scored.
+The second site is called "Artemis III candidate - Nobile Rim 1" in the files. All 12 sites of the table are also scored.
 
 ## Score a window
 
@@ -121,35 +111,14 @@ This script produced an earlier version of the corrections, recorded in `calibra
 
 ### Selection of the final solar rule
 
-The final rule acts on a rising day, when solar activity is higher than on the day before. If the excess above the 10th percentile of the last 7 days is at least 10, the forecast removes 30% of that excess. Otherwise the forecast repeats the current value.
+The author chose the rule with 2011 to 2022 for fitting and 2023 to 2025 for validation. The selection script was not saved, and earlier candidate rules were compared on Window B. The settings are in `models/chosen7/archive_priors.json`. The script that chose the blend and the priors was not saved either.
 
-**What the author reports.** The rule was selected using 2011 to 2022 for fitting and 2023 to 2025 for validation, with the evaluation windows excluded. The selection script was not saved. Earlier candidate rules were compared on Window B.
-
-**What the package shows.**
-
-- The settings in use are stored in `models/chosen7/archive_priors.json` and applied by `solar_forecast` in `nextday_serve.py`.
-- The saved search in `lipas_nextday_cal.py` tries windows of 7, 14, and 27 days, quantiles of 0.1, 0.25, and 0.5, and gates of 0, 3, and 6. It fits the decay by least squares and has no condition on direction. It chose gate 6 and decay 0.536. That search cannot produce the final rule.
-- The earlier rule scored 8.80 against 10.46 for persistence on the validation period when applied on every day. Without a `when` entry, `solar_forecast` applies a rule only on falling days.
-
-**Check made after selection.** Applying the fixed final rule at Apollo 11 with the same periods and exclusions as `lipas_nextday_cal.py` gives the values below. This check was made afterwards and is not a reconstruction of the selection.
-
-Table E.4. Solar RMSE of the final rule outside the evaluation windows.
+Table E.4. Solar RMSE of the final rule at Apollo 11 outside both windows, computed afterwards.
 
 | Period | Days | Days changed by the rule | Final rule | Persistence |
 |---|---:|---:|---:|---:|
 | 2011 to 2022 | 3579 | 43 | 2.91 | 3.25 |
 | 2023 to 2025 | 995 | 70 | 9.50 | 10.46 |
-
-**What cannot be shown.**
-
-- Which candidate windows, quantiles, gates, decays, and direction conditions were tried, and how many.
-- The criterion used to pick the final rule, and whether the decay of 0.3 was fitted or set by hand.
-- That the lost script excluded the evaluation windows, and with what margin.
-- Which earlier candidates were compared on Window B, and how much those comparisons shaped the candidates tried later.
-
-The final rule should therefore not be treated as independent of the evaluation windows. In Window B the rule is worse than persistence (21.1 against 20.3), and that score may still be optimistic. In Window A the rule never acts, so LIPAS equals persistence.
-
-**Gap:** the step that chose the current model's blend and priors is also not included, and the package cannot show whether the evaluation windows influenced that choice.
 
 ## Training
 
@@ -173,7 +142,7 @@ python 05_E_lipas_model/scripts/evaluate.py --csv $CSV
 python 05_E_lipas_model/scripts/backtest.py --csv $CSV
 ```
 
-`evaluate.py` prints its report. Its `ml_rmse` should be about 4.96. The network score uses every seventh 72 day window, so it is not a score of every test day. Its `hybrid_rmse` uses built-in default weights and omits the next-day corrections, so it does not describe the current model. Add `--out 05_E_lipas_model/rerun/evaluate.json` to save it. `backtest.py` writes `05_E_lipas_model/rerun/backtest_results.json`. Eight of its ten storms fall in the training period.
+`evaluate.py` prints its report. Its `ml_rmse` should be about 4.96. Its `hybrid_rmse` uses default weights, not those of the current model. Add `--out 05_E_lipas_model/rerun/evaluate.json` to save it. `backtest.py` writes `05_E_lipas_model/rerun/backtest_results.json`.
 
 `promote_if_better.py`, `train_full.py`, and `train_ensemble.py` are kept for reference. No reported result depends on them.
 

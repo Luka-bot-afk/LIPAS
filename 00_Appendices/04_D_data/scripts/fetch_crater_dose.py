@@ -16,10 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / 'rerun/raw/crater'
 OUT = ROOT / 'rerun/measurements'
 BASE = 'https://pds-ppi.igpp.ucla.edu/data/LRO-L-CRAT-3_4-DDR-PROCESSED-V1.0/DATA'
-SPANS = {'A': ('2019-01-01', '2021-01-01'), 'B': ('2024-05-01', '2024-05-29')}
+SPANS = {'A': ('2019-01-01', '2021-01-01'), 'B': ('2024-05-01', '2024-05-29'), '2025': ('2025-01-01', '2026-01-01')}
 # Measured step of 13.6 microrad (Mazur et al. 2011, Table 1) against the 20 microrad used in the archive.
 STEP_CORRECTION = 13.6 / 20.0
-# The total sometimes jumps up or down by one full 16 bit counter, 65536 steps of 20 microrad.
+# The total sometimes drops by one full 16 bit counter, 65536 steps of 20 microrad, and jumps back up later.
+# A large rise without an earlier drop is a real storm and is kept.
 ROLLOVER = 65536 * 20e-6
 # Dose equivalent per dose in silicon at the surface, 57.1 microSv/h over 13.2 microGy/h (Zhang et al. 2020).
 SV_PER_GY = 57.1 / 13.2
@@ -62,7 +63,7 @@ def first_record(day):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--window-label', choices=['A', 'B'], nargs='*', default=['A', 'B'])
+    ap.add_argument('--window-label', choices=list(SPANS), nargs='*', default=list(SPANS))
     args = ap.parse_args()
     height = pd.read_csv(OUT / 'lro_daily_height.csv').set_index('date')
     rows = []
@@ -70,6 +71,7 @@ def main():
         days = pd.date_range(SPANS[w][0], pd.Timestamp(SPANS[w][1]) + pd.Timedelta(days=1))
         with ThreadPoolExecutor(4) as ex:
             list(ex.map(fetch, days))
+        dropped = False
         for d in days[:-1]:
             a, b = first_record(d), first_record(d + pd.Timedelta(days=1))
             raw, note = np.nan, ''
@@ -79,10 +81,10 @@ def main():
                 note = 'gap in the record'
             else:
                 rise = b[1] - a[1]
-                if rise > ROLLOVER:
-                    rise, note = rise - ROLLOVER, 'one rollover removed'
+                if rise > ROLLOVER and dropped:
+                    rise, note, dropped = rise - ROLLOVER, 'one rollover removed', False
                 elif -ROLLOVER < rise <= 0:
-                    rise, note = rise + ROLLOVER, 'one rollover added'
+                    rise, note, dropped = rise + ROLLOVER, 'one rollover added', True
                 raw = rise / ((b[0] - a[0]).total_seconds() / 86400.0)
                 if raw <= 0:
                     raw, note = np.nan, 'counter reset'

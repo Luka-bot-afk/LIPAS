@@ -6,6 +6,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
@@ -130,6 +131,55 @@ def plot_mission(folder, out, dpi):
     save(fig, axes, 'Scripted spacewalk at Apollo 11, start day 13 January 2019', out / 'mission_timeline.png', dpi)
 
 
+# What each LIPAS forecast is made of: the blend weights, and then the next day rules.
+def plot_mix(out, dpi):
+    network = np.load(APP / '05_E_lipas_model/models/chosen7/blend_weights.npy') * 100
+    # The next day rules replace the blend for solar activity and temperature and keep 1% of it for radiation.
+    parts = {'Solar activity': (100, 0, 0), 'Radiation': (99, 0, 1), 'Temperature': (0, 0, 100),
+             'Moonquakes': (0, network[3], 100 - network[3]), 'Micrometeorites': (0, network[4], 100 - network[4]),
+             'Dust': (0, network[5], 100 - network[5])}
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    left = np.zeros(len(parts))
+    for i, (label, color) in enumerate((("Today's value", '#8a8a8a'), ('Neural network', '#2e8b57'), ('Formulas', '#d9531e'))):
+        width = np.array([v[i] for v in parts.values()], dtype=float)
+        ax.barh(range(len(parts)), width, left=left, color=color, label=label)
+        left += width
+    ax.set_yticks(range(len(parts)), parts)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.set_xlabel('Share of the forecast (%)')
+    save(fig, [ax], 'What each LIPAS forecast is made of', out / 'lipas_mix.png', dpi)
+
+
+def plot_prototype(out, dpi):
+    folder = APP / '10_J_prototype/results'
+    d, p = pd.read_csv(folder / 'scored_rows_2025.csv', parse_dates=['target_date']), pd.read_csv(folder / 'scored_passes_2025.csv')
+    d = d[d.site == SITES[0][0]]
+    names = {'solar_activity': 'Solar activity (index)', 'radiation_mSv': 'Radiation (table value)', 'temperature_C': 'Temperature (°C)',
+             'moonquakes_per_day': 'Moonquakes (per day)', 'meteor_flux_1e15': 'Micrometeorites', 'dust_g_cm3': 'Dust'}
+    lines = [('replica', 'Replica', '#d9531e', '-', 1.0), ('persistence', "Persistence (today's value)", '#8a8a8a', '-', 1.6), ('prototype', 'Prototype', '#1f5fd6', '--', 1.2)]
+    fig, axes = plt.subplots(4, 2, figsize=(11, 11))
+    for ax, (h, name) in zip(axes.flat, names.items()):
+        ax.plot(d.target_date, d[f'truth_{h}'], color='black', lw=2.2, label='Answer')
+        for key, label, color, style, width in lines:
+            ax.plot(d.target_date, d[f'{key}_{h}'], color=color, ls=style, lw=width, label=label)
+        ax.set_ylabel(name)
+        dates(ax)
+    a, b = axes[3]
+    a.plot(d.target_date, d.truth_crater, color='black', lw=2.2)
+    for key, _, color, style, width in lines:
+        a.plot(d.target_date, d[f'{key}_radiation_mSv'], color=color, ls=style, lw=width)
+    a.set_ylabel('CRaTER dose (mSv/h)')
+    dates(a)
+    p = p.sort_values('local_time_h')
+    b.plot(p.local_time_h, p.truth_diviner, 'o', color='black', ms=6)
+    for (key, _, color, _, _), mark in zip(lines, 'sD^'):
+        b.plot(p.local_time_h, p[key], mark, color=color, ms=4)
+    b.set_ylabel('Diviner passes (°C)')
+    b.set_xlabel('Local time (hours)')
+    save(fig, list(axes.flat), 'Prototype study at Apollo 11, 2025', out / 'prototype_2025.png', dpi)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--rows-dir', default=str(APP / '01_A_data_tables'), help='folder with the window files (default: Appendix A)')
@@ -143,6 +193,8 @@ def main():
         plot_window(w, Path(args.rows_dir), out, args.dpi)
     plot_diviner(Path(args.rows_dir), out, args.dpi)
     plot_mission(Path(args.mission_dir), out, args.dpi)
+    plot_mix(out, args.dpi)
+    plot_prototype(out, args.dpi)
 
 
 if __name__ == '__main__':

@@ -139,8 +139,13 @@ def mission_tables():
 
 def appendix_a():
     tables = {f'Window {w}, {kind}': f(w) for w in 'AB' for kind, f in
-            (('scores', score_table), ('ranges', range_table), ('references', reference_table), ('sites', site_table))}
-    return {**tables, 'Diviner by day and night': day_night_table()}
+            (('scores', score_table), ('ranges', range_table), ('sites', site_table))}
+    return tables
+
+
+# Printed here only. These tables are not repeated in the README files.
+def extra_tables():
+    return {**{f'Window {w}, references': reference_table(w) for w in 'AB'}, 'Diviner by day and night': day_night_table()}
 
 
 def appendix_f():
@@ -148,7 +153,20 @@ def appendix_f():
     return {'Mission, example day': one, 'Mission, all start days': many, 'Ablation, single inputs': ablation_table()}
 
 
+# The prototype study. The Diviner mean is the mean of 2009 to 2015 at the same local hour.
+def appendix_j():
+    s = pd.read_csv(APP / '10_J_prototype/results/scores_2025.csv')
+    s = s[s.sites == 'main sites']
+    names = ('prototype', 'replica', 'persistence')
+    out = ['| Hazard and answer | Rows | Prototype | Replica | Persistence | Prototype range | Range of prototype minus persistence |', '|---|---:|---:|---:|---:|---|---|']
+    for answer, hazard in s[['answer', 'hazard']].drop_duplicates().itertuples(index=False):
+        g = s[(s.answer == answer) & (s.hazard == hazard)].set_index('forecast')
+        x, title = g.loc['prototype'], NAMES.get((answer, hazard), 'Radiation, CRaTER dose')
+        out.append(f'| {title} | {x['rows']} | ' + ' | '.join(num(g.rmse[n]) for n in names) + f' | {span(x.rmse_low, x.rmse_high)} | {span(x.minus_low, x.minus_high)} |')
+    return {'Prototype scores': out}
+
+
 if __name__ == '__main__':
-    for title, lines in {**appendix_a(), **appendix_f()}.items():
+    for title, lines in {**appendix_a(), **appendix_f(), **appendix_j(), **extra_tables()}.items():
         print(f'\n{title}\n')
         print('\n'.join(lines))

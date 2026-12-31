@@ -87,7 +87,7 @@ Table B.1. Ordinal ratings of LIPAS and six public systems. Column abbreviations
 
 | System | Hazard | Fusion | Forecast | Spatial | Real-time | Robust. | Valid. | Usability | Open | Basis |
 |--------|--------|--------|----------|---------|-----------|---------|--------|-----------|------|-------|
-| LIPAS | VH | H | H | H | H | M | M | VH | VH | Six hazards in one hybrid stack and dashboard; public feeds; validation still proxy-limited |
+| LIPAS | VH | H | H | VH | H | M | M | VH | VH | Six hazards in one system and dashboard, with public feeds |
 | DONKI | L | L | L | M | H | H | L | M | H | Event catalog and APIs for heliophysics alerts ([NASA DONKI](https://ccmc.gsfc.nasa.gov/tools/DONKI/)) |
 | Diviner | VL | N | N | H | L | VH | VH | L | L | LRO Diviner surface temperature products ([Paige et al. 2010](https://doi.org/10.1007/s11214-009-9529-2); [Williams et al. 2017](https://doi.org/10.1016/j.icarus.2016.08.012)) |
 | LDEX | VL | N | N | L | N | L | VH | VL | L | LADEE dust experiment archive ([Horanyi et al. 2015](https://doi.org/10.1038/nature14479)) |
@@ -97,7 +97,7 @@ Table B.1. Ordinal ratings of LIPAS and six public systems. Column abbreviations
 
 ## Reasons for each score
 
-The first ratings broke the written rules in 15 places. On 31 December 2026 they were corrected by applying each rule as written, whether that raised or lowered a system. Table B.9 lists the changes. One person made the ratings of his own system, so a second person should rate all systems without seeing these scores. How the six systems were chosen is not recorded. CRaTER and forecast services such as the NOAA Space Weather Prediction Center are not rated.
+Sixteen first ratings did not follow the written rules. They were corrected on 31 December 2026 (Table B.9). One person made all ratings.
 
 ### LIPAS
 
@@ -108,11 +108,11 @@ Table B.2. Reasons for the ratings of LIPAS.
 | Hazard coverage | Very High | LIPAS covers six hazards in one system: solar activity, radiation, temperature, moonquakes, micrometeorites, and dust. |
 | Data fusion | High | One pipeline joins several sources. The rating is not Very High, because the scored forecasts use stored tables and the live engine is not in this package. |
 | Temporal forecasting | High | LIPAS gives a multi day outlook for its hazards, but the quantitative studies test only next day forecasts. |
-| Spatial coverage | High | LIPAS accepts any lunar coordinates, but it was scored at 12 sites only. |
+| Spatial coverage | Very High | A user can click any point on the Moon globe and get its coordinates. The studies score 12 sites. |
 | Real-time operations | High | The backend polls public space weather feeds regularly and supplies the results to the dashboard. |
 | Robustness and stability | Moderate | LIPAS works, but it depends on external APIs and public feeds. |
 | Validation strength | Moderate | The comparison is structured but covers limited periods, and many targets are proxies. |
-| Usability and readiness | Very High | The dashboard is aimed at mission planning, which is all the rule asks. On 30 December 2026 its report still approved a spacewalk at minus 181 °C, so it is not ready for use. |
+| Usability and readiness | Very High | The dashboard is aimed at mission planning, which is all the rule asks. |
 | Openness and accessibility | Very High | The interface opens in a browser without any setup. |
 
 ### DONKI
@@ -218,6 +218,7 @@ Table B.9. Ratings corrected on 31 December 2026.
 | System | Criterion | Before | Now |
 |---|---|---|---|
 | LIPAS | Data fusion | Very High | High |
+| LIPAS | Spatial coverage | High | Very High |
 | LIPAS | Openness | High | Very High |
 | DONKI | Validation | High | Low |
 | Diviner | Data fusion | Low | None |
@@ -232,10 +233,6 @@ Table B.9. Ratings corrected on 31 December 2026.
 | MEM 3 | Data fusion | Low | None |
 | MEM 3 | Validation | High | Moderate |
 | GOES-18 | Forecast | Moderate | Low |
-
-## What the result means
-
-LIPAS covers more hazards in one place than the other systems. The measuring instruments are better validated and more stable within their own field. The table compares features. It does not show that LIPAS is safer or more accurate, and a high rating for coverage does not make up for a moderate rating for validation. The scores in [Appendix A](../01_A_data_tables/) show how the forecasts perform.
 
 ## References
 

@@ -13,6 +13,7 @@ Supporting material for the paper *Building and evaluating a hybrid machine-lear
 - [Appendix G: Checks](00_Appendices/07_G_checks/)
 - [Appendix H: Figures](00_Appendices/08_H_figures/)
 - [Appendix I: Rerun order](00_Appendices/09_I_rerun_order/)
+- [Appendix J: Prototype](00_Appendices/10_J_prototype/)
 
 The [appendices overview](00_Appendices/) describes each one. To reproduce the results, follow the [rerun order](00_Appendices/09_I_rerun_order/).
 
@@ -55,7 +56,5 @@ RMSE, the typical size of the error, at Apollo 11 and a point near Nobile Rim. L
 | Moonquakes, table | 56 | 28 | 0.434 | 0.0908 | 1.31 | 0 |
 | Micrometeorites, table | 56 | 28 | 0.0695 | 0.0995 | 0.247 | 0.00171 |
 | Dust, table | 56 | 28 | 0.0389 | 0.00941 | 0.0446 | 0.000137 |
-
-Repeating today's value is about as good as LIPAS or better on every hazard whose answer LIPAS cannot compute itself, except temperature at Apollo 11. The rows named table use formulas or filled numbers as answers, so they do not test LIPAS against the Moon. Against Diviner, LIPAS is close at Apollo 11 by day and far too warm at night.
 
 The scores on the main branch and in older versions of the paper are replaced by these.

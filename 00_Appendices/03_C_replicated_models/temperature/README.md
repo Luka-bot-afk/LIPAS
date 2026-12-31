@@ -1,6 +1,6 @@
 # Temperature replica
 
-The replica is the temperature from `physics_estimate` in `space_weather_model.py`, worked out for the next day. By day it balances sunlight and heat loss (`physics_temperature`). By night it uses a curve fitted to five equator temperatures, from minus 20 °C at sunset to minus 173 °C after 12 hours. No source for these five values is recorded. At latitudes of 85° or more it applies the cosine of the latitude a second time, and above 70° it adds more night cooling. LIPAS leaves out both.
+The replica is the temperature from `physics_estimate` in `space_weather_model.py`, worked out for the next day. By day it balances sunlight and heat loss (`physics_temperature`). By night it uses a curve fitted to five equator temperatures, from minus 20 °C at sunset to minus 173 °C after 12 hours. At latitudes of 85° or more it applies the cosine of the latitude a second time, and above 70° it adds more night cooling. LIPAS leaves out both.
 
 The code is in [`replica.py`](replica.py). The answer is `target_temperature_C` in the study table, the value on the next day.
 

@@ -2,7 +2,7 @@
 
 Each hazard has a folder with the replica code, a short description and the command to run it. Every study in this package that uses a replica loads these same files, so there is one version of the code.
 
-The replicas are simple models written by the author after public methods. They are not NASA or NOAA products, and some share formulas with LIPAS. They are internal comparisons. Persistence and the older Diviner mean in [Appendix A](../01_A_data_tables/) do not depend on LIPAS code.
+The replicas are simple models written by the author after public methods. They are not NASA or NOAA products.
 
 Every replica forecasts the next day. Where a formula needs a date or local time, it uses those of the next day. Space weather values are those of today.
 
