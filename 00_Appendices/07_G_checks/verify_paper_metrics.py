@@ -1,9 +1,12 @@
+"""Check the stored results against their sources.
+
+PASS means that the stored files agree with each other and with the rules in the text. It does not mean
+that LIPAS forecasts are correct or useful. The scores themselves show that.
+"""
 import argparse
 import hashlib
 import json
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -11,45 +14,24 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(APP / '05_E_lipas_model'))
+sys.path[:0] = [str(HERE), str(APP / '05_E_lipas_model'), str(APP / '04_D_data/scripts')]
 
 from audit_split_leakage import audit, load_split
+from build_study_table import STUDY, shared_clock, table_dust, table_flux, table_temperature
+from lunar_sites import get_site_by_name
+from scoring import BLOCK_DAYS, rmse, score
 
 TABLES = APP / '01_A_data_tables'
 MODEL = APP / '05_E_lipas_model/models/chosen7'
-EVAL = APP / '04_D_data/data/ingested_extended/extended_training_window_B_ready_eval.csv.xz'
+MEASURED = APP / '04_D_data/data/measurements'
 STUDIES = APP / '06_F_ablation_and_mission'
-# Expected fingerprint and settings of the published model.
 WEIGHTS_MD5 = '604c3f20b679fa98bfc5e975decddc9c'
 BLEND = [1.0, 0.0, 0.0, 0.7, 0.0, 0.2]
-PRIORS = {
-    'enabled': True,
-    'rad_gcr_prior': {'enabled': True, 'scale': 1.45, 'add_mSv': 0.015},
-    'dust_ldex_prior': {'enabled': False},
-    'false_alarm_guard': {'enabled': True, 'levels': ['quiet', 'unsettled', 'flare_rise'], 'quiet_rad_cap': 0.15},
-    'nextday_serve': {
-        'enabled': True,
-        'solar': {'window': 7, 'quantile': 0.1, 'gate': 10.0, 'decay': 0.3, 'when': 'rising'},
-        'radiation': {'persist_weight': 0.99},
-        'temperature': {'bias_carry': 0.67},
-    },
-}
-CHANNELS = ['solar_activity', 'radiation_mSv', 'temperature_C', 'moonquakes_per_day', 'meteor_flux_1e15', 'dust_g_cm3']
-# Official RMSE as (LIPAS, replica, persistence), in channel order.
-WINDOWS = {
-    'A': ('2019-01-01', '2020-12-31', 1462, [
-        ('0.363', '0.748', '0.363'), ('0.00080', '0.0488', '0.00076'), ('1.01', '53.08', '30.45'),
-        ('0.433', '1.286', '0'), ('0', '0.231', '0.221'), ('0.041', '0.047', '0.000140')]),
-    'B': ('2024-05-01', '2024-05-28', 56, [
-        ('21.07', '29.90', '20.29'), ('0.0011', '0.115', '0'), ('0.85', '51.87', '29.60'),
-        ('0.412', '1.253', '0'), ('0', '0.363', '0.155'), ('0.0368', '0.0437', '0.000138')]),
-}
-MISSION = {
-    'lipas_first_caution_t_min': 55, 'lipas_first_nogo_t_min': 95,
-    'nasa_goes_first_caution_t_min': 80, 'nasa_goes_first_nogo_t_min': 105,
-    'nasa_combined_first_caution_t_min': 55, 'nasa_combined_first_nogo_t_min': 70,
-}
+PRIORS_MD5 = '235160a96a981f7068429ee27dfae019'
+WINDOWS = {'A': ('2019-01-01', '2020-12-31', 731), 'B': ('2024-05-01', '2024-05-28', 28)}
+HAZARDS = ['solar_activity', 'radiation_mSv', 'temperature_C', 'moonquakes_per_day', 'meteor_flux_1e15', 'dust_g_cm3']
+SITES = ['Apollo 11 (Mare Tranquillitatis)', 'Artemis III candidate - Nobile Rim 1 (south polar)']
+FORECASTS = ('lipas', 'network', 'replica', 'persistence')
 failures = []
 
 
@@ -59,122 +41,158 @@ def check(name, ok, detail=''):
         failures.append(name)
 
 
-# True when the value rounds to the published figure.
-def matches(value, official):
-    if official == '0':
-        return abs(value) < 1e-9
-    half = 0.5 * 10 ** -len(official.split('.')[1])
-    return abs(value - float(official)) <= half + 1e-12
-
-
-def rmse(a, b):
-    return float(np.sqrt(np.mean((np.asarray(a, float) - np.asarray(b, float)) ** 2)))
-
-
 def check_model():
-    check('model weights md5', hashlib.md5((MODEL / 'model.keras').read_bytes()).hexdigest() == WEIGHTS_MD5)
-    check('current model blend weights', np.allclose(np.load(MODEL / 'blend_weights.npy'), BLEND))
-    check('current model priors', json.loads((MODEL / 'archive_priors.json').read_text()) == PRIORS)
+    check('model weights are the published ones', hashlib.md5((MODEL / 'model.keras').read_bytes()).hexdigest() == WEIGHTS_MD5)
+    check('blend weights are the published ones', np.allclose(np.load(MODEL / 'blend_weights.npy'), BLEND))
+    check('next day settings are the published ones', hashlib.md5((MODEL / 'archive_priors.json').read_bytes()).hexdigest() == PRIORS_MD5)
 
 
-def check_window(w, ev, table):
-    start, end, n, official = WINDOWS[w]
+def check_study_table(t):
+    t = t.sort_values(['site', 'date']).reset_index(drop=True)
+    g = t.groupby('site')
+    check('study table has 12 sites and no missing day', t.site.nunique() == 12 and g.date.diff().dropna().eq(pd.Timedelta(days=1)).all())
+    for h in HAZARDS:
+        check(f'target of {h} is the value on the next day', np.allclose(t[f'target_{h}'], g[h].shift(-1), equal_nan=True))
+    flux = table_flux(t.date)
+    check('table temperature, flux and dust follow their formulas', np.allclose(t.temperature_C, table_temperature(t.lat, t.local_solar_time), atol=1e-4)
+          and np.allclose(t.meteor_flux_1e15, flux, atol=2e-6) and np.allclose(t.dust_g_cm3, table_dust(flux), atol=2e-6))
+    sites = {s: get_site_by_name(s) for s in t.site.unique()}
+    check('site constants equal lunar_sites.py', all(
+        np.allclose(t[c], t.site.map(lambda s: getattr(sites[s], c))) for c in ('regolith_depth', 'thermal_inertia')))
+    check('site clock is the shared clock plus longitude', np.allclose(t.local_solar_time, (shared_clock(t.date) + t.lon / 15) % 24, atol=2e-6))
+    sun = pd.read_csv(MEASURED / 'sun_position_horizons.csv.xz', parse_dates=['date']).set_index('date').sun_longitude_deg
+    real = 12 + (t.lon - t.date.map(sun)) / 15
+    gap = (t.local_solar_time - real + 12) % 24 - 12
+    # The table clock stands for a time near the middle of the day. Horizons is at 00:00 UT.
+    check('site clock is within 1 hour of JPL Horizons', gap.abs().max() < 1.0, f'largest gap {gap.abs().max():.2f} h')
+
+
+def check_window(w, table):
+    start, end, n_days = WINDOWS[w]
+    all_rows = pd.read_csv(TABLES / f'window{w}_rows_12_sites.csv.xz')
     rows = pd.read_csv(TABLES / f'window{w}_rows.csv')
-    scores = json.loads((TABLES / f'window{w}_scores.json').read_text())
-    check(f'{w} rows and dates', len(rows) == n and scores['n'] == n and rows.date.min() == start and rows.date.max() == end
-          and scores['window'] == {'start': start, 'end': end, 'label': w})
-    # Both sites come straight from the evaluation table.
-    from scripts.run_14day_flagship_study import SITES, build_site_rows
-    src = pd.concat([build_site_rows(ev, s, pd.Timestamp(start), pd.Timestamp(end)) for s in SITES], ignore_index=True)
-    src['date'] = src['date'].dt.strftime('%Y-%m-%d')
-    check(f'{w} sites', set(rows['site']) == set(SITES) and len(SITES) == 2)
-    targets = [f'target_{c}' for c in CHANNELS]
-    src = rows[['site', 'date']].merge(src[['site', 'date'] + CHANNELS + targets], on=['site', 'date'], how='left', validate='one_to_one')
-    check(f'{w} persistence inputs found', len(src) == n and not src[CHANNELS].isna().any().any())
-    # The same target rule in both windows: the next day value in the table. Micrometeorites use the physics curve.
-    check(f'{w} targets equal the table', all(
-        np.allclose(rows[f'truth_{c}'], src[f'target_{c}']) for c in CHANNELS if c != 'meteor_flux_1e15'))
-    for ch, off in zip(CHANNELS, official):
-        truth = rows[f'truth_{ch}']
-        vals = (rmse(rows[f'hybrid_{ch}'], truth), rmse(rows[f'flagship_{ch}'], truth), rmse(rows[f'persist_{ch}'], truth))
-        rec = scores['rmse'][ch]
-        t = table[(table.window == w) & (table.channel == ch)].iloc[0]
-        good = np.allclose(rows[f'persist_{ch}'], src[ch]) and all(matches(v, o)
-                   and matches(rec[k], o) and t[c] == o
-                   for v, o, k, c in zip(vals, off, ('hybrid', 'flagship', 'persist'), ('lipas', 'replica', 'persistence')))
-        check(f'{w} {ch}', good, ' / '.join(f'{v:.6g}' for v in vals))
+    stored = pd.read_csv(TABLES / f'window{w}_scores.csv').set_index(['answer', 'hazard', 'sites', 'forecast'])
+    passes = pd.read_csv(TABLES / f'window{w}_diviner_passes.csv', parse_dates=['time_utc'])
+    check(f'{w} rows, dates and sites', len(rows) == 2 * n_days and len(all_rows) == 12 * n_days and set(rows.site) == set(SITES)
+          and rows.date.min() == start and rows.date.max() == end)
+    same = all_rows[all_rows.site.isin(SITES)].reset_index(drop=True)
+    check(f'{w} main site rows are part of the 12 site rows', np.allclose(same.select_dtypes('number'), rows.select_dtypes('number'), equal_nan=True))
+    check(f'{w} every forecast is for the next day', (pd.to_datetime(all_rows.target_date) - pd.to_datetime(all_rows.date)).eq(pd.Timedelta(days=1)).all())
+    t = table.assign(key=table.date.dt.strftime('%Y-%m-%d')).set_index(['site', 'key'])[HAZARDS]
+    today = t.loc[list(zip(all_rows.site, all_rows.date))].to_numpy()
+    later = t.loc[list(zip(all_rows.site, all_rows.target_date))].to_numpy()
+    check(f'{w} answers equal the table on the next day', np.allclose(all_rows[[f'truth_{h}' for h in HAZARDS]], later, rtol=1e-5))
+    check(f'{w} persistence equals the table on the current day', np.allclose(all_rows[[f'persistence_{h}' for h in HAZARDS]], today, rtol=1e-5))
+    dose = pd.read_csv(MEASURED / 'crater_daily_dose.csv').set_index('date').surface_mSv_h
+    check(f'{w} CRaTER answers equal the dose file', np.allclose(all_rows.truth_crater, all_rows.target_date.map(dose), rtol=1e-5, equal_nan=True))
+    p = pd.read_csv(MEASURED / 'diviner_passes.csv', parse_dates=['time_utc'])
+    p = p[(p.time_utc >= start) & (p.time_utc < pd.Timestamp(end) + pd.Timedelta(days=1))]
+    check(f'{w} Diviner answers equal the pass file', len(p) == len(passes) and np.allclose(p.temperature_C, passes.truth_diviner, rtol=1e-5))
 
-
-def rerun(w):
-    with tempfile.TemporaryDirectory() as d:
-        out = Path(d) / 'out.json'
-        subprocess.check_call([sys.executable, str(APP / '05_E_lipas_model/lipas_score_window.py'), '--window-label', w, '--out', str(out)])
-        res = json.loads(out.read_text())
-    compare(w, res)
-
-
-# Allow 0.1% for numerical differences between machines.
-def compare(w, res):
-    ref = json.loads((TABLES / f'window{w}_scores.json').read_text())
-    check(f'{w} rerun rows', res['n'] == ref['n'])
-    for ch in CHANNELS:
-        for k in ('hybrid', 'flagship', 'persist'):
-            a, b = res['rmse'][ch][k], ref['rmse'][ch][k]
-            check(f'{w} rerun {ch} {k}', abs(a - b) <= 1e-3 * max(abs(b), 1e-3) + 1e-9, f'{a:.6g}')
+    # RMSE of every stored score, and the ranges of the main sites, recomputed from the rows.
+    days = [str(d.date()) for d in pd.date_range(start, end)]
+    good, ranges = [], []
+    for (answer, hazard, sites, name), rec in stored.iterrows():
+        source = passes if answer == 'Diviner' else all_rows
+        sub = source if sites == 'all 12 sites' else source[source.site.isin(SITES)] if sites == 'main sites' else source[source.site == sites]
+        truth = sub.truth_diviner if answer == 'Diviner' else sub.truth_crater if answer.startswith('CRaTER') else sub[f'truth_{hazard}']
+        suffix = '' if answer == 'Diviner' else '_crater' if answer == 'CRaTER, CRaTER input' else f'_{hazard}'
+        good.append(np.isclose(rmse(sub[name + suffix], truth), rec.rmse, rtol=1e-3, atol=2e-7))
+        if sites == 'main sites' and answer != 'Diviner' and name == 'lipas':
+            new = score(truth, {'lipas': sub[f'lipas{suffix}'], 'persistence': sub[f'persistence{suffix}']}, sub.date, days, BLOCK_DAYS[w])[0]
+            keys = ['rmse_low', 'rmse_high', 'minus_low', 'minus_high']
+            ranges.append(np.allclose([new[k] for k in keys], rec[keys].astype(float), rtol=1e-3, atol=1e-5))
+    check(f'{w} stored RMSE equal the RMSE of the rows', all(good), f'{len(good)} scores')
+    check(f'{w} stored ranges equal the ranges of the rows', all(ranges), f'{len(ranges)} ranges')
 
 
 def check_studies():
-    events = json.loads((STUDIES / 'results/mission_sim/events.json').read_text())
-    check('stored mission timings', all(events[k] == v for k, v in MISSION.items()))
-    abl = json.loads((STUDIES / 'results/ablation_5_18/summary.json').read_text())
-    check('stored ablation window', abl['window'] == {'start': '2026-07-05', 'end': '2026-07-18'} and abl['n_site_days'] == 28)
-    check('studies used the current model', abl.get('model') == 'chosen7' and 'chosen7' in events['scenario']['model'])
-    check('stored ablation baselines', round(abl['baseline_solar_rmse'], 2) == 17.81 and round(abl['baseline_radiation_rmse'], 4) == 0.0629)
+    s = json.loads((STUDIES / 'results/ablation/summary.json').read_text())
+    a = pd.read_csv(STUDIES / 'results/ablation/ablation_all_setups.csv')
+    check('ablation period starts after training', s['window'] == {'start': '2009-06-01', 'end': '2012-12-31'} and s['site_days'] == 2620)
+    check('ablation has 22 setups and the published model', len(a) == 22 and s['model'] == 'chosen7')
+    check('ablation summary names the largest changes', all(
+        np.isclose(s[f'{k}_largest_rise_single'][f'{k}_change'], a[a.removed_inputs == 1][f'{k}_change'].max(), atol=1e-7)
+        and np.isclose(s[f'{k}_largest_fall_single'][f'{k}_change'], a[a.removed_inputs == 1][f'{k}_change'].min(), atol=1e-7) for k in ('solar', 'radiation')))
+    d = STUDIES / 'results/mission'
+    e, days = json.loads((d / 'events.json').read_text()), pd.read_csv(d / 'alerts_by_start_day.csv')
+    line = pd.read_csv(d / 'example_storm.csv')
+    check('mission timeline runs to T+457', line.t_min.iloc[-1] == 457 and len(line) == 93)
+    check('mission runs in daylight', line.local_solar_time.between(7, 10.5).all())
+    ok = True
+    for p in ('lipas', 'physics', 'goes', 'combined'):
+        first = {k: line.t_min[line[f'{p}_status'].isin(v)].min() for k, v in (('caution', ['caution', 'stop']), ('stop', ['stop']))}
+        ok &= all((e['example_storm'][p][k] is None and pd.isna(v)) or e['example_storm'][p][k] == v for k, v in first.items())
+        g = days[(days.script == 'storm') & (days.path == p)].stop.dropna()
+        ok &= len(g) == e['all_days_storm'][p]['stop']['days_with_alert']
+    check('mission alert times equal the timeline and the day list', bool(ok))
 
 
-
-# Check that the tables in Appendix A agree with their sources.
-def check_tables(report):
+def check_splits(report):
     splits = pd.read_csv(TABLES / 'train_val_test_splits.csv')
     check('stored data splits', len(splits) == 3 and all(
         report['splits'][s.split] == {'rows': s.rows, 'start': s.start, 'end': s.end} for s in splits.itertuples()))
-    times = pd.read_csv(TABLES / 'mission_alert_times.csv')
-    check('stored mission table', list(times[['first_caution_t_min', 'first_nogo_t_min']].to_numpy().ravel()) == list(MISSION.values()))
-    copies = {'mission_eva_timeline.csv': 'mission_sim/eva_timeline.csv',
-              'table_solar_ablation.csv': 'ablation_5_18/table_solar_ablation.csv',
-              'table_radiation_ablation.csv': 'ablation_5_18/table_radiation_ablation.csv'}
-    check('Appendix A copies match Appendix F', all(
-        (TABLES / a).read_bytes() == (STUDIES / 'results' / b).read_bytes() for a, b in copies.items()))
-    full = pd.read_csv(STUDIES / 'results/ablation_5_18/ablation_full_results.csv')
-    check('stored ablation configurations', len(full) == 22)
+
+
+# Every line of the result tables in the text is printed again from the stored files.
+def check_text():
+    from result_tables import appendix_a, appendix_f
+    for folder, tables in (('01_A_data_tables', appendix_a()), ('06_F_ablation_and_mission', appendix_f())):
+        text = (APP / folder / 'README.md').read_text().splitlines()
+        missing = [x for lines in tables.values() for x in lines if x not in text]
+        check(f'tables in {folder}/README.md equal the files', not missing, missing[0] if missing else '')
+
+
+def same_values(a, b):
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same_values(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same_values, a, b))
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return bool(np.isclose(a, b, rtol=1e-3, atol=2e-6, equal_nan=True))
+    return a == b
+
+
+# Compare each file made by a rerun with its stored copy. Numbers may differ by 0.1%.
+def compare_reruns():
+    pairs = [(APP / '05_E_lipas_model/rerun', TABLES), (STUDIES / 'rerun/ablation', STUDIES / 'results/ablation'),
+             (STUDIES / 'rerun/mission', STUDIES / 'results/mission'), (APP / '04_D_data/rerun/measurements', MEASURED)]
+    found = 0
+    for new, old in pairs:
+        for path in sorted(old.iterdir()):
+            twin = new / path.name
+            if not path.is_file() or not twin.exists():
+                continue
+            found += 1
+            if path.suffix == '.json':
+                ok = same_values(json.loads(path.read_text()), json.loads(twin.read_text()))
+            else:
+                a, b = pd.read_csv(path), pd.read_csv(twin)
+                ok = list(a.columns) == list(b.columns) and len(a) == len(b) and all(
+                    np.allclose(a[c], b[c], rtol=1e-3, atol=2e-6, equal_nan=True) if pd.api.types.is_numeric_dtype(a[c]) and pd.api.types.is_numeric_dtype(b[c])
+                    else a[c].equals(b[c]) for c in a)
+            check(f'rerun of {path.name}', ok)
+    check('rerun files found', found > 0, str(found))
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Check the published LIPAS results.')
-    ap.add_argument('--holdout', action='store_true', help='also recompute the raw LSTM holdout score')
-    ap.add_argument('--rerun', nargs='*', default=[], choices=['A', 'B'], help='rescore these windows with the model')
-    ap.add_argument('--compare', nargs='+', default=[], metavar='JSON', help='compare saved output of lipas_score_window.py')
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--compare', action='store_true', help='also compare every file in the rerun folders with its stored copy')
     args = ap.parse_args()
     check_model()
     df, split = load_split()
     report = audit(df, split)
-    check('leakage audit', report['ok'])
-    ev = pd.read_csv(EVAL, parse_dates=['date'])
-    table = pd.read_csv(TABLES / 'official_rmse.csv', dtype=str)
+    check('both windows lie in the test split', report['ok'])
+    check_splits(report)
+    table = pd.read_csv(STUDY, parse_dates=['date'])
+    check_study_table(table)
     for w in WINDOWS:
-        check_window(w, ev, table)
+        check_window(w, table)
     check_studies()
-    check_tables(report)
-    if args.holdout:
-        from verify_train2_capability import capability
-        cap = capability(split)
-        check('raw LSTM holdout', cap['ok'], f"{cap['holdout_raw_lstm']['lstm_rmse']:.4f}")
-    for w in args.rerun:
-        rerun(w)
-    for path in args.compare:
-        res = json.loads(Path(path).read_text())
-        compare(res['window']['label'], res)
-    print('FAIL' if failures else 'PASS')
+    check_text()
+    if args.compare:
+        compare_reruns()
+    print('FAIL' if failures else 'PASS: the stored files agree with each other. This does not show that the forecasts are good.')
     return 1 if failures else 0
 
 

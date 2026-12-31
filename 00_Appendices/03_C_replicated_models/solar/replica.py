@@ -8,8 +8,8 @@ from lunar_physics import physics_solar_activity
 HAZARD = 'solar_activity'
 
 
-# 55% current activity plus 45% of a term driven by Kp, IMF Bz and solar wind. Capped at 80.
-def replica(row, day_of_year, lipas_physics=None):
+# 55% current activity plus 45% of a term driven by Kp, IMF Bz and solar wind. Capped at 150.
+def replica(row, physics):
     return physics_solar_activity(
         solar_activity=float(row['solar_activity']),
         kp=float(row['kp_index']),

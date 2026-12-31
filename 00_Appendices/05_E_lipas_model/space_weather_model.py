@@ -25,7 +25,9 @@ from flask import Flask, request, jsonify
 from data_ingestion import get_training_columns, get_schema_example, load_training_csv, build_training_dataset, save_dataset, batch_ingest_from_sources, fetch_real_source_data
 from models import load_ensemble, ensemble_predict, train_ensemble
 from functools import wraps
+from datetime import timedelta as _timedelta
 from lunar_physics import (
+    as_date,
     SIGMA_SB,
     SOLAR_CONSTANT_W_M2,
     APOLLO_GEOTHERMAL_FLOOR_C,
@@ -418,7 +420,7 @@ def physics_estimate(inputs, lat=None, lon=None, local_time=None, day_of_year=No
     if day_of_year is None:
         day_of_year = int(time.strftime('%j', time.gmtime()))
     phys_temp = physics_temperature(
-        lat or 0.0, lon or 0.0, local_time or 12.0,
+        lat or 0.0, lon or 0.0, 12.0 if local_time is None else local_time,
         day_of_year=int(day_of_year), terrain=terrain,
         albedo=float(extra.get('albedo') or 0.12),
         emissivity=float(extra.get('emissivity') or 0.95),
@@ -460,7 +462,7 @@ def physics_estimate(inputs, lat=None, lon=None, local_time=None, day_of_year=No
         lat=lat, imf_bz=imf_bz, solar_wind_speed=sw_speed,
     )
     phys_flux = physics_micrometeorite_flux(
-        day_of_year=int(day_of_year), shower_factor=1.0, lat=lat,
+        day_of_year=int(day_of_year), shower_factor=1.0, lat=lat, date=extra.get('date'),
     )
     ldex_factor = 1.0
     if extra.get('ldex_factor') is not None:
@@ -488,12 +490,14 @@ def physics_estimate(inputs, lat=None, lon=None, local_time=None, day_of_year=No
         phys_quakes = physics_moonquake_rate()
     if quakes > 5.0:
         phys_quakes = 0.35 * phys_quakes + 0.65 * quakes
-    sw = analyze_space_weather(real_time_data)
+    # Live monitoring values are used only when live data has been fetched.
+    live = bool(real_time_data.get('nasa') or real_time_data.get('noaa'))
+    sw = analyze_space_weather(real_time_data) if live else {}
     if sw.get('solarStorms', {}).get('level') == 'red':
         phys_rad = max(phys_rad, phys_rad * 1.12)
         kp_proxy = max(kp_proxy, 7.0)
     sw_rad = float(sw.get('radiation', {}).get('value', 0) or 0)
-    if sw_rad > phys_rad:
+    if live and sw_rad > phys_rad:
         blend = min(0.55, max(0.2, 0.25 + abs(float(lat or 0)) / 180.0))
         phys_rad = phys_rad + (sw_rad - phys_rad) * blend
     phys_solar = physics_solar_activity(
@@ -502,7 +506,7 @@ def physics_estimate(inputs, lat=None, lon=None, local_time=None, day_of_year=No
         f107=extra.get('f107'),
     )
     out = {
-        'solar': float(clamp(phys_solar, 0.0, 80.0, solar)),
+        'solar': float(clamp(phys_solar, 0.0, 150.0, solar)),
         'radiation': float(clamp(phys_rad, 0.01, 10.0, phys_rad)),
         'temperature': float(clamp(phys_temp, -230.0, 130.0, phys_temp)),
         'moonquakes': float(clamp(phys_quakes, 0.0, 200.0, phys_quakes)),
@@ -1661,10 +1665,19 @@ def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weigh
             day_of_year = None
     if day_of_year is not None:
         extra['day_of_year'] = int(day_of_year)
+    # A dated call forecasts the next day, so the physics uses that day's date and local time.
+    phys_time, phys_doy, phys_extra = local_time, day_of_year, extra
+    if extra.get('date') is not None:
+        import nextday_serve
+        next_date = as_date(extra['date']) + _timedelta(days=1)
+        phys_doy = next_date.timetuple().tm_yday
+        phys_extra = dict(extra, date=str(next_date), day_of_year=phys_doy)
+        if local_time is not None:
+            phys_time = (float(local_time) + nextday_serve.LST_STEP_PER_DAY) % 24.0
     base = physics_estimate(
-        inputs, lat=lat, lon=lon, local_time=local_time,
-        day_of_year=None if day_of_year is None else int(day_of_year),
-        extra=extra,
+        inputs, lat=lat, lon=lon, local_time=phys_time,
+        day_of_year=None if phys_doy is None else int(phys_doy),
+        extra=phys_extra,
     )
     model_out = model_predict(inputs, use_ensemble=use_ensemble, lat=lat, lon=lon, local_time=local_time, extra=extra, fast=fast)
     if model_out is None:
@@ -1685,7 +1698,7 @@ def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weigh
     }
     base_weights = get_channel_blend_weights(scalar_fallback=physics_weight)
     weights = adaptive_channel_blend_weights(
-        base_weights, base, ml_std=model_out.get('std'), inputs=inputs, local_time=local_time,
+        base_weights, base, ml_std=model_out.get('std'), inputs=inputs, local_time=phys_time,
     )
     solar_gate_meta = {}
     try:
@@ -1742,8 +1755,8 @@ def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weigh
     try:
         prior_dir = (extra or {}).get('model_dir') or MODEL_DIR
         hybrid, archive_meta = apply_archive_priors_to_hybrid(
-            hybrid, base, lat=lat, lon=lon, local_time=local_time,
-            day_of_year=None if day_of_year is None else int(day_of_year),
+            hybrid, base, lat=lat, lon=lon, local_time=phys_time,
+            day_of_year=None if phys_doy is None else int(phys_doy),
             model_dir=prior_dir,
             inputs=inputs,
             extra=extra,
@@ -1756,6 +1769,7 @@ def refine_prediction(inputs, lat=None, lon=None, local_time=None, physics_weigh
         import nextday_serve
         hybrid = nextday_serve.apply(
             hybrid, nd_cfg, inputs, lat, lon, local_time, day_of_year, extra,
+            next_day_of_year=phys_doy if phys_doy != day_of_year else None,
         )
     confidence = combined_confidence_pct(model_out.get('std'), hybrid, inputs, lat=lat, lon=lon, local_time=local_time)
     out = {

@@ -31,7 +31,9 @@ def f107_from_ssn(ssn: float) -> float:
     return float(clamp(67.0 + 0.55 * s + 0.0012 * s * s, 60.0, 400.0, 70.0))
 def ssn_from_f107(f107: float) -> float:
     f = float(max(60.0, f107))
-    return float(clamp((f - 67.0) / 0.55, 0.0, 400.0, 0.0))
+    # Positive root of the quadratic in f107_from_ssn.
+    s = (-0.55 + (0.55 ** 2 + 4.0 * 0.0012 * max(0.0, f - 67.0)) ** 0.5) / (2.0 * 0.0012)
+    return float(clamp(s, 0.0, 400.0, 0.0))
 def interpolate_numeric_columns(df: pd.DataFrame, cols: list[str], limit: int = 5) -> pd.DataFrame:
     out = df.copy()
     if 'date' in out.columns:

@@ -1,0 +1,137 @@
+"""Print the result tables of Appendix A and F from the stored files. The checker looks for these lines in the text."""
+import json
+from pathlib import Path
+
+import pandas as pd
+
+APP = Path(__file__).resolve().parents[1]
+TABLES = APP / '01_A_data_tables'
+STUDIES = APP / '06_F_ablation_and_mission/results'
+NAMES = {
+    ('table', 'solar_activity'): 'Solar activity, table',
+    ('CRaTER, table input', 'radiation_mSv'): 'Radiation, CRaTER dose, table input',
+    ('CRaTER, CRaTER input', 'radiation_mSv'): 'Radiation, CRaTER dose, CRaTER input',
+    ('table', 'radiation_mSv'): 'Radiation, table',
+    ('Diviner', 'temperature_C'): 'Temperature, Diviner passes',
+    ('table', 'temperature_C'): 'Temperature, table',
+    ('table', 'moonquakes_per_day'): 'Moonquakes, table',
+    ('table', 'meteor_flux_1e15'): 'Micrometeorites, table',
+    ('table', 'dust_g_cm3'): 'Dust, table',
+}
+MAIN = ('lipas', 'network', 'replica', 'persistence')
+
+
+# Three significant digits without exponents. Negative numbers are written with the word minus.
+def num(x):
+    if pd.isna(x):
+        return 'none'
+    if abs(x) < 5e-7:
+        return '0'
+    text = f'{abs(x):.3g}'
+    if 'e' in text:
+        text = f'{abs(x):.0f}' if abs(x) >= 1 else f'{abs(x):.10f}'.rstrip('0')
+    return ('minus ' if x < 0 else '') + text
+
+
+def span(low, high):
+    return 'none' if pd.isna(low) else f'{num(low)} to {num(high)}'
+
+
+def load_scores(w):
+    return pd.read_csv(TABLES / f'window{w}_scores.csv')
+
+
+def score_table(w, sites='main sites'):
+    s = load_scores(w)
+    s = s[s.sites == sites]
+    out = ['| Hazard and answer | Rows | Days | LIPAS | Network alone | Replica | Persistence |', '|---|---:|---:|---:|---:|---:|---:|']
+    for (answer, hazard), name in NAMES.items():
+        g = s[(s.answer == answer) & (s.hazard == hazard)].set_index('forecast')
+        if len(g):
+            cells = [num(g.rmse[f]) if f in g.index else 'none' for f in MAIN]
+            out.append(f'| {name} | {g.rows["lipas"]} | {g.days["lipas"]} | ' + ' | '.join(cells) + ' |')
+    return out
+
+
+def range_table(w, sites='main sites'):
+    s = load_scores(w)
+    s = s[(s.sites == sites) & (s.forecast == 'lipas')].set_index(['answer', 'hazard'])
+    out = ['| Hazard and answer | LIPAS RMSE range | LIPAS minus persistence | Range of the difference |', '|---|---|---:|---|']
+    for key, name in NAMES.items():
+        if key in s.index:
+            r = s.loc[key]
+            out.append(f'| {name} | {span(r.rmse_low, r.rmse_high)} | {num(r.minus_persistence)} | {span(r.minus_low, r.minus_high)} |')
+    return out
+
+
+def reference_table(w, sites='main sites'):
+    s = load_scores(w)
+    s = s[s.sites == sites]
+    extra = {'recurrence27': 'Value 27 days earlier', 'diviner_mean_2009_2015': 'Diviner mean 2009 to 2015', 'table_formula': 'Table formula'}
+    out = ['| Hazard and answer | Reference | RMSE | Rows |', '|---|---|---:|---:|']
+    for (answer, hazard), name in NAMES.items():
+        for key, label in extra.items():
+            g = s[(s.answer == answer) & (s.hazard == hazard) & (s.forecast == key)]
+            if len(g):
+                out.append(f'| {name} | {label} | {num(g.rmse.iloc[0])} | {g.rows.iloc[0]} |')
+    return out
+
+
+# LIPAS and persistence for each main site and for all 12 sites.
+def site_table(w):
+    s = load_scores(w)
+    out = ['| Hazard and answer | Sites | LIPAS | Network alone | Replica | Persistence | Rows |', '|---|---|---:|---:|---:|---:|---:|']
+    labels = {'Apollo 11 (Mare Tranquillitatis)': 'Apollo 11', 'Artemis III candidate - Nobile Rim 1 (south polar)': 'point near Nobile Rim',
+              'all 12 sites': 'all 12 sites'}
+    for (answer, hazard), name in NAMES.items():
+        if hazard not in ('temperature_C', 'moonquakes_per_day', 'dust_g_cm3'):
+            continue
+        for site, label in labels.items():
+            g = s[(s.answer == answer) & (s.hazard == hazard) & (s.sites == site)].set_index('forecast')
+            if len(g):
+                out.append(f'| {name} | {label} | ' + ' | '.join(num(g.rmse[f]) for f in MAIN) + f' | {g.rows["lipas"]} |')
+    return out
+
+
+def ablation_table():
+    r = pd.read_csv(STUDIES / 'ablation/ablation_all_setups.csv')
+    out = ['| Setup | Solar RMSE | Change | Radiation RMSE | Change |', '|---|---:|---:|---:|---:|']
+    for x in r[r.removed_inputs <= 1].itertuples():
+        out.append(f'| {x.setup} | {num(x.solar_rmse)} | {num(x.solar_change_percent)}% | {num(x.radiation_rmse)} | {num(x.radiation_change_percent)}% |')
+    return out
+
+
+def mission_tables():
+    e = json.loads((STUDIES / 'mission/events.json').read_text())
+    label = {'lipas': 'LIPAS', 'physics': 'Physics only', 'goes': 'GOES proton path', 'combined': 'Combined path'}
+
+    def at(v):
+        return 'never' if v is None else f'T+{v:g}'
+
+    one = ['| Path | Caution | Stop | All clear |', '|---|---|---|---|']
+    for k, name in label.items():
+        x = e['example_storm'][k]
+        one.append(f'| {name} | {at(x["caution"])} | {at(x["stop"])} | {at(x["all_clear"])} |')
+    many = ['| Script | Path | Days with a caution | Median caution | Days with a stop | Median stop | Range of stop |', '|---|---|---:|---|---:|---|---|']
+    for key, script in (('storm', 'Storm'), ('storm_without_protons', 'Storm without protons'), ('quiet', 'Quiet')):
+        for k, name in label.items():
+            c, s = (e[f'all_days_{key}'][k][x] for x in ('caution', 'stop'))
+            rng = 'none' if s['min'] is None else f'{at(s["min"])} to {at(s["max"])}'
+            many.append(f'| {script} | {name} | {c["days_with_alert"]} of {c["days"]} | {at(c["median"])} | {s["days_with_alert"]} of {s["days"]} | {at(s["median"])} | {rng} |')
+    return one, many
+
+
+def appendix_a():
+    return {f'Window {w}, {kind}': f(w) for w in 'AB' for kind, f in
+            (('scores', score_table), ('ranges', range_table), ('references', reference_table), ('sites', site_table))}
+
+
+def appendix_f():
+    one, many = mission_tables()
+    return {'Mission, example day': one, 'Mission, all start days': many, 'Ablation, single inputs': ablation_table()}
+
+
+if __name__ == '__main__':
+    for title, lines in {**appendix_a(), **appendix_f()}.items():
+        print(f'\n{title}\n')
+        print('\n'.join(lines))

@@ -9,7 +9,7 @@ from typing import List, Dict, Tuple, Optional, Any, cast
 import numpy as np
 import pandas as pd
 import requests
-from lunar_physics import physics_temperature, physics_micrometeorite_flux, physics_dust, physics_moonquake_rate
+from lunar_physics import ARCHIVES, physics_temperature, physics_micrometeorite_flux, physics_dust, physics_moonquake_rate
 _LUNAR_PHASE_REFERENCE_NEW_MOON = datetime(2000, 1, 6).date()
 _LUNAR_SYNODIC_MONTH_DAYS = 29.530588
 INPUT_COLUMNS = [
@@ -780,7 +780,7 @@ def build_training_dataset(
         parse_apollo_pse(apollo),
         parse_mem3(mem3)
     )
-def load_omni2_daily(path: str = 'data/archives/omni2_daily.csv') -> pd.DataFrame:
+def load_omni2_daily(path=ARCHIVES / 'omni2_daily.csv') -> pd.DataFrame:
     p = Path(path)
     if not p.exists() and Path(str(p) + '.xz').exists():
         p = Path(str(p) + '.xz')
@@ -790,7 +790,7 @@ def load_omni2_daily(path: str = 'data/archives/omni2_daily.csv') -> pd.DataFram
     df['date'] = df['date'].astype(str)
     return df
 def load_diviner_site_climatology(
-    path: str = 'data/archives/diviner/site_climatology.json',
+    path=ARCHIVES / 'diviner/site_climatology.json',
 ) -> Dict[str, Any]:
     p = Path(path)
     if not p.exists():
@@ -814,7 +814,7 @@ def diviner_temp_C(climatology: Dict[str, Any], site_name: str, local_time: floa
     frac = h - int(h)
     return float(hourly[i0] * (1.0 - frac) + hourly[i1] * frac)
 def load_diviner_prp_polar_temps(
-    path: str = 'data/archives/diviner/prp_polar_site_temps.json',
+    path=ARCHIVES / 'diviner/prp_polar_site_temps.json',
 ) -> Dict[str, Any]:
     p = Path(path)
     if not p.exists():
@@ -836,7 +836,7 @@ def diviner_prp_polar_temp_C(prp_sites: Dict[str, Any], site_name: str) -> Optio
         return float(t)
     except Exception:
         return None
-def load_silso_daily_ssn(path: str = 'data/archives/silso_daily_sunspot.csv') -> pd.DataFrame:
+def load_silso_daily_ssn(path=ARCHIVES / 'silso_daily_sunspot.csv') -> pd.DataFrame:
     p = Path(path)
     if not p.exists():
         return pd.DataFrame(columns=['date', 'ssn'])
@@ -858,7 +858,7 @@ def load_silso_daily_ssn(path: str = 'data/archives/silso_daily_sunspot.csv') ->
         return pd.DataFrame(columns=['date', 'ssn'])
     return pd.DataFrame(rows)
 def load_ldex_local_time_profile(
-    path: str = 'data/archives/ldex/ldex_ltden_pds_derived.tab',
+    path=ARCHIVES / 'ldex/ldex_ltden_pds_derived.tab',
 ) -> np.ndarray:
     p = Path(path)
     if not p.exists():

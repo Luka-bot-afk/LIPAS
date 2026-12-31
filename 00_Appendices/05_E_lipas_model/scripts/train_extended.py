@@ -32,8 +32,8 @@ def main():
     parser.add_argument('--test-split', type=float, default=float(train_cfg.get('test_split', 0.15)))
     parser.add_argument('--force-dense', action='store_true')
     parser.add_argument('--no-physical-bounds', action='store_true')
-    parser.add_argument('--no-attention', action='store_true')
-    parser.add_argument('--no-skip', action='store_true')
+    parser.add_argument('--attention', action='store_true', help='add an attention layer (not in the published network)')
+    parser.add_argument('--skip', action='store_true', help='add a direct link from the last day (not in the published network)')
     parser.add_argument('--no-sample-weights', action='store_true')
     parser.add_argument('--no-cosine-decay', action='store_true')
     parser.add_argument('--no-recency-weights', action='store_true')
@@ -64,8 +64,8 @@ def main():
         'l2_reg': float(arch.get('l2_reg', 1e-4)),
         'learning_rate': float(arch.get('learning_rate', 1e-3)),
         'clipnorm': float(arch.get('clipnorm', 1.0)),
-        'use_attention': bool(arch.get('use_attention', True)) and not args.no_attention,
-        'use_last_timestep_skip': bool(arch.get('use_last_timestep_skip', True)) and not args.no_skip,
+        'use_attention': bool(arch.get('use_attention', False)) or args.attention,
+        'use_last_timestep_skip': bool(arch.get('use_last_timestep_skip', False)) or args.skip,
         'boost_radiation_priority': bool(args.boost_radiation or train_cfg.get('boost_radiation', False)),
         'early_stopping_patience': int(train_cfg.get('early_stopping_patience', 14)),
     }
