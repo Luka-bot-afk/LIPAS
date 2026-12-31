@@ -1,5 +1,6 @@
 """Print the result tables of Appendix A and F from the stored files. The checker looks for these lines in the text."""
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -29,7 +30,7 @@ def num(x):
         return '0'
     text = f'{abs(x):.3g}'
     if 'e' in text:
-        text = f'{abs(x):.0f}' if abs(x) >= 1 else f'{abs(x):.10f}'.rstrip('0')
+        text = f'{abs(x):.0f}' if abs(x) >= 1 else f'{abs(x):.{2 - math.floor(math.log10(abs(x)))}f}'
     return ('minus ' if x < 0 else '') + text
 
 
@@ -80,7 +81,8 @@ def reference_table(w, sites='main sites'):
 # LIPAS and persistence for each main site and for all 12 sites.
 def site_table(w):
     s = load_scores(w)
-    out = ['| Hazard and answer | Sites | LIPAS | Network alone | Replica | Persistence | Rows |', '|---|---|---:|---:|---:|---:|---:|']
+    out = ['| Hazard and answer | Sites | LIPAS | Network alone | Replica | Persistence | Diviner mean | Range of LIPAS minus persistence | Rows |',
+           '|---|---|---:|---:|---:|---:|---:|---|---:|']
     labels = {'Apollo 11 (Mare Tranquillitatis)': 'Apollo 11', 'Artemis III candidate - Nobile Rim 1 (south polar)': 'point near Nobile Rim',
               'all 12 sites': 'all 12 sites'}
     for (answer, hazard), name in NAMES.items():
@@ -89,7 +91,21 @@ def site_table(w):
         for site, label in labels.items():
             g = s[(s.answer == answer) & (s.hazard == hazard) & (s.sites == site)].set_index('forecast')
             if len(g):
-                out.append(f'| {name} | {label} | ' + ' | '.join(num(g.rmse[f]) for f in MAIN) + f' | {g.rows["lipas"]} |')
+                out.append(f'| {name} | {label} | ' + ' | '.join(num(g.rmse[f]) for f in MAIN)
+                           + f' | {num(g.rmse.get("diviner_mean_2009_2015"))} | {span(g.minus_low["lipas"], g.minus_high["lipas"])} | {g.rows["lipas"]} |')
+    return out
+
+
+# Error by local day and night at the Diviner passes of Window A. This split was added after the scores were seen.
+def day_night_table():
+    p = pd.read_csv(TABLES / 'windowA_diviner_passes.csv')
+    out = ['| Site | Local time | Passes | LIPAS RMSE | LIPAS mean error | Persistence RMSE | Diviner mean RMSE |', '|---|---|---:|---:|---:|---:|---:|']
+    for start, label in (('Apollo 11', 'Apollo 11'), ('Artemis III', 'point near Nobile Rim')):
+        for name, day in (('day', True), ('night', False)):
+            g = p[p.site.str.startswith(start) & (p.local_time_h.between(6, 18) == day)]
+            err = {c: g[c] - g.truth_diviner for c in ('lipas', 'persistence', 'diviner_mean_2009_2015')}
+            r = [num(math.sqrt((e ** 2).mean())) for e in err.values()]
+            out.append(f'| {label} | {name} | {len(g)} | {r[0]} | {num(err["lipas"].mean())} | {r[1]} | {r[2]} |')
     return out
 
 
@@ -122,8 +138,9 @@ def mission_tables():
 
 
 def appendix_a():
-    return {f'Window {w}, {kind}': f(w) for w in 'AB' for kind, f in
+    tables = {f'Window {w}, {kind}': f(w) for w in 'AB' for kind, f in
             (('scores', score_table), ('ranges', range_table), ('references', reference_table), ('sites', site_table))}
+    return {**tables, 'Diviner by day and night': day_night_table()}
 
 
 def appendix_f():

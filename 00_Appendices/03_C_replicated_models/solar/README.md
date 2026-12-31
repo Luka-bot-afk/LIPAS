@@ -1,31 +1,17 @@
 # Solar activity replica
 
-## Method
+The replica is `physics_solar_activity` in `lunar_physics.py`, worked out for the next day. It mixes 55% of today's solar activity with 45% of a term that starts at 4.5 and rises with Kp above 2, Bz below minus 1 nT, wind speed above 450 km/s and density above 8 per cm³. The result stays between 0 and 150.
 
-The replica is `physics_solar_activity` in `lunar_physics.py`. It mixes 55% of the current solar activity with 45% of a driven term. The driven term starts at 4.5 and adds contributions from Kp above 2, IMF Bz below -1 nT, solar wind speed above 450 km/s, and solar wind density above 8 cm⁻³. The output is limited to the range 0 to 80, so the replica cannot exceed 80 in Window B.
-
-The replica code is in [`replica.py`](replica.py). Shared physics functions live in `05_E_lipas_model/`.
-
-## Evaluation label
-
-Both windows are scored against the `target_solar_activity` column of the evaluation table, which is the value on the following day.
-
-## Rerun
-
-Run from the `00_Appendices` folder:
+The code is in [`replica.py`](replica.py). The answer is `target_solar_activity` in the study table, the value on the next day.
 
 ```bash
 python 03_C_replicated_models/solar/replica.py --window-label A
 python 03_C_replicated_models/solar/replica.py --window-label B
 ```
 
-Add `--out 03_C_replicated_models/rerun/solar.csv` to save the per-row values (`site`, `date`, `truth`, `replica`).
-
-## Expected output
-
 | Window | Rows | Replica RMSE |
 |---|---:|---:|
 | A | 1462 | 0.748 |
-| B | 56 | 29.90 |
+| B | 56 | 29.9 |
 
-The script prints six decimals. Rounded to the precision above, the result should match.
+Each command prints six decimals that round to these values. Add `--out FILE.csv` to save the daily values.

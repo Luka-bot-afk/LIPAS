@@ -1,0 +1,60 @@
+{
+  "window": {
+    "start": "2009-06-01",
+    "end": "2012-12-31"
+  },
+  "model": "chosen7",
+  "sites": [
+    "Apollo 11 (Mare Tranquillitatis)",
+    "Artemis III candidate - Nobile Rim 1 (south polar)"
+  ],
+  "days": 1310,
+  "site_days": 2620,
+  "fill": "mean of each input at the same site over 1969-01-01 to 2009-04-12, used in the input and the 72 day history",
+  "fill_values": {
+    "Apollo 11 (Mare Tranquillitatis)": {
+      "solar_activity": 16.5017,
+      "radiation_mSv": 0.0655,
+      "temperature_C": -28.3127,
+      "moonquakes_per_day": 38.855,
+      "meteor_flux_1e15": 1.7447,
+      "dust_g_cm3": 1.5116
+    },
+    "Artemis III candidate - Nobile Rim 1 (south polar)": {
+      "solar_activity": 16.5017,
+      "radiation_mSv": 0.0655,
+      "temperature_C": -134.0207,
+      "moonquakes_per_day": 38.855,
+      "meteor_flux_1e15": 1.7447,
+      "dust_g_cm3": 1.5116
+    }
+  },
+  "solar_full_model_rmse": 0.856293521481564,
+  "solar_largest_rise_single": {
+    "setup": "remove solar",
+    "solar_rmse": 6.773406049548141,
+    "solar_change": 5.9171125280665775,
+    "solar_change_percent": 691.0145154232575
+  },
+  "solar_largest_fall_single": {
+    "setup": "remove radiation",
+    "solar_rmse": 0.856293521481564,
+    "solar_change": 0.0,
+    "solar_change_percent": 0.0
+  },
+  "solar_persistence_rmse": 0.8974021743875039,
+  "radiation_full_model_rmse": 0.11533326676492392,
+  "radiation_largest_rise_single": {
+    "setup": "remove radiation",
+    "radiation_rmse": 0.5548042179547368,
+    "radiation_change": 0.43947095118981283,
+    "radiation_change_percent": 381.04439726445713
+  },
+  "radiation_largest_fall_single": {
+    "setup": "remove solar",
+    "radiation_rmse": 0.1153324834701874,
+    "radiation_change": -7.832947365171705e-07,
+    "radiation_change_percent": -0.0006791576779956365
+  },
+  "radiation_persistence_rmse": 0.11578697560300157
+}

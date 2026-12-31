@@ -12,7 +12,7 @@ Systems compared:
 - LDEX: the Lunar Dust Experiment on the Lunar Atmosphere and Dust Environment Explorer (LADEE).
 - Apollo PSE: the Apollo Passive Seismic Experiment.
 - MEM 3: the NASA Meteoroid Engineering Model, version 3.
-- GOES-18: primary products of the NOAA Geostationary Operational Environmental Satellite 18.
+- GOES-18: X-ray and proton products of the NOAA satellite GOES-18, which was the primary source for both on 30 December 2026. Other products, such as electrons, came from GOES-19 on that date and are not rated.
 
 ## Criteria and scoring rules
 
@@ -87,17 +87,17 @@ Table B.1. Ordinal ratings of LIPAS and six public systems. Column abbreviations
 
 | System | Hazard | Fusion | Forecast | Spatial | Real-time | Robust. | Valid. | Usability | Open | Basis |
 |--------|--------|--------|----------|---------|-----------|---------|--------|-----------|------|-------|
-| LIPAS | VH | VH | H | H | H | M | M | VH | H | Six hazards in one hybrid stack and dashboard; public feeds; validation still proxy-limited |
-| DONKI | L | L | L | M | H | H | H | M | H | Event catalog and APIs for heliophysics alerts ([NASA DONKI](https://ccmc.gsfc.nasa.gov/tools/DONKI/)) |
-| Diviner | VL | L | L | VH | L | VH | VH | L | M | LRO Diviner surface temperature products ([Paige et al. 2010](https://doi.org/10.1007/s11214-009-9529-2); [Williams et al. 2017](https://doi.org/10.1016/j.icarus.2016.08.012)) |
-| LDEX | VL | L | N | L | N | M | H | VL | M | LADEE dust experiment archive ([Horanyi et al. 2015](https://doi.org/10.1038/nature14479)) |
-| Apollo PSE | VL | L | N | VL | N | H | VH | L | H | Apollo seismic catalogs ([Nakamura 2005](https://doi.org/10.1029/2004JE002332); [Nunn et al. 2020](https://doi.org/10.1007/s11214-020-00709-3)) |
-| MEM 3 | VL | L | M | H | L | H | H | L | M | Meteoroid engineering model ([Moorhead 2020](https://ntrs.nasa.gov/citations/20200000563)) |
-| GOES-18 | L | M | M | M | VH | VH | VH | M | H | Operational X-ray and proton space-weather streams ([NOAA SWPC](https://services.swpc.noaa.gov/)) |
+| LIPAS | VH | H | H | H | H | M | M | VH | VH | Six hazards in one hybrid stack and dashboard; public feeds; validation still proxy-limited |
+| DONKI | L | L | L | M | H | H | L | M | H | Event catalog and APIs for heliophysics alerts ([NASA DONKI](https://ccmc.gsfc.nasa.gov/tools/DONKI/)) |
+| Diviner | VL | N | N | H | L | VH | VH | L | L | LRO Diviner surface temperature products ([Paige et al. 2010](https://doi.org/10.1007/s11214-009-9529-2); [Williams et al. 2017](https://doi.org/10.1016/j.icarus.2016.08.012)) |
+| LDEX | VL | N | N | L | N | L | VH | VL | L | LADEE dust experiment archive ([Horanyi et al. 2015](https://doi.org/10.1038/nature14479)) |
+| Apollo PSE | VL | N | N | VL | N | H | VH | L | H | Apollo seismic catalogs ([Nakamura 2005](https://doi.org/10.1029/2004JE002332); [Nunn et al. 2020](https://doi.org/10.1007/s11214-020-00709-3)) |
+| MEM 3 | VL | N | M | H | L | H | M | L | M | Meteoroid engineering model ([Moorhead 2020](https://ntrs.nasa.gov/citations/20200000563)) |
+| GOES-18 | L | M | L | M | VH | VH | VH | M | H | Operational X-ray and proton space-weather streams ([NOAA SWPC](https://services.swpc.noaa.gov/)) |
 
 ## Reasons for each score
 
-The reasons below come from the scoring rules, the basis recorded in Table B.1, and the descriptions of each system in the paper. Where those sources gave no reason, the author accepted a reason added during review. All ratings are unchanged.
+The first ratings broke the written rules in 15 places. On 31 December 2026 they were corrected by applying each rule as written, whether that raised or lowered a system. Table B.9 lists the changes. One person made the ratings of his own system, so a second person should rate all systems without seeing these scores. How the six systems were chosen is not recorded. CRaTER and forecast services such as the NOAA Space Weather Prediction Center are not rated.
 
 ### LIPAS
 
@@ -106,14 +106,14 @@ Table B.2. Reasons for the ratings of LIPAS.
 | Criterion | Rating | Reason |
 |---|---|---|
 | Hazard coverage | Very High | LIPAS covers six hazards in one system: solar activity, radiation, temperature, moonquakes, micrometeorites, and dust. |
-| Data fusion | Very High | One ingestion pipeline joins live space weather feeds and lunar records into a single forecast path. |
+| Data fusion | High | One pipeline joins several sources. The rating is not Very High, because the scored forecasts use stored tables and the live engine is not in this package. |
 | Temporal forecasting | High | LIPAS gives a multi day outlook for its hazards, but the quantitative studies test only next day forecasts. |
-| Spatial coverage | High | LIPAS covers the lunar surface, but the scored sites are not the whole mapped surface. |
+| Spatial coverage | High | LIPAS accepts any lunar coordinates, but it was scored at 12 sites only. |
 | Real-time operations | High | The backend polls public space weather feeds regularly and supplies the results to the dashboard. |
 | Robustness and stability | Moderate | LIPAS works, but it depends on external APIs and public feeds. |
 | Validation strength | Moderate | The comparison is structured but covers limited periods, and many targets are proxies. |
-| Usability and readiness | Very High | LIPAS provides an interactive dashboard built for mission planning. |
-| Openness and accessibility | High | The site opens in a browser, but the research code is separate from that interface. |
+| Usability and readiness | Very High | The dashboard is aimed at mission planning, which is all the rule asks. On 30 December 2026 its report still approved a spacewalk at minus 181 °C, so it is not ready for use. |
+| Openness and accessibility | Very High | The interface opens in a browser without any setup. |
 
 ### DONKI
 
@@ -122,12 +122,12 @@ Table B.3. Reasons for the ratings of DONKI.
 | Criterion | Rating | Reason |
 |---|---|---|
 | Hazard coverage | Low | DONKI catalogs solar flares, coronal mass ejections, and solar energetic particle events, which relate to solar activity and radiation. |
-| Data fusion | Low | DONKI is an event catalog and does not integrate other hazard types. |
+| Data fusion | Low | DONKI lists events from several sources without joining them into one estimate. |
 | Temporal forecasting | Low | DONKI is driven by events and does not itself produce forecasts over several days. |
 | Spatial coverage | Moderate | DONKI alerts cover the Sun and Earth region, not one narrow site. |
 | Real-time operations | High | DONKI provides monitoring of space weather events close to real time. |
 | Robustness and stability | High | DONKI was judged stable within its narrow domain of space weather events. |
-| Validation strength | High | The catalog is an official NASA record, though this table cites only the DONKI web page. |
+| Validation strength | Low | No study that checks the catalog is cited here, only its web page. |
 | Usability and readiness | Moderate | DONKI is reached through an API that still needs specialist knowledge. |
 | Openness and accessibility | High | DONKI offers an open API. |
 
@@ -138,14 +138,14 @@ Table B.4. Reasons for the ratings of Diviner.
 | Criterion | Rating | Reason |
 |---|---|---|
 | Hazard coverage | Very Low | Diviner addresses one hazard, surface temperature. |
-| Data fusion | Low | Diviner is a single purpose source that was not built to work inside a broader forecasting system. |
-| Temporal forecasting | Low | Diviner reports measured temperature and does not issue its own forecast. |
-| Spatial coverage | Very High | Diviner products map surface temperature across the Moon (Williams et al., 2017). |
+| Data fusion | None | Diviner is one dataset. |
+| Temporal forecasting | None | Diviner reports measured temperature and does not forecast. |
+| Spatial coverage | High | Diviner products map surface temperature across the Moon (Williams et al., 2017). They are map files, not a tool for picking coordinates. |
 | Real-time operations | Low | Diviner data are reached through an archive. |
 | Robustness and stability | Very High | Diviner is a long running calibrated mission instrument. |
 | Validation strength | Very High | Diviner measures surface temperature directly. |
 | Usability and readiness | Low | Using the products takes a technical interface meant for trained users. |
-| Openness and accessibility | Moderate | The products are public but need processing before use. |
+| Openness and accessibility | Low | The products are public but need processing before use, which the rule names as a barrier. |
 
 ### LDEX
 
@@ -154,14 +154,14 @@ Table B.5. Reasons for the ratings of LDEX.
 | Criterion | Rating | Reason |
 |---|---|---|
 | Hazard coverage | Very Low | LDEX addresses one hazard, lunar dust. |
-| Data fusion | Low | LDEX is a single purpose source that was not built to work inside a broader forecasting system. |
+| Data fusion | None | LDEX is one dataset. |
 | Temporal forecasting | None | LDEX data are archival and give no direct predictive capability. |
 | Spatial coverage | Low | Coverage is limited to the orbit of the LADEE mission and is not global. |
 | Real-time operations | None | The LADEE mission ended in 2014. |
-| Robustness and stability | Moderate | The LDEX record has gaps in time and place. |
-| Validation strength | High | The measurements are published (Horanyi et al., 2015), but they are not a continuous global record, so the rating is not Very High. |
+| Robustness and stability | Low | The LDEX record has gaps in time and place. |
+| Validation strength | Very High | LDEX measured dust directly (Horanyi et al., 2015). |
 | Usability and readiness | Very Low | The archive holds raw products that need specialist processing. |
-| Openness and accessibility | Moderate | The archive is public but needs processing before use. |
+| Openness and accessibility | Low | The archive is public but needs processing before use. |
 
 ### Apollo PSE
 
@@ -170,7 +170,7 @@ Table B.6. Reasons for the ratings of Apollo PSE.
 | Criterion | Rating | Reason |
 |---|---|---|
 | Hazard coverage | Very Low | Apollo PSE addresses one hazard, moonquakes. |
-| Data fusion | Low | The catalog does not integrate other hazards. |
+| Data fusion | None | The catalog is one dataset. |
 | Temporal forecasting | None | The catalog is retrospective and cannot forecast in real time. |
 | Spatial coverage | Very Low | Measurements come only from the historical Apollo sites. |
 | Real-time operations | None | The record is historical only. |
@@ -186,12 +186,12 @@ Table B.7. Reasons for the ratings of MEM 3.
 | Criterion | Rating | Reason |
 |---|---|---|
 | Hazard coverage | Very Low | MEM 3 addresses one hazard, meteoroid impacts. |
-| Data fusion | Low | MEM 3 does not directly include secondary effects such as dust lofting. |
-| Temporal forecasting | Moderate | MEM 3 is a statistical engineering model that estimates meteoroid collision rates within its own domain. |
+| Data fusion | None | MEM 3 is one model for one hazard. |
+| Temporal forecasting | Moderate | MEM 3 estimates the meteoroid flux for a chosen path and date, within one narrow field. |
 | Spatial coverage | High | The model covers the meteoroid environment around the Moon. |
 | Real-time operations | Low | MEM 3 is an engineering model, not a live feed. |
 | Robustness and stability | High | MEM 3 is precise and stable within its engineering domain. |
-| Validation strength | High | MEM 3 is documented in a NASA technical report (Moorhead, 2020) and scores high on validation inside its own domain, but it is a model and not a direct measurement, so the rating is not Very High. |
+| Validation strength | Moderate | MEM 3 is a model described in a NASA technical report (Moorhead, 2020). The High rule asks for peer reviewed validation against direct measurements, which is not cited here. |
 | Usability and readiness | Low | MEM 3 has a technical interface meant for trained users. |
 | Openness and accessibility | Moderate | Access is partial, and the model output needs processing before use. |
 
@@ -203,7 +203,7 @@ Table B.8. Reasons for the ratings of GOES-18.
 |---|---|---|
 | Hazard coverage | Low | GOES-18 monitors solar X ray flux and energetic particles, which relate to solar activity and radiation. |
 | Data fusion | Moderate | The X ray and proton streams are used together, but they stay separate products. |
-| Temporal forecasting | Moderate | GOES-18 monitors conditions in real time and gives no dedicated lunar radiation forecast over several days. |
+| Temporal forecasting | Low | GOES-18 data trigger alerts for events and give no forecast. |
 | Spatial coverage | Moderate | Measurements are made in Earth orbit and must be adapted for the lunar surface. |
 | Real-time operations | Very High | GOES-18 monitors continuously and its data are processed automatically. |
 | Robustness and stability | Very High | GOES-18 is calibrated operational mission instrumentation. |
@@ -211,15 +211,31 @@ Table B.8. Reasons for the ratings of GOES-18.
 | Usability and readiness | Moderate | The data services are accessible but still need specialist knowledge. |
 | Openness and accessibility | High | NOAA SWPC publishes the data openly. |
 
-## What the qualitative result means
+## Changes from the first ratings
 
-This comparison supports the second research question of the paper (RQ2), which asks whether one forecasting and decision support system can support operational decisions alongside existing public products.
+Table B.9. Ratings corrected on 31 December 2026.
 
-LIPAS scores high on coverage, fusion, and usability because it joins six hazards and public feeds in one interface for planners. It scores only Moderate on robustness and validation because it depends on public APIs and many targets are proxies rather than continuous surface measurements.
+| System | Criterion | Before | Now |
+|---|---|---|---|
+| LIPAS | Data fusion | Very High | High |
+| LIPAS | Openness | High | Very High |
+| DONKI | Validation | High | Low |
+| Diviner | Data fusion | Low | None |
+| Diviner | Forecast | Low | None |
+| Diviner | Spatial coverage | Very High | High |
+| Diviner | Openness | Moderate | Low |
+| LDEX | Data fusion | Low | None |
+| LDEX | Robustness | Moderate | Low |
+| LDEX | Validation | High | Very High |
+| LDEX | Openness | Moderate | Low |
+| Apollo PSE | Data fusion | Low | None |
+| MEM 3 | Data fusion | Low | None |
+| MEM 3 | Validation | High | Moderate |
+| GOES-18 | Forecast | Moderate | Low |
 
-Agency products score high on validation and robustness inside their own domain (Diviner temperature, GOES protons, Apollo seismicity, MEM 3 engineering flux) but score low on coverage of several hazards and on fusion for planners. The table gives comparative context. It does not claim that LIPAS is safer or more accurate than those specialized systems.
+## What the result means
 
-In plain terms, the matrix supports building one consultative dashboard alongside Diviner, GOES, MEM 3, and the Apollo catalogs. High usability does not repair Moderate validation. The third research question (RQ3), on prediction performance, is answered by the RMSE results for Windows A and B in [Appendix A](../01_A_data_tables/).
+LIPAS covers more hazards in one place than the other systems. The measuring instruments are better validated and more stable within their own field. The table compares features. It does not show that LIPAS is safer or more accurate, and a high rating for coverage does not make up for a moderate rating for validation. The scores in [Appendix A](../01_A_data_tables/) show how the forecasts perform.
 
 ## References
 

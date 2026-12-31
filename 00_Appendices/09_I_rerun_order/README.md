@@ -70,14 +70,14 @@ Times were measured on a 4 core Linux computer without a graphics card. They var
 
 | Step | Writes | How to know it matched | Time |
 |---|---|---|---|
-| 2 | Nothing | Three lines that start with `PASS` | @T2@ |
-| 3 | `04_D_data/rerun/lipas_study_table.csv.xz`, 252,192 rows | Last line starts with `PASS` | @T3@ |
-| 4, Window A | `05_E_lipas_model/rerun/windowA_*`, 5 files | Step 6 | @T4A@ |
-| 4, Window B | `05_E_lipas_model/rerun/windowB_*`, 5 files | Step 6 | @T4B@ |
-| 5, ablation | `06_F_ablation_and_mission/rerun/ablation/`, 2 files, 22 setups | Step 6 | @T5A@ |
-| 5, mission | `06_F_ablation_and_mission/rerun/mission/`, 6 files | Step 6 | @T5M@ |
-| 6 | Nothing | Last line starts with `PASS` | @T6@ |
-| 7 | `08_H_figures/rerun/`, @NFIG@ images | By eye | @T7@ |
+| 2 | Nothing | Three lines that start with `PASS` | 15 s in total |
+| 3 | `04_D_data/rerun/lipas_study_table.csv.xz`, 252,192 rows | Last line starts with `PASS` | 35 s |
+| 4, Window A | `05_E_lipas_model/rerun/windowA_*`, 5 files | Step 6 | 35 s |
+| 4, Window B | `05_E_lipas_model/rerun/windowB_*`, 5 files | Step 6 | 10 s |
+| 5, ablation | `06_F_ablation_and_mission/rerun/ablation/`, 2 files, 22 setups | Step 6 | 75 s |
+| 5, mission | `06_F_ablation_and_mission/rerun/mission/`, 6 files | Step 6 | 50 s |
+| 6 | Nothing | Last line starts with `PASS` | 5 s |
+| 7 | `08_H_figures/rerun/`, 14 images | By eye | 10 s |
 
 Runs are deterministic, so a second run gives the same numbers.
 

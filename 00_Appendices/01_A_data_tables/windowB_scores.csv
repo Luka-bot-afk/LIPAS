@@ -1,0 +1,151 @@
+window,answer,hazard,sites,forecast,rows,days,rmse,rmse_low,rmse_high,minus_persistence,minus_low,minus_high
+B,table,solar_activity,main sites,lipas,56,28,21.07443,9.08136,30.62186,0.7886773,-1.895044,3.102409
+B,table,solar_activity,main sites,network,56,28,37.24236,10.32272,58.1662,16.9566,-0.3252332,31.41068
+B,table,solar_activity,main sites,replica,56,28,29.89578,13.20801,43.90087,9.610027,2.457279,15.97676
+B,table,solar_activity,main sites,persistence,56,28,20.28576,9.272664,28.73016,,,
+B,table,solar_activity,main sites,recurrence27,56,28,44.10706,14.88247,67.81649,23.8213,3.716361,41.07202
+B,table,radiation_mSv,main sites,lipas,56,28,0.001121443,0.000962227,0.001252879,0.001121443,0.000962227,0.001252879
+B,table,radiation_mSv,main sites,network,56,28,0.2091546,0.2013422,0.2164808,0.2091546,0.2013422,0.2164808
+B,table,radiation_mSv,main sites,replica,56,28,0.1537137,0.1124028,0.1826229,0.1537137,0.1124028,0.1826229
+B,table,radiation_mSv,main sites,persistence,56,28,0,0,0,,,
+B,table,radiation_mSv,main sites,recurrence27,56,28,0.02569986,0.02364043,0.02667,0.02569986,0.02364043,0.02667
+B,table,temperature_C,main sites,lipas,56,28,0.8711046,0.5437502,1.120823,-29.41648,-42.55971,-11.35847
+B,table,temperature_C,main sites,network,56,28,25.06425,4.526487,42.5219,-5.223339,-20.1017,-0.1352014
+B,table,temperature_C,main sites,replica,56,28,44.83903,19.55493,60.36755,14.55145,-8.080272,40.0993
+B,table,temperature_C,main sites,persistence,56,28,30.28759,12.20459,43.57207,,,
+B,table,moonquakes_per_day,main sites,lipas,56,28,0.4337691,0.3627511,0.4947571,0.4337691,0.3627511,0.4947571
+B,table,moonquakes_per_day,main sites,network,56,28,0.09080652,0.0631921,0.1182568,0.09080652,0.0631921,0.1182568
+B,table,moonquakes_per_day,main sites,replica,56,28,1.306242,1.212959,1.399247,1.306242,1.212959,1.399247
+B,table,moonquakes_per_day,main sites,persistence,56,28,0,0,0,,,
+B,table,meteor_flux_1e15,main sites,lipas,56,28,0.06954541,0.04432714,0.09413386,0.06783385,0.04252517,0.09261436
+B,table,meteor_flux_1e15,main sites,network,56,28,0.09953934,0.0840659,0.1132399,0.09782778,0.08215979,0.1117202
+B,table,meteor_flux_1e15,main sites,replica,56,28,0.2465286,0.2362153,0.2563713,0.244817,0.2343384,0.2548437
+B,table,meteor_flux_1e15,main sites,persistence,56,28,0.001711565,0.001521986,0.00187723,,,
+B,table,dust_g_cm3,main sites,lipas,56,28,0.03891548,0.03126594,0.04526807,0.03877856,0.03113223,0.04513168
+B,table,dust_g_cm3,main sites,network,56,28,0.009409741,0.007483748,0.01106929,0.00927282,0.007336333,0.01094758
+B,table,dust_g_cm3,main sites,replica,56,28,0.04464552,0.03649402,0.05151875,0.0445086,0.03635388,0.05137393
+B,table,dust_g_cm3,main sites,persistence,56,28,0.0001369212,0.0001217898,0.000150186,,,
+B,"CRaTER, table input",radiation_mSv,main sites,lipas,56,28,0.2154153,0.2075832,0.2239711,-0.0005825108,-0.001148096,8.695496e-05
+B,"CRaTER, table input",radiation_mSv,main sites,network,56,28,0.1079211,0.02348607,0.1823479,-0.1080767,-0.1914415,-0.03798842
+B,"CRaTER, table input",radiation_mSv,main sites,replica,56,28,0.1149141,0.03403665,0.1798027,-0.1010837,-0.1805876,-0.0422913
+B,"CRaTER, table input",radiation_mSv,main sites,persistence,56,28,0.2159978,0.2081732,0.2241142,,,
+B,"CRaTER, CRaTER input",radiation_mSv,main sites,lipas,56,28,0.141263,0.003370716,0.2436216,-0.0005211705,-0.0009166569,0.0004116992
+B,"CRaTER, CRaTER input",radiation_mSv,main sites,persistence,56,28,0.1417841,0.002980195,0.2445343,,,
+B,"CRaTER, CRaTER input",radiation_mSv,main sites,recurrence27,4,2,0.001744808,0.00159862,0.00187966,0.0001179028,-0.00068673,0.00161355
+B,table,solar_activity,Apollo 11 (Mare Tranquillitatis),lipas,28,28,21.07443,9.08136,30.62186,0.7886773,-1.895044,3.102409
+B,table,solar_activity,Apollo 11 (Mare Tranquillitatis),network,28,28,36.95055,10.23677,57.76277,16.66479,-0.5159261,30.99252
+B,table,solar_activity,Apollo 11 (Mare Tranquillitatis),replica,28,28,29.89578,13.20801,43.90087,9.610027,2.457279,15.97676
+B,table,solar_activity,Apollo 11 (Mare Tranquillitatis),persistence,28,28,20.28576,9.272664,28.73016,,,
+B,table,solar_activity,Apollo 11 (Mare Tranquillitatis),recurrence27,28,28,44.10706,14.88247,67.81649,23.8213,3.716361,41.07202
+B,table,radiation_mSv,Apollo 11 (Mare Tranquillitatis),lipas,28,28,0.001116323,0.0009687691,0.001220502,0.001116323,0.0009687691,0.001220502
+B,table,radiation_mSv,Apollo 11 (Mare Tranquillitatis),network,28,28,0.2045899,0.1806846,0.2250557,0.2045899,0.1806846,0.2250557
+B,table,radiation_mSv,Apollo 11 (Mare Tranquillitatis),replica,28,28,0.1558498,0.1146898,0.1846031,0.1558498,0.1146898,0.1846031
+B,table,radiation_mSv,Apollo 11 (Mare Tranquillitatis),persistence,28,28,0,0,0,,,
+B,table,radiation_mSv,Apollo 11 (Mare Tranquillitatis),recurrence27,28,28,0.02569986,0.02364043,0.02667,0.02569986,0.02364043,0.02667
+B,table,temperature_C,Apollo 11 (Mare Tranquillitatis),lipas,28,28,0.6456533,0.3533826,0.8310861,-34.25196,-54.2413,-10.75741
+B,table,temperature_C,Apollo 11 (Mare Tranquillitatis),network,28,28,30.57785,4.783084,52.01191,-4.319762,-13.94107,-1.267761
+B,table,temperature_C,Apollo 11 (Mare Tranquillitatis),replica,28,28,1.591051,0.5833058,2.185207,-33.30656,-53.42279,-9.986925
+B,table,temperature_C,Apollo 11 (Mare Tranquillitatis),persistence,28,28,34.89761,11.25916,54.99295,,,
+B,table,moonquakes_per_day,Apollo 11 (Mare Tranquillitatis),lipas,28,28,0.4334046,0.2384102,0.5633441,0.4334046,0.2384102,0.5633441
+B,table,moonquakes_per_day,Apollo 11 (Mare Tranquillitatis),network,28,28,0.06505182,0.04154809,0.08231274,0.06505182,0.04154809,0.08231274
+B,table,moonquakes_per_day,Apollo 11 (Mare Tranquillitatis),replica,28,28,1.238057,0.8247373,1.544452,1.238057,0.8247373,1.544452
+B,table,moonquakes_per_day,Apollo 11 (Mare Tranquillitatis),persistence,28,28,0,0,0,,,
+B,table,meteor_flux_1e15,Apollo 11 (Mare Tranquillitatis),lipas,28,28,0.08872922,0.04676698,0.1233943,0.08701765,0.04497227,0.1218544
+B,table,meteor_flux_1e15,Apollo 11 (Mare Tranquillitatis),network,28,28,0.09555406,0.06979763,0.1164133,0.0938425,0.06794067,0.1149
+B,table,meteor_flux_1e15,Apollo 11 (Mare Tranquillitatis),replica,28,28,0.2465286,0.2362153,0.2563713,0.244817,0.2343384,0.2548437
+B,table,meteor_flux_1e15,Apollo 11 (Mare Tranquillitatis),persistence,28,28,0.001711565,0.001521986,0.00187723,,,
+B,table,dust_g_cm3,Apollo 11 (Mare Tranquillitatis),lipas,28,28,0.04018609,0.01737097,0.05395888,0.04004917,0.01722153,0.05381567
+B,table,dust_g_cm3,Apollo 11 (Mare Tranquillitatis),network,28,28,0.008910947,0.007275491,0.01028767,0.008774026,0.007124405,0.01016584
+B,table,dust_g_cm3,Apollo 11 (Mare Tranquillitatis),replica,28,28,0.04535389,0.01963898,0.06098564,0.04521696,0.01949719,0.06084897
+B,table,dust_g_cm3,Apollo 11 (Mare Tranquillitatis),persistence,28,28,0.0001369212,0.0001217898,0.000150186,,,
+B,"CRaTER, table input",radiation_mSv,Apollo 11 (Mare Tranquillitatis),lipas,28,28,0.2153666,0.2075305,0.2239126,-0.0006312432,-0.001186435,2.704191e-05
+B,"CRaTER, table input",radiation_mSv,Apollo 11 (Mare Tranquillitatis),network,28,28,0.1025032,0.02372864,0.1720949,-0.1134946,-0.1911646,-0.04819944
+B,"CRaTER, table input",radiation_mSv,Apollo 11 (Mare Tranquillitatis),replica,28,28,0.1125791,0.0319886,0.1771522,-0.1034187,-0.1826295,-0.04473147
+B,"CRaTER, table input",radiation_mSv,Apollo 11 (Mare Tranquillitatis),persistence,28,28,0.2159978,0.2081732,0.2241142,,,
+B,"CRaTER, CRaTER input",radiation_mSv,Apollo 11 (Mare Tranquillitatis),lipas,28,28,0.1412571,0.003351776,0.2436111,-0.0005270527,-0.0009218601,0.0003880548
+B,"CRaTER, CRaTER input",radiation_mSv,Apollo 11 (Mare Tranquillitatis),persistence,28,28,0.1417841,0.002980195,0.2445343,,,
+B,"CRaTER, CRaTER input",radiation_mSv,Apollo 11 (Mare Tranquillitatis),recurrence27,2,2,0.001744808,0.00159862,0.00187966,0.0001179028,-0.00068673,0.00161355
+B,table,solar_activity,Artemis III candidate - Nobile Rim 1 (south polar),lipas,28,28,21.07443,9.08136,30.62186,0.7886773,-1.895044,3.102409
+B,table,solar_activity,Artemis III candidate - Nobile Rim 1 (south polar),network,28,28,37.5319,10.4427,58.58017,17.24614,-0.1925417,31.82575
+B,table,solar_activity,Artemis III candidate - Nobile Rim 1 (south polar),replica,28,28,29.89578,13.20801,43.90087,9.610027,2.457279,15.97676
+B,table,solar_activity,Artemis III candidate - Nobile Rim 1 (south polar),persistence,28,28,20.28576,9.272664,28.73016,,,
+B,table,solar_activity,Artemis III candidate - Nobile Rim 1 (south polar),recurrence27,28,28,44.10706,14.88247,67.81649,23.8213,3.716361,41.07202
+B,table,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),lipas,28,28,0.00112654,0.0009410735,0.001294963,0.00112654,0.0009410735,0.001294963
+B,table,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),network,28,28,0.2136219,0.1973093,0.2306333,0.2136219,0.1973093,0.2306333
+B,table,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),replica,28,28,0.1515476,0.1099589,0.180621,0.1515476,0.1099589,0.180621
+B,table,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),persistence,28,28,0,0,0,,,
+B,table,radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),recurrence27,28,28,0.02569986,0.02364043,0.02667,0.02569986,0.02364043,0.02667
+B,table,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),lipas,28,28,1.04918,0.6635862,1.354574,-23.78694,-32.97418,-8.001473
+B,table,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),network,28,28,17.92842,3.374352,30.40204,-6.907695,-26.78772,3.70472
+B,table,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),replica,28,28,63.392,27.65189,85.34918,38.55589,2.805953,69.06524
+B,table,temperature_C,Artemis III candidate - Nobile Rim 1 (south polar),persistence,28,28,24.83611,9.093591,33.95209,,,
+B,table,moonquakes_per_day,Artemis III candidate - Nobile Rim 1 (south polar),lipas,28,28,0.4341334,0.3846821,0.4811215,0.4341334,0.3846821,0.4811215
+B,table,moonquakes_per_day,Artemis III candidate - Nobile Rim 1 (south polar),network,28,28,0.1107245,0.04636609,0.161046,0.1107245,0.04636609,0.161046
+B,table,moonquakes_per_day,Artemis III candidate - Nobile Rim 1 (south polar),replica,28,28,1.371041,1.09026,1.601285,1.371041,1.09026,1.601285
+B,table,moonquakes_per_day,Artemis III candidate - Nobile Rim 1 (south polar),persistence,28,28,0,0,0,,,
+B,table,meteor_flux_1e15,Artemis III candidate - Nobile Rim 1 (south polar),lipas,28,28,0.04242941,0.02974916,0.0520536,0.04071785,0.02791644,0.05049354
+B,table,meteor_flux_1e15,Artemis III candidate - Nobile Rim 1 (south polar),network,28,28,0.1033711,0.09399298,0.1113048,0.1016595,0.09210881,0.1097597
+B,table,meteor_flux_1e15,Artemis III candidate - Nobile Rim 1 (south polar),replica,28,28,0.2465286,0.2362153,0.2563713,0.244817,0.2343384,0.2548437
+B,table,meteor_flux_1e15,Artemis III candidate - Nobile Rim 1 (south polar),persistence,28,28,0.001711565,0.001521986,0.00187723,,,
+B,table,dust_g_cm3,Artemis III candidate - Nobile Rim 1 (south polar),lipas,28,28,0.03760196,0.03336817,0.04165148,0.03746504,0.03322842,0.04151598
+B,table,dust_g_cm3,Artemis III candidate - Nobile Rim 1 (south polar),network,28,28,0.009883394,0.007584987,0.01187162,0.009746473,0.007432298,0.01174741
+B,table,dust_g_cm3,Artemis III candidate - Nobile Rim 1 (south polar),replica,28,28,0.04392573,0.03807639,0.04985236,0.04378881,0.03793898,0.049705
+B,table,dust_g_cm3,Artemis III candidate - Nobile Rim 1 (south polar),persistence,28,28,0.0001369212,0.0001217898,0.000150186,,,
+B,"CRaTER, table input",radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),lipas,28,28,0.2154641,0.2076359,0.2240211,-0.0005337895,-0.001109763,0.0001485095
+B,"CRaTER, table input",radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),network,28,28,0.1130798,0.01948552,0.1921906,-0.1029181,-0.1956495,-0.02829759
+B,"CRaTER, table input",radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),replica,28,28,0.1172026,0.0360494,0.1821273,-0.09879523,-0.1786534,-0.03961531
+B,"CRaTER, table input",radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),persistence,28,28,0.2159978,0.2081732,0.2241142,,,
+B,"CRaTER, CRaTER input",radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),lipas,28,28,0.1412689,0.003389551,0.2436322,-0.0005152886,-0.0009087827,0.0004397586
+B,"CRaTER, CRaTER input",radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),persistence,28,28,0.1417841,0.002980195,0.2445343,,,
+B,"CRaTER, CRaTER input",radiation_mSv,Artemis III candidate - Nobile Rim 1 (south polar),recurrence27,2,2,0.001744808,0.00159862,0.00187966,0.0001179028,-0.00068673,0.00161355
+B,table,solar_activity,all 12 sites,lipas,336,28,21.07443,9.08136,30.62186,0.7886773,-1.895044,3.102409
+B,table,solar_activity,all 12 sites,network,336,28,37.03027,10.09068,57.88614,16.74452,-0.5206363,31.14089
+B,table,solar_activity,all 12 sites,replica,336,28,29.89578,13.20801,43.90087,9.610027,2.457279,15.97676
+B,table,solar_activity,all 12 sites,persistence,336,28,20.28576,9.272664,28.73016,,,
+B,table,solar_activity,all 12 sites,recurrence27,336,28,44.10706,14.88247,67.81649,23.8213,3.716361,41.07202
+B,table,radiation_mSv,all 12 sites,lipas,336,28,0.001118884,0.0009646256,0.001233133,0.001118884,0.0009646256,0.001233133
+B,table,radiation_mSv,all 12 sites,network,336,28,0.209302,0.2007175,0.2173697,0.209302,0.2007175,0.2173697
+B,table,radiation_mSv,all 12 sites,replica,336,28,0.1545106,0.1133288,0.183373,0.1545106,0.1133288,0.183373
+B,table,radiation_mSv,all 12 sites,persistence,336,28,0,0,0,,,
+B,table,radiation_mSv,all 12 sites,recurrence27,336,28,0.02569986,0.02364043,0.02667,0.02569986,0.02364043,0.02667
+B,table,temperature_C,all 12 sites,lipas,336,28,2.198661,1.360075,2.83031,-27.70068,-36.5567,-17.03913
+B,table,temperature_C,all 12 sites,network,336,28,26.43313,10.04311,39.45752,-3.466217,-13.40452,1.333398
+B,table,temperature_C,all 12 sites,replica,336,28,20.32634,11.26198,26.54294,-9.573002,-18.98869,2.640776
+B,table,temperature_C,all 12 sites,persistence,336,28,29.89934,18.47928,39.40935,,,
+B,table,moonquakes_per_day,all 12 sites,lipas,336,28,0.4534023,0.3583402,0.5320849,0.4534023,0.3583402,0.5320849
+B,table,moonquakes_per_day,all 12 sites,network,336,28,0.08745846,0.07792707,0.09393703,0.08745846,0.07792707,0.09393703
+B,table,moonquakes_per_day,all 12 sites,replica,336,28,1.295425,1.130307,1.43883,1.295425,1.130307,1.43883
+B,table,moonquakes_per_day,all 12 sites,persistence,336,28,0,0,0,,,
+B,table,meteor_flux_1e15,all 12 sites,lipas,336,28,0.06666924,0.03437015,0.09451146,0.06495767,0.03254881,0.09294819
+B,table,meteor_flux_1e15,all 12 sites,network,336,28,0.09700493,0.07826429,0.1124309,0.09529337,0.07639435,0.1109222
+B,table,meteor_flux_1e15,all 12 sites,replica,336,28,0.2465286,0.2362153,0.2563713,0.244817,0.2343384,0.2548437
+B,table,meteor_flux_1e15,all 12 sites,persistence,336,28,0.001711565,0.001521986,0.00187723,,,
+B,table,dust_g_cm3,all 12 sites,lipas,336,28,0.09843634,0.08457976,0.1108625,0.09829942,0.0844379,0.1107213
+B,table,dust_g_cm3,all 12 sites,network,336,28,0.009332836,0.008113335,0.01040435,0.009195915,0.007962108,0.01028204
+B,table,dust_g_cm3,all 12 sites,replica,336,28,0.1147771,0.1008963,0.1269365,0.1146402,0.1007592,0.1267894
+B,table,dust_g_cm3,all 12 sites,persistence,336,28,0.0001369212,0.0001217898,0.000150186,,,
+B,"CRaTER, table input",radiation_mSv,all 12 sites,lipas,336,28,0.2153969,0.2075632,0.2239463,-0.0006009871,-0.00116263,6.428772e-05
+B,"CRaTER, table input",radiation_mSv,all 12 sites,network,336,28,0.1042294,0.02406271,0.1762054,-0.1117685,-0.1914377,-0.04413908
+B,"CRaTER, table input",radiation_mSv,all 12 sites,replica,336,28,0.1140124,0.03326056,0.1788861,-0.1019854,-0.1813643,-0.04320729
+B,"CRaTER, table input",radiation_mSv,all 12 sites,persistence,336,28,0.2159978,0.2081732,0.2241142,,,
+B,"CRaTER, CRaTER input",radiation_mSv,all 12 sites,lipas,336,28,0.1412607,0.003363494,0.2436176,-0.0005234047,-0.0009196264,0.0004037261
+B,"CRaTER, CRaTER input",radiation_mSv,all 12 sites,persistence,336,28,0.1417841,0.002980195,0.2445343,,,
+B,"CRaTER, CRaTER input",radiation_mSv,all 12 sites,recurrence27,24,2,0.001744808,0.00159862,0.00187966,0.0001179028,-0.00068673,0.00161355
+B,Diviner,temperature_C,main sites,lipas,1,1,11.31289,,,-4.517855,,
+B,Diviner,temperature_C,main sites,network,1,1,12.39019,,,-3.440548,,
+B,Diviner,temperature_C,main sites,replica,1,1,11.31289,,,-4.517855,,
+B,Diviner,temperature_C,main sites,persistence,1,1,15.83074,,,,,
+B,Diviner,temperature_C,main sites,diviner_mean_2009_2015,1,1,0.5471301,,,-15.28361,,
+B,Diviner,temperature_C,main sites,table_formula,1,1,11.31289,,,-4.517855,,
+B,Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),lipas,1,1,11.31289,,,-4.517855,,
+B,Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),network,1,1,12.39019,,,-3.440548,,
+B,Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),replica,1,1,11.31289,,,-4.517855,,
+B,Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),persistence,1,1,15.83074,,,,,
+B,Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),diviner_mean_2009_2015,1,1,0.5471301,,,-15.28361,,
+B,Diviner,temperature_C,Apollo 11 (Mare Tranquillitatis),table_formula,1,1,11.31289,,,-4.517855,,
+B,Diviner,temperature_C,all 12 sites,lipas,16,8,12.66289,,,-18.49906,,
+B,Diviner,temperature_C,all 12 sites,network,15,8,23.46601,,,-4.414185,,
+B,Diviner,temperature_C,all 12 sites,replica,16,8,10.52906,,,-20.63289,,
+B,Diviner,temperature_C,all 12 sites,persistence,16,8,31.16195,,,,,
+B,Diviner,temperature_C,all 12 sites,diviner_mean_2009_2015,16,8,7.195955,,,-23.96599,,
+B,Diviner,temperature_C,all 12 sites,table_formula,16,8,13.78578,,,-17.37617,,

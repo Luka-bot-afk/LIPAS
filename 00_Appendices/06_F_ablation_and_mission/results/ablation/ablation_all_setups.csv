@@ -1,0 +1,23 @@
+setup,removed_inputs,solar_rmse,radiation_rmse,solar_change,solar_change_percent,radiation_change,radiation_change_percent
+full model,0,0.85629352,0.11533327,0,0,0,0
+remove solar,1,6.773406,0.11533248,5.9171125,691.01452,-7.8329474e-07,-0.00067915768
+remove radiation,1,0.85629352,0.55480422,0,0,0.43947095,381.0444
+remove temperature,1,0.85629352,0.11533327,0,0,0,0
+remove moonquakes,1,0.85629352,0.11533327,0,0,0,0
+remove micrometeorites,1,0.85629352,0.11533327,0,0,0,0
+remove dust,1,0.85629352,0.11533327,0,0,0,0
+remove solar and radiation,2,6.773406,0.55472752,5.9171125,691.01452,0.43939425,380.9779
+remove solar and temperature,2,6.773406,0.11533248,5.9171125,691.01452,-7.8329474e-07,-0.00067915768
+remove solar and moonquakes,2,6.773406,0.11533248,5.9171125,691.01452,-7.8329474e-07,-0.00067915768
+remove solar and micrometeorites,2,6.773406,0.11533248,5.9171125,691.01452,-7.8329474e-07,-0.00067915768
+remove solar and dust,2,6.773406,0.11533248,5.9171125,691.01452,-7.8329474e-07,-0.00067915768
+remove radiation and temperature,2,0.85629352,0.55480422,0,0,0.43947095,381.0444
+remove radiation and moonquakes,2,0.85629352,0.55480422,0,0,0.43947095,381.0444
+remove radiation and micrometeorites,2,0.85629352,0.55480422,0,0,0.43947095,381.0444
+remove radiation and dust,2,0.85629352,0.55480422,0,0,0.43947095,381.0444
+remove temperature and moonquakes,2,0.85629352,0.11533327,0,0,0,0
+remove temperature and micrometeorites,2,0.85629352,0.11533327,0,0,0,0
+remove temperature and dust,2,0.85629352,0.11533327,0,0,0,0
+remove moonquakes and micrometeorites,2,0.85629352,0.11533327,0,0,0,0
+remove moonquakes and dust,2,0.85629352,0.11533327,0,0,0,0
+remove micrometeorites and dust,2,0.85629352,0.11533327,0,0,0,0
