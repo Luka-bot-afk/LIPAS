@@ -1,98 +1,99 @@
-"""Score the prototype, the replicas and persistence for 2025, and check the JavaScript forecasts.
+"""Score the random forest prototype on the next day answers.
 
-Every forecast is computed again here with NumPy from the weights, without the JavaScript code.
+The saved forest predicts the value of a date from the five days before it.
+This script builds one file for each main site from the study table, runs the
+forest through 1 January 2021, and scores the answers from 2 January 2019 to
+1 January 2021. Those are the same answer dates used for the Window A scores.
 """
-import argparse
-import json
-import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from make_data import APP, HAZARDS, HERE, INPUTS, MEASURED, SITES, WINDOW
+import prototype_random_forest as forest
 
-sys.path[:0] = [str(APP / '03_C_replicated_models'), str(APP / '05_E_lipas_model')]
-from data_ingestion import diviner_temp_C
-from lunar_physics import physics_temperature
-from lunar_sites import get_site_by_name
-from replica_runner import shared_physics
-from scoring import BLOCK_DAYS, score
-from scripts.run_14day_flagship_study import load_table, replica_vector
-
-
-def numpy_forecast(model, d):
-    time, season = 2 * np.pi * d.local_solar_time / 24, 2 * np.pi * d.day_of_year / d.days_in_year
-    x = np.column_stack([d[INPUTS[:12]], np.sin(time), np.cos(time), np.sin(season), np.cos(season)])
-    x = (x - model['input']['mean']) / model['input']['spread']
-    for k, layer in enumerate(model['layers']):
-        x = x @ np.reshape(layer['weights'], (layer['outputs'], layer['inputs'])).T + layer['bias']
-        if k < len(model['layers']) - 1:
-            x = np.maximum(x, 0)
-    return x * model['output']['spread'] + model['output']['mean']
-
-
-def daily_rows(made):
-    table = load_table()
-    table = table[table.date.between(*WINDOW) & table.site.isin(SITES)].sort_values(['site', 'date']).reset_index(drop=True)
-    rows = made[['site', 'date']].copy()
-    rows['target_date'] = (table.date + pd.Timedelta(days=1)).dt.strftime('%Y-%m-%d')
-    replicas = pd.DataFrame([replica_vector(r, shared_physics(r)) for _, r in table.iterrows()])
-    for h in HAZARDS:
-        rows[f'truth_{h}'], rows[f'prototype_{h}'] = table[f'target_{h}'], made[f'prototype_{h}']
-        rows[f'replica_{h}'], rows[f'persistence_{h}'] = replicas[h], table[h]
-    dose = pd.read_csv(MEASURED / 'crater_daily_dose.csv').set_index('date').surface_mSv_h
-    rows['truth_crater'], rows['crater_today'] = rows.target_date.map(dose), rows.date.map(dose)
-    return rows
+HERE = Path(__file__).resolve().parent
+APP = HERE.parent
+TABLE = APP / '04_D_data/data/study/lipas_study_table.csv.xz'
+ROWS = APP / '01_A_data_tables/windowA_rows.csv'
+OUT = HERE / 'rerun'
+SITES = [
+    'Apollo 11 (Mare Tranquillitatis)',
+    'Artemis III candidate - Nobile Rim 1 (south polar)',
+]
+COLUMNS = {
+    'radiation_mSv': 'radiation',
+    'solar_activity': 'solar_activity',
+    'moonquakes_per_day': 'moonquakes',
+    'dust_g_cm3': 'dust',
+    'meteor_flux_1e15': 'micrometeorites',
+    'temperature_C': 'temperature',
+}
+HAZARDS = [
+    ('radiation', 'proto_radiation', 'truth_radiation_mSv', 'replica_radiation_mSv', 'lipas_radiation_mSv', 'persistence_radiation_mSv'),
+    ('solar_activity', 'proto_solar_activity', 'truth_solar_activity', 'replica_solar_activity', 'lipas_solar_activity', 'persistence_solar_activity'),
+    ('moonquakes', 'proto_moonquakes', 'truth_moonquakes_per_day', 'replica_moonquakes_per_day', 'lipas_moonquakes_per_day', 'persistence_moonquakes_per_day'),
+    ('dust', 'proto_dust', 'truth_dust_g_cm3', 'replica_dust_g_cm3', 'lipas_dust_g_cm3', 'persistence_dust_g_cm3'),
+    ('micrometeorites', 'proto_micrometeorites', 'truth_meteor_flux_1e15', 'replica_meteor_flux_1e15', 'lipas_meteor_flux_1e15', 'persistence_meteor_flux_1e15'),
+    ('temperature', 'proto_temperature', 'truth_temperature_C', 'replica_temperature_C', 'lipas_temperature_C', 'persistence_temperature_C'),
+]
 
 
-def pass_scores_input(passes, made):
-    climate = json.loads((MEASURED / 'diviner_climatology_2009_2015.json').read_text())['sites']
-    rows = passes[['site', 'date', 'local_time_h']].copy()
-    rows['truth_diviner'], rows['prototype'] = passes.diviner_C, made.prototype_temperature_C
-    after = pd.to_datetime(passes.date) + pd.Timedelta(days=1)
-    rows['replica'] = [physics_temperature(s.lat, s.lon, h, s.albedo, s.emissivity, d.day_of_year, s.terrain, s.thermal_inertia)
-                       for s, h, d in zip(map(get_site_by_name, passes.site), passes.local_time_h, after)]
-    rows['persistence'] = passes.temperature_C
-    rows['diviner_mean_2009_2015'] = [diviner_temp_C(climate, s, h) for s, h in zip(passes.site, passes.local_time_h)]
-    return rows
+def site_file(table, site):
+    part = table[table.site == site][['date', *COLUMNS]].rename(columns=COLUMNS)
+    return part.sort_values('date')
 
 
-def all_scores(rows, passes):
-    days = [str(d.date()) for d in pd.date_range(*WINDOW)]
-    months = [f'2025-{m:02d}' for m in range(1, 13)]
-    names, out = ('prototype', 'replica', 'persistence'), []
-    for sites, chosen in [('main sites', SITES)] + [(s, [s]) for s in SITES]:
-        d, p = rows[rows.site.isin(chosen)], passes[passes.site.isin(chosen)]
-        jobs = [('table', h, d[f'truth_{h}'], {k: d[f'{k}_{h}'] for k in names}, d.date, days, BLOCK_DAYS['prototype']) for h in HAZARDS]
-        g = d.dropna(subset=['truth_crater', 'crater_today'])
-        jobs.append(('CRaTER', 'radiation_mSv', g.truth_crater, {**{k: g[f'{k}_radiation_mSv'] for k in names}, 'crater_today': g.crater_today},
-                     g.date, days, BLOCK_DAYS['prototype']))
-        jobs.append(('Diviner', 'temperature_C', p.truth_diviner, {k: p[k] for k in (*names, 'diviner_mean_2009_2015')},
-                     (pd.to_datetime(p.date) + pd.Timedelta(days=1)).dt.strftime('%Y-%m'), months, 1))
-        for answer, h, truth, forecasts, units, all_units, block in jobs:
-            out += [{'answer': answer, 'hazard': h, 'sites': sites, **rec} for rec in score(truth, forecasts, units, all_units, block)]
-    return pd.DataFrame(out)
+def forecast_site(table, site, folder):
+    path = folder / f'{site[:8].strip()}.csv'
+    site_file(table, site).to_csv(path, index=False)
+    forest.WINDOW_A_END = pd.Timestamp('2021-01-01', tz='UTC')
+    pred = forest.run_forecast(forest.load_data(str(path)))
+    pred = pred[pred.date.astype(str) >= '2019-01-02'].copy()
+    out = pd.DataFrame({
+        'site': site,
+        'target_date': pred.date.astype(str),
+        'proto_radiation': pred.radiation_pred,
+        'proto_solar_activity': pred.solar_activity_pred,
+        'proto_moonquakes': pred.moonquakes_pred,
+        'proto_dust': pred.dust_pred,
+        'proto_micrometeorites': pred.micrometeorites_pred,
+        'proto_temperature': pred.temperature_pred,
+    })
+    return out
+
+
+def rmse(a, b):
+    ok = np.isfinite(a) & np.isfinite(b)
+    return float(np.sqrt(np.mean((a[ok] - b[ok]) ** 2))), int(ok.sum())
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--rerun', action='store_true', help='use the weights and rows made by your own run')
-    args = ap.parse_args()
-    source, out = HERE / ('rerun' if args.rerun else 'results'), HERE / 'rerun'
-    model = json.loads((source / 'weights.json').read_text())
-    inputs, passes = pd.read_csv(source / 'rows_2025.csv'), pd.read_csv(source / 'passes_2025.csv')
-    made, made_passes = pd.read_csv(out / 'forecasts_2025.csv'), pd.read_csv(out / 'pass_forecasts_2025.csv')
-    columns = [f'prototype_{h}' for h in HAZARDS]
-    ok = all(m.date.equals(d.date) and m.site.equals(d.site) and np.allclose(m[columns], numpy_forecast(model, d), rtol=1e-9, atol=1e-9)
-             for m, d in ((made, inputs), (made_passes, passes)))
-    rows, rows_passes = daily_rows(made), pass_scores_input(passes, made_passes)
-    rows.to_csv(out / 'scored_rows_2025.csv', index=False, float_format='%.8g')
-    rows_passes.to_csv(out / 'scored_passes_2025.csv', index=False, float_format='%.8g')
-    scores = all_scores(rows, rows_passes)
-    scores.to_csv(out / 'scores_2025.csv', index=False, float_format='%.7g')
-    print(scores[scores.sites == 'main sites'].pivot(index=['answer', 'hazard'], columns='forecast', values='rmse').to_string(float_format='%.4g'))
-    print('PASS: NumPy gives the same forecasts as the JavaScript code' if ok else 'FAIL: the two forecasts differ')
-    raise SystemExit(0 if ok else 1)
+    OUT.mkdir(exist_ok=True)
+    table = pd.read_csv(TABLE)
+    forecasts = pd.concat([forecast_site(table, site, OUT) for site in SITES], ignore_index=True)
+    rows = pd.read_csv(ROWS)
+    scored = forecasts.merge(rows, on=['site', 'target_date'])
+    scores = []
+    for hazard, proto, truth, replica, lipas, persistence in HAZARDS:
+        scores.append({
+            'hazard': hazard,
+            'rows': len(scored),
+            'prototype': rmse(scored[proto], scored[truth])[0],
+            'replica': rmse(scored[replica], scored[truth])[0],
+            'lipas': rmse(scored[lipas], scored[truth])[0],
+            'persistence': rmse(scored[persistence], scored[truth])[0],
+        })
+    dose, n = rmse(scored.proto_radiation, scored.truth_crater)
+    scores.append({'hazard': 'crater_prototype', 'rows': n, 'prototype': dose, 'replica': np.nan, 'lipas': np.nan, 'persistence': np.nan})
+    dose, n = rmse(scored.replica_radiation_mSv, scored.truth_crater)
+    scores.append({'hazard': 'crater_replica', 'rows': n, 'prototype': dose, 'replica': np.nan, 'lipas': np.nan, 'persistence': np.nan})
+    dose, n = rmse(scored.lipas_radiation_mSv, scored.truth_crater)
+    scores.append({'hazard': 'crater_lipas_table', 'rows': n, 'prototype': dose, 'replica': np.nan, 'lipas': np.nan, 'persistence': np.nan})
+    forecasts.to_csv(OUT / 'forecasts.csv', index=False)
+    pd.DataFrame(scores).to_csv(OUT / 'scores.csv', index=False)
+    print(pd.DataFrame(scores).to_string(index=False))
+    print('PASS: prototype scores written to', OUT)
 
 
 if __name__ == '__main__':

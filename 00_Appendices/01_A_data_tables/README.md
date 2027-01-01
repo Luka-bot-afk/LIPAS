@@ -144,26 +144,4 @@ Table A.8. The split follows time within each site. Both windows lie in the test
 | Validation | 15% | 37,824 | 2009-04-13 | 2017-11-28 |
 | Test | 15% | 37,824 | 2017-11-29 | 2026-07-16 |
 
-## Replaced results
-
-The folder [`replaced/`](replaced/) holds the old scores. Do not cite them.
-
-Table A.9. Old and new RMSE against the table at the two main sites.
-
-| Window | Hazard | LIPAS old | LIPAS new | Replica old | Replica new | Persistence old | Persistence new |
-|---|---|---:|---:|---:|---:|---:|---:|
-| A | Solar activity | 0.363 | 0.363 | 0.748 | 0.748 | 0.363 | 0.363 |
-| A | Radiation | 0.00080 | 0.000838 | 0.0488 | 0.0816 | 0.00076 | 0.000764 |
-| A | Temperature | 1.01 | 0.743 | 53.08 | 43.5 | 30.45 | 30.2 |
-| A | Moonquakes | 0.433 | 0.434 | 1.286 | 1.29 | 0 | 0 |
-| A | Micrometeorites | 0 | 0.205 | 0.231 | 0.176 | 0.221 | 0.00175 |
-| A | Dust | 0.041 | 0.0411 | 0.047 | 0.0494 | 0.000140 | 0.00014 |
-| B | Solar activity | 21.07 | 21.1 | 29.90 | 29.9 | 20.29 | 20.3 |
-| B | Radiation | 0.0011 | 0.00112 | 0.115 | 0.154 | 0 | 0 |
-| B | Temperature | 0.85 | 0.871 | 51.87 | 44.8 | 29.60 | 30.3 |
-| B | Moonquakes | 0.412 | 0.434 | 1.253 | 1.31 | 0 | 0 |
-| B | Micrometeorites | 0 | 0.0695 | 0.363 | 0.247 | 0.155 | 0.00171 |
-| B | Dust | 0.0368 | 0.0389 | 0.0437 | 0.0446 | 0.000138 | 0.000137 |
-
-The scores changed because each site now has its own local time, the replicas now forecast the next day, and micrometeorites are scored against the table values.
 

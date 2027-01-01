@@ -16,7 +16,7 @@ OUT = ROOT / 'rerun/measurements'
 API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
 MOON_KM = 1737.4
 MAX_DEG = 0.5
-# Each window, plus the extra day needed for next day values. The prototype study uses 2025.
+# Each window, plus the extra day needed for next day values.
 SPANS = {'A': ('2019-01-01', '2021-01-02'), 'B': ('2024-05-01', '2024-05-30'), '2025': ('2025-01-01', '2026-01-03')}
 
 
@@ -61,7 +61,7 @@ def passes(track):
     polar = df.site.str.contains('Nobile Rim')
     near = df[polar].groupby(df.time_utc.dt.date)['track_distance_deg'].idxmin()
     df = df[~polar | df.index.isin(near)].sort_values('julian_day')
-    # The prototype study is scored at the two main sites only.
+    # The 2025 tracks keep only the two main sites.
     main_sites = df.site.str.startswith('Apollo 11') | df.site.str.contains('Nobile Rim')
     return df[main_sites | (df.time_utc < SPANS['2025'][0])]
 

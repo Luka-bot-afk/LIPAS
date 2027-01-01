@@ -130,23 +130,26 @@ def check_studies():
 
 
 def check_prototype(table):
-    from score_prototype import all_scores, numpy_forecast
     d = PROTOTYPE / 'results'
-    model, rows, passes = json.loads((d / 'weights.json').read_text()), pd.read_csv(d / 'scored_rows_2025.csv'), pd.read_csv(d / 'scored_passes_2025.csv')
-    check('prototype rows, dates and sites', len(rows) == 730 and set(rows.site) == set(SITES) and rows.date.min() == '2025-01-01' and rows.date.max() == '2025-12-31')
-    t = table.assign(key=table.date.dt.strftime('%Y-%m-%d')).set_index(['site', 'key'])[HAZARDS]
-    for name, day in (('truth', 'target_date'), ('persistence', 'date')):
-        check(f'prototype {name} values equal the table', np.allclose(rows[[f'{name}_{h}' for h in HAZARDS]], t.loc[list(zip(rows.site, rows[day]))], rtol=1e-5))
-    dose = pd.read_csv(MEASURED / 'crater_daily_dose.csv').set_index('date').surface_mSv_h
-    check('prototype CRaTER answers equal the dose file', np.allclose(rows.truth_crater, rows.target_date.map(dose), rtol=1e-5, equal_nan=True))
-    p = pd.read_csv(MEASURED / 'diviner_passes.csv')
-    p = p[p.time_utc.str.startswith('2025') & p.site.isin(SITES)].sort_values(['site', 'time_utc'])
-    check('prototype Diviner answers equal the pass file', len(p) == len(passes) and np.allclose(p.temperature_C, passes.truth_diviner, rtol=1e-5))
-    check('prototype forecasts follow from the weights', np.allclose(
-        numpy_forecast(model, pd.read_csv(d / 'rows_2025.csv')), rows[[f'prototype_{h}' for h in HAZARDS]], rtol=1e-5, atol=1e-6))
-    new, old = all_scores(rows, passes), pd.read_csv(d / 'scores_2025.csv')
-    check('prototype scores and ranges equal those of the rows', np.allclose(
-        new.select_dtypes('number'), old[new.select_dtypes('number').columns], rtol=1e-3, atol=2e-6, equal_nan=True), f'{len(new)} scores')
+    scores = pd.read_csv(d / 'scores.csv').set_index('hazard')
+    forecasts = pd.read_csv(d / 'forecasts.csv')
+    rows = pd.read_csv(TABLES / 'windowA_rows.csv')
+    scored = forecasts.merge(rows, on=['site', 'target_date'])
+    check('prototype rows, dates and sites', len(forecasts) == 1462 and set(forecasts.site) == set(SITES) and forecasts.target_date.min() == '2019-01-02' and forecasts.target_date.max() == '2021-01-01')
+    pairs = {
+        'solar_activity': ('proto_solar_activity', 'truth_solar_activity'),
+        'radiation': ('proto_radiation', 'truth_radiation_mSv'),
+        'temperature': ('proto_temperature', 'truth_temperature_C'),
+        'moonquakes': ('proto_moonquakes', 'truth_moonquakes_per_day'),
+        'micrometeorites': ('proto_micrometeorites', 'truth_meteor_flux_1e15'),
+        'dust': ('proto_dust', 'truth_dust_g_cm3'),
+    }
+    for hazard, (proto, truth) in pairs.items():
+        err = float(np.sqrt(np.mean((scored[proto] - scored[truth]) ** 2)))
+        check(f'prototype {hazard} score', abs(err - float(scores.loc[hazard, 'prototype'])) < 1e-6 and int(scores.loc[hazard, 'rows']) == 1462)
+    dose = scored[np.isfinite(scored.truth_crater)]
+    err = float(np.sqrt(np.mean((dose.proto_radiation - dose.truth_crater) ** 2)))
+    check('prototype CRaTER score', abs(err - float(scores.loc['crater_prototype', 'prototype'])) < 1e-6 and len(dose) == 1446)
 
 
 def check_splits(report):

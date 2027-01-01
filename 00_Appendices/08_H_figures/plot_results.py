@@ -153,31 +153,24 @@ def plot_mix(out, dpi):
 
 def plot_prototype(out, dpi):
     folder = APP / '10_J_prototype/results'
-    d, p = pd.read_csv(folder / 'scored_rows_2025.csv', parse_dates=['target_date']), pd.read_csv(folder / 'scored_passes_2025.csv')
-    d = d[d.site == SITES[0][0]]
-    names = {'solar_activity': 'Solar activity (index)', 'radiation_mSv': 'Radiation (table value)', 'temperature_C': 'Temperature (°C)',
-             'moonquakes_per_day': 'Moonquakes (per day)', 'meteor_flux_1e15': 'Micrometeorites', 'dust_g_cm3': 'Dust'}
-    lines = [('replica', 'Replica', '#d9531e', '-', 1.0), ('persistence', "Persistence (today's value)", '#8a8a8a', '-', 1.6), ('prototype', 'Prototype', '#1f5fd6', '--', 1.2)]
-    fig, axes = plt.subplots(4, 2, figsize=(11, 11))
-    for ax, (h, name) in zip(axes.flat, names.items()):
-        ax.plot(d.target_date, d[f'truth_{h}'], color='black', lw=2.2, label='Answer')
-        for key, label, color, style, width in lines:
-            ax.plot(d.target_date, d[f'{key}_{h}'], color=color, ls=style, lw=width, label=label)
-        ax.set_ylabel(name)
-        dates(ax)
-    a, b = axes[3]
-    a.plot(d.target_date, d.truth_crater, color='black', lw=2.2)
-    for key, _, color, style, width in lines:
-        a.plot(d.target_date, d[f'{key}_radiation_mSv'], color=color, ls=style, lw=width)
-    a.set_ylabel('CRaTER dose (mSv/h)')
-    dates(a)
-    p = p.sort_values('local_time_h')
-    b.plot(p.local_time_h, p.truth_diviner, 'o', color='black', ms=6)
-    for (key, _, color, _, _), mark in zip(lines, 'sD^'):
-        b.plot(p.local_time_h, p[key], mark, color=color, ms=4)
-    b.set_ylabel('Diviner passes (°C)')
-    b.set_xlabel('Local time (hours)')
-    save(fig, list(axes.flat), 'Prototype study at Apollo 11, 2025', out / 'prototype_2025.png', dpi)
+    d = pd.read_csv(folder / 'forecasts.csv', parse_dates=['target_date'])
+    d = d[d.site.str.startswith('Apollo 11')].sort_values('target_date')
+    rows = pd.read_csv(APP / '01_A_data_tables/windowA_rows.csv', parse_dates=['target_date'])
+    rows = rows[rows.site.str.startswith('Apollo 11')].sort_values('target_date')
+    specs = [
+        ('solar_activity', 'truth_solar_activity', 'replica_solar_activity', 'persistence_solar_activity', 'proto_solar_activity', 'prototype_solar.png', 'Solar activity at Apollo 11, 2019 to 2020'),
+        ('radiation', 'truth_radiation_mSv', 'replica_radiation_mSv', 'persistence_radiation_mSv', 'proto_radiation', 'prototype_radiation.png', 'Radiation at Apollo 11, 2019 to 2020'),
+        ('temperature', 'truth_temperature_C', 'replica_temperature_C', 'persistence_temperature_C', 'proto_temperature', 'prototype_temperature.png', 'Temperature at Apollo 11, 2019 to 2020'),
+    ]
+    for _, truth, replica, persistence, proto, name, title in specs:
+        fig, ax = plt.subplots(figsize=(8.2, 3.6))
+        ax.plot(rows.target_date, rows[truth], color='black', lw=1.4, label='Answer')
+        ax.plot(rows.target_date, rows[replica], color='#d95f02', lw=1.0, label='Replica')
+        ax.plot(d.target_date, d[proto], color='#3b5bdb', lw=1.0, ls='--', label='Prototype')
+        ax.plot(rows.target_date, rows[persistence], color='#868e96', lw=0.8, label='Persistence')
+        ax.set_title(title)
+        ax.legend(frameon=False, ncol=4)
+        save(fig, [ax], title, out / name, dpi)
 
 
 def main():

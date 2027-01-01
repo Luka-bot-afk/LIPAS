@@ -27,13 +27,11 @@ Start with [Appendix I](09_I_rerun_order/). It gives every command in order, wha
 | `persistence` | Today's value repeated |
 | `recurrence27` | The value 27 days before the target day |
 
-Folders named `replaced` hold older results that must not be cited.
-
 ## Appendix A: Data tables
 
 Scores and ranges for LIPAS, the network alone, the replicas and persistence, with the daily rows and data splits.
 
-[Overview](01_A_data_tables/) · [Window A scores](01_A_data_tables/windowA_scores.csv) · [Window B scores](01_A_data_tables/windowB_scores.csv) · [Window A rows](01_A_data_tables/windowA_rows.csv) · [Window B rows](01_A_data_tables/windowB_rows.csv) · [Replaced results](01_A_data_tables/replaced/)
+[Overview](01_A_data_tables/) · [Window A scores](01_A_data_tables/windowA_scores.csv) · [Window B scores](01_A_data_tables/windowB_scores.csv) · [Window A rows](01_A_data_tables/windowA_rows.csv) · [Window B rows](01_A_data_tables/windowB_rows.csv)
 
 ## Appendix B: Qualitative comparison
 
@@ -85,9 +83,9 @@ Step-by-step setup and the order in which to run the studies.
 
 ## Appendix J: Prototype
 
-The prototype code, its weights, the targets, the window dates and the commands to repeat the study.
+The random forest prototype, its scores, and the forecasts for 2 January 2019 to 1 January 2021.
 
-[Overview](10_J_prototype/) · [Scores](10_J_prototype/results/scores_2025.csv)
+[Overview](10_J_prototype/) · [Scores](10_J_prototype/results/scores.csv)
 
 ## Known gaps
 

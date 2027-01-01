@@ -62,9 +62,17 @@ Fig. H.14. Scripted spacewalk at Apollo 11 from T+0 to T+457, start day 13 Janua
 
 Fig. H.15. What each LIPAS forecast is made of, using the starting weights. The solar rule and a correction from today's temperature error change the first and third bar on some days. The network share can be lower in storm conditions.
 
-![Figure H.16](results/prototype_2025.png)
+![Figure H.16](results/prototype_solar.png)
 
-Fig. H.16. Prototype study at Apollo 11 in 2025. The first six panels show the table answers. The last two show the CRaTER dose and the Diviner passes.
+Fig. H.16. Prototype solar activity at Apollo 11, 1 January 2019 to 31 December 2020.
+
+![Figure H.17](results/prototype_radiation.png)
+
+Fig. H.17. Prototype radiation at Apollo 11, 1 January 2019 to 31 December 2020.
+
+![Figure H.18](results/prototype_temperature.png)
+
+Fig. H.18. Prototype temperature at Apollo 11, 1 January 2019 to 31 December 2020.
 
 ## Draw the figures again
 
@@ -72,7 +80,7 @@ Fig. H.16. Prototype study at Apollo 11 in 2025. The first six panels show the t
 python 08_H_figures/plot_results.py
 ```
 
-This writes 16 images to `08_H_figures/rerun/`. To draw your own reruns:
+This writes 18 images to `08_H_figures/rerun/`. To draw your own reruns:
 
 ```bash
 python 08_H_figures/plot_results.py --rows-dir 05_E_lipas_model/rerun --mission-dir 06_F_ablation_and_mission/rerun/mission
@@ -82,10 +90,10 @@ python 08_H_figures/plot_results.py --rows-dir 05_E_lipas_model/rerun --mission-
 
 These two screenshots show the website on an older date. They are not results.
 
-![Figure H.17](ui/live-axes.png)
+![Figure H.19](ui/live-axes.png)
 
-Fig. H.17. The Moon globe of the LIPAS website.
+Fig. H.19. The Moon globe of the LIPAS website.
 
-![Figure H.18](ui/lro-sidebar.png)
+![Figure H.20](ui/lro-sidebar.png)
 
-Fig. H.18. The website sidebar for the Lunar Reconnaissance Orbiter.
+Fig. H.20. The website sidebar for the Lunar Reconnaissance Orbiter.

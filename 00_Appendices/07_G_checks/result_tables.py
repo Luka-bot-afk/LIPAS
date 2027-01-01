@@ -155,14 +155,23 @@ def appendix_f():
 
 # The prototype study. The Diviner mean is the mean of 2009 to 2015 at the same local hour.
 def appendix_j():
-    s = pd.read_csv(APP / '10_J_prototype/results/scores_2025.csv')
-    s = s[s.sites == 'main sites']
-    names = ('prototype', 'replica', 'persistence')
-    out = ['| Hazard and answer | Rows | Prototype | Replica | Persistence | Prototype range | Range of prototype minus persistence |', '|---|---:|---:|---:|---:|---|---|']
-    for answer, hazard in s[['answer', 'hazard']].drop_duplicates().itertuples(index=False):
-        g = s[(s.answer == answer) & (s.hazard == hazard)].set_index('forecast')
-        x, title = g.loc['prototype'], NAMES.get((answer, hazard), 'Radiation, CRaTER dose')
-        out.append(f'| {title} | {x['rows']} | ' + ' | '.join(num(g.rmse[n]) for n in names) + f' | {span(x.rmse_low, x.rmse_high)} | {span(x.minus_low, x.minus_high)} |')
+    s = pd.read_csv(APP / '10_J_prototype/results/scores.csv').set_index('hazard')
+    names = [
+        ('solar_activity', 'Solar activity'),
+        ('radiation', 'Radiation'),
+        ('temperature', 'Temperature'),
+        ('moonquakes', 'Moonquakes'),
+        ('micrometeorites', 'Micrometeorites'),
+        ('dust', 'Dust'),
+    ]
+    out = ['| Hazard | Rows | Prototype | Replica | LIPAS | Persistence |', '|---|---:|---:|---:|---:|---:|']
+    for key, title in names:
+        row = s.loc[key]
+        out.append(f'| {title} | {int(row.rows)} | {num(row.prototype)} | {num(row.replica)} | {num(row.lipas)} | {num(row.persistence)} |')
+    out += ['', '| Forecast scored against CRaTER | Rows | RMSE |', '|---|---:|---:|']
+    for key, title in (('crater_prototype', 'Prototype'), ('crater_replica', 'Replica'), ('crater_lipas_table', 'LIPAS')):
+        row = s.loc[key]
+        out.append(f'| {title} | {int(row.rows)} | {num(row.prototype)} |')
     return {'Prototype scores': out}
 
 

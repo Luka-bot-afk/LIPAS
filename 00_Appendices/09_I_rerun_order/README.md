@@ -1,6 +1,6 @@
 # Appendix I: Rerun order
 
-Follow the steps in order. Run every command from the `00_Appendices` folder. The commands are for a Linux or macOS shell. They were tested with Python 3.12 and the package versions in `requirements.txt`. Step 6 was tested with Node.js 20 and 24. No graphics card is needed, and TensorFlow warnings about missing drivers can be ignored.
+Follow the steps in order. Run every command from the `00_Appendices` folder. The commands are for a Linux or macOS shell. They were tested with Python 3.12 and the package versions in `requirements.txt`. No graphics card is needed, and TensorFlow warnings about missing drivers can be ignored.
 
 The bundled files are enough for every step. Reruns write only to `rerun/` folders and never change the published files.
 
@@ -50,13 +50,10 @@ python 06_F_ablation_and_mission/run_mission_simulation.py
 
 ## Step 6. Run the prototype study
 
-This step also needs [Node.js](https://nodejs.org) 20 or newer.
+The script builds one file for each main site from the study table, runs the random forest, and scores the next day answers. The published scores are in `10_J_prototype/results/scores.csv`.
 
 ```bash
-python 10_J_prototype/make_data.py
-node 10_J_prototype/train.mjs
-node 10_J_prototype/forecast.mjs --rerun
-python 10_J_prototype/score_prototype.py --rerun
+python 10_J_prototype/score_prototype.py
 ```
 
 The last line must start with `PASS`.
@@ -89,9 +86,9 @@ Times were measured on a 4 core Linux computer without a graphics card. They var
 | 4, Window B | `05_E_lipas_model/rerun/windowB_*`, 5 files | Step 7 | 10 s |
 | 5, ablation | `06_F_ablation_and_mission/rerun/ablation/`, 2 files, 22 setups | Step 7 | 75 s |
 | 5, mission | `06_F_ablation_and_mission/rerun/mission/`, 6 files | Step 7 | 50 s |
-| 6 | `10_J_prototype/rerun/`, 9 files | Last line starts with `PASS`, then step 7 | 60 s |
+| 6 | `10_J_prototype/rerun/`, 4 files | Last line starts with `PASS`, then step 7 | 90 s |
 | 7 | Nothing | Last line starts with `PASS` | 10 s |
-| 8 | `08_H_figures/rerun/`, 16 images | By eye | 15 s |
+| 8 | `08_H_figures/rerun/`, 18 images | By eye | 20 s |
 
 Runs are deterministic, so a second run gives the same numbers.
 

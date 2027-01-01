@@ -89,6 +89,3 @@ python 06_F_ablation_and_mission/run_mission_simulation.py
 python 07_G_checks/verify_paper_metrics.py --compare
 ```
 
-## Replaced results
-
-[`results/replaced/`](results/replaced/) holds the older runs for July 2026. Do not cite them.
