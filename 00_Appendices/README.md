@@ -92,7 +92,6 @@ The prototype code, its weights, the targets, the window dates and the commands 
 ## Known gaps
 
 - The manuscript itself is not included here.
-- Some old rows have no original record and should be removed ([Appendix A](01_A_data_tables/#april-prototype-rows)).
 - The script that selected the final solar rule was not saved, and earlier candidate rules were compared on Window B. The step that chose the blend and prior settings is also not included ([Appendix E](05_E_lipas_model/)).
 - The original training configuration and the exact original training file are not available ([Appendix E](05_E_lipas_model/)).
 - Some raw source archives are missing, so the original training table cannot be built from raw data. The bundled files are enough for every study ([Appendix D](04_D_data/)).

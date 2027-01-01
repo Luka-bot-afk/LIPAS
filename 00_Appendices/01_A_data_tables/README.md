@@ -167,6 +167,3 @@ Table A.9. Old and new RMSE against the table at the two main sites.
 
 The scores changed because each site now has its own local time, the replicas now forecast the next day, and micrometeorites are scored against the table values.
 
-## April prototype rows
-
-The folder [`april_prototype_to_remove/`](april_prototype_to_remove/) holds old rows without an original record. They are not used and should be removed.
