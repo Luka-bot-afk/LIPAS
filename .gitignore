@@ -16,5 +16,7 @@ dist/
 00_Appendices/04_D_data/data/*
 !00_Appendices/04_D_data/data/archives/
 !00_Appendices/04_D_data/data/ingested_extended/
+!00_Appendices/04_D_data/data/study/
+!00_Appendices/04_D_data/data/measurements/
 00_Appendices/04_D_data/data/archives/*
 !00_Appendices/04_D_data/data/archives/omni2_daily.csv.xz

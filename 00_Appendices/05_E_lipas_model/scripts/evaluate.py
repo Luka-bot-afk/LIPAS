@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -10,6 +11,7 @@ from data_ingestion import (
     split_extended_dataset,
     load_training_csv,
 )
+from nextday_serve import LST_STEP_PER_DAY
 from space_weather_model import (
     load_saved_model,
     make_sliding_windows_grouped,
@@ -24,6 +26,15 @@ def _rmse(a, b):
     return float(np.sqrt(np.mean((a - b) ** 2)))
 def _mae(a, b):
     return float(np.mean(np.abs(a - b)))
+# Date of the last day of each window, in the order used by make_sliding_windows_grouped.
+def _window_dates(dates, groups, length, stride):
+    out = []
+    for g in np.unique(groups):
+        d = [str(x)[:10] for x in np.asarray(dates)[np.asarray(groups) == g]]
+        out += [d[i + length - 1] for i in range(0, len(d) - length + 1, stride)]
+    return out
+
+
 def evaluate_extended(csv_path, model_dir, sequence_length=SEQUENCE_LENGTH, window_stride=7, max_samples=None):
     model = load_saved_model(model_dir, set_global=False)
     if model is None:
@@ -45,21 +56,26 @@ def evaluate_extended(csv_path, model_dir, sequence_length=SEQUENCE_LENGTH, wind
             Xs, Y_test, g_test, sequence_length=sequence_length, stride=window_stride,
         )
         raw = Xw[:, -1, :] * std + mean
+        dates = _window_dates(split['dates_test'], g_test, sequence_length, window_stride)
     else:
         Xw, Yw = Xs, Y_test
         raw = X_test
+        dates = [str(d)[:10] for d in split['dates_test']]
     sampled = False
     if max_samples is not None and len(Xw) > int(max_samples):
         rng = np.random.default_rng(42)
         idx = np.sort(rng.choice(len(Xw), size=int(max_samples), replace=False))
-        Xw, Yw, raw = Xw[idx], Yw[idx], raw[idx]
+        Xw, Yw, raw, dates = Xw[idx], Yw[idx], raw[idx], [dates[i] for i in idx]
         sampled = True
     preds = model.predict(Xw, verbose=0, batch_size=min(512, len(Xw)))
     phys = np.zeros_like(Yw)
     regimes = []
     for i in range(len(raw)):
+        # Physics for the next day, the day of the target.
+        day = date.fromisoformat(dates[i]) + timedelta(days=1)
         p = physics_estimate(raw[i, :6], lat=float(raw[i, 6]), lon=float(raw[i, 7]),
-                             local_time=float(raw[i, 8]))
+                             local_time=(float(raw[i, 8]) + LST_STEP_PER_DAY) % 24.0,
+                             day_of_year=day.timetuple().tm_yday, extra={'date': str(day)})
         phys[i] = [p['solar'], p['radiation'], p['temperature'],
                    p['moonquakes'], p['micrometeorites'], p['dust']]
         regimes.append(p.get('regime') or {})

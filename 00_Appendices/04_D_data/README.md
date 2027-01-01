@@ -1,20 +1,36 @@
 # Appendix D: Data and build scripts
 
-The bundled tables are all that is needed to reproduce the reported results. The fetch and rebuild scripts further down are optional.
-
-## Bundled data
-
-The scripts read these `.csv.xz` files directly, so there is no need to unpack them. Paths in this appendix are relative to `04_D_data` unless they start with a folder of another appendix.
+The bundled files are all that is needed to reproduce the reported results. Every study reads the study table. Paths are relative to `04_D_data` unless they start with a folder of another appendix.
 
 Table D.1. Bundled data files.
 
 | File | Rows | Contents |
 |---|---:|---|
-| `data/ingested_extended/extended_training_window_B_ready.csv.xz` | 252,192 | Daily table for 12 sites, 1969-01-01 to 2026-07-16. Used for splits, the leakage audit, and the mission simulation. |
-| `data/ingested_extended/extended_training_window_B_ready_eval.csv.xz` | 252,420 | The same history extended to 2026-08-04 with 228 proxy rows. Used for Window A, Window B, and the ablation. |
-| `data/archives/omni2_daily.csv.xz` | 21,184 | Daily means of NASA OMNI2 data from 1969-01-01. Kp values end on 2026-11-24. Later rows up to 2026-12-31 are empty. |
+| `data/study/lipas_study_table.csv.xz` | 252,192 | Daily table for 12 sites, 1969-01-01 to 2026-07-16. Used for every study |
+| `data/ingested_extended/extended_training_window_B_ready.csv.xz` | 252,192 | The training table with the old shared clock. Unchanged. Used for the data splits, the leakage audit and the network check, and as the input of the study table |
+| `data/archives/omni2_daily.csv.xz` | 21,184 | Daily means of NASA OMNI2 data from 1969-01-01 |
+| `data/measurements/crater_daily_dose.csv` | 1,127 | Daily radiation dose from CRaTER for both windows and 2025 |
+| `data/measurements/diviner_passes.csv` | 679 | Surface temperature from Diviner at each pass of the orbiter over a site |
+| `data/measurements/diviner_climatology_2009_2015.json` | 13 sites | Mean Diviner temperature for each local hour, 2009 to 2015 |
+| `data/measurements/lro_passes.csv`, `lro_daily_height.csv` | 881 and 1,128 | Orbiter passes and daily height from JPL Horizons |
+| `data/measurements/sun_position_horizons.csv.xz` | 21,184 | Longitude and latitude under the Sun at 00:00 UT from JPL Horizons. Used to test the site clocks |
 
-The `window_B_ready` file names are kept from the original pipeline. The evaluation table serves both windows.
+In the OMNI2 file, Kp, Ap and F10.7 end on 24 November 2026, wind speed and density on 23 November, and Bz on 12 November. The later rows keep their dates, and 25 November also has one Dst value. Kp is missing on 37 rows.
+
+An earlier table with 228 added formula rows after 16 July 2026 was removed, because no study needs it. It is in the repository at commit `507f4cf`.
+
+## How the study table is made
+
+Temperature, micrometeorite flux, dust and the lunar clock in the training table follow simple formulas on every row. The largest gap is below 0.000001. `scripts/build_study_table.py` proves this first and then makes these changes:
+
+1. **Clock.** The training table gives all sites one local time. Each site now has its own: the shared time plus longitude divided by 15, in hours. It agrees with JPL Horizons to within 0.62 hours. The shared clock stands for a time near the middle of the day, while Horizons is read at 00:00 UT.
+2. **Temperature.** The same formula at the new local time: solar constant 1361 W/m², albedo 0.07, emissivity 0.95, and a night curve. The night curve starts at minus 20 °C at sunset.
+3. **Micrometeorites and dust.** Flux is 1.6 × (1 + 0.18 × (0.5 + 0.5 × sin(2π × day of year / days in the year))). Dust is 1.5 + 0.08 × (flux minus 1.6).
+4. **Site values.** Regolith depth and thermal inertia come from `lunar_sites.py`. The values of the polar sites are placeholders.
+5. **Space weather.** Kp, Bz, wind speed and density come from OMNI2. Days without a value keep the old one and have `drivers_filled` = 1. There are 2,873 such days.
+6. **Targets.** Each `target_` column is the value on the next day. The last day has none.
+
+Solar activity, radiation and moonquakes are not changed. The network was trained on the training table and not on this one ([Appendix E](../05_E_lipas_model/#training-data)).
 
 ## Columns
 
@@ -24,7 +40,7 @@ Table D.2. The 18 input features.
 
 | Column | Meaning |
 |---|---|
-| `solar_activity`, `radiation_mSv`, `temperature_C`, `moonquakes_per_day`, `meteor_flux_1e15`, `dust_g_cm3` | The six hazards on that day. Units are listed in [Appendix A](../01_A_data_tables/#units). |
+| `solar_activity`, `radiation_mSv`, `temperature_C`, `moonquakes_per_day`, `meteor_flux_1e15`, `dust_g_cm3` | The six hazards on that day. Units are listed in [Appendix A](../01_A_data_tables/#answers). |
 | `lat`, `lon` | Site latitude and longitude in degrees |
 | `local_solar_time` | Local solar time in hours (0 to 24) |
 | `hour_of_day` | Same value as `local_solar_time` |
@@ -36,23 +52,51 @@ Table D.2. The 18 input features.
 | `regolith_depth` | Regolith depth in metres, from `lunar_sites.py` |
 | `thermal_inertia` | Thermal inertia value, from `lunar_sites.py` |
 
-The six `target_` columns hold the value of each hazard on the following day. The evaluation table adds `label_source`, which is `training_table` or `post_train_proxy`. The OMNI2 file also holds `dst` (nT), `ap`, and `f107` (solar flux units).
+Three more columns mark filled values: `drivers_filled`, `defaults_filled` (6 July 2026, when solar activity and radiation hold default values) and `moonquakes_filled` (the value 46). The OMNI2 file also holds `dst` (nT), `ap`, and `f107` (solar flux units).
 
 ## Where the values come from
 
-The exact script run that produced the bundled training table is not recorded. The build code in `build_extended_training_dataset` (`05_E_lipas_model/data_ingestion.py`) mixes observations with the physics functions in `lunar_physics.py`. Temperature, micrometeorite flux, and dust are largely or wholly generated by those functions, and radiation is mixed with the physics estimate. Many targets are therefore proxies. They are not direct measurements at the lunar surface.
+| Column | Origin |
+|---|---|
+| Solar activity | A count of solar flares above a monthly floor. |
+| Radiation | A mix of a constant 0.057, daily dose values from 2009 to 2012, and a formula based on solar radio brightness. In both windows it is the radio formula, with one value per month. |
+| Temperature, micrometeorites, dust | The formulas above |
+| Moonquakes | The filled value 46 on 82.5% of training days and in both windows. |
 
-## Rebuild the evaluation table
+The CRaTER and Diviner files hold the measurements. The run that made the training table is not recorded.
 
-Run from the `00_Appendices` folder:
+## Measurements
+
+**CRaTER.** The instrument carries a small dosimeter that adds up dose all day. `fetch_crater_dose.py` reads the total at the start of each day from the housekeeping files at the [Planetary Data System](https://pds-ppi.igpp.ucla.edu/data/LRO-L-CRAT-3_4-DDR-PROCESSED-V1.0/DATA/). The daily change is scaled to 24 hours and then:
+
+- multiplied by 13.6 / 20, because the measured step of the dosimeter is 13.6 microrad and the archive uses 20 (Mazur et al., 2011);
+- moved to the surface with 1 / (1 + √(1 minus (R / (R + h))²)), where h is the orbiter height (Schwadron et al., 2012);
+- turned into dose equivalent with 57.1 / 13.2, the ratio measured on the surface by Chang'e 4 (Zhang et al., 2020).
+
+The counter sometimes drops by one full 16 bit range, 1.31072 rad, and jumps back up some days later. Both days are corrected by that amount and marked in the `note` column. A large rise without an earlier drop is a real storm and is kept. A few days have no value. The dosimeter paper gives about 20% uncertainty, the total is stored in steps of 0.001 to 0.005 rad, and one value stands for the whole Moon.
+
+**Diviner.** A pass counts when the orbiter track comes within 0.5 degrees of a site. For the point near Nobile Rim only the closest pass of a day is used, because the orbiter passes the pole many times a day. `fetch_diviner_passes.py` reads the footprints within 0.5 degrees with an emission angle below 15 degrees and clean flags, and needs at least 100 values in each of channels 6 to 9. `reduce_diviner.py` turns the channels into one temperature following Paige et al. (2010). Shackleton has no pass, and the point near Nobile Rim has none in Window B or 2025. For 2025 only the two main sites are included.
+
+References: Mazur et al., 2011, Space Weather 9, S07002, https://doi.org/10.1029/2010SW000641. Schwadron et al., 2012, Journal of Geophysical Research: Planets 117, E00H13, https://doi.org/10.1029/2011JE003978. Zhang et al., 2020, Science Advances 6, eaaz1334, https://doi.org/10.1126/sciadv.aaz1334. Paige et al., 2010, Science 330, 479 to 482, https://doi.org/10.1126/science.1187726.
+
+## Rebuild
+
+Run from the `00_Appendices` folder. The first command takes about 35 seconds and ends with `PASS` when the result matches the bundled table.
 
 ```bash
-python 04_D_data/scripts/build_eval_csv_draft27.py
+python 04_D_data/scripts/build_study_table.py
 ```
 
-This writes `04_D_data/rerun/extended_training_window_B_ready_eval.csv` and leaves the bundled copy unchanged. The output should report `rows 252420 max 2026-08-04`.
+The measurement files can be downloaded again. This is optional and slow, because it reads about 2,050 archive files.
 
-The added rows cover 17 July to 4 August 2026. Solar activity is derived from OMNI2 F10.7 and Kp, the other hazards come from `physics_estimate`, and each target equals the input of the same day. Only the ablation in [Appendix F](../06_F_ablation_and_mission/) uses any of these rows.
+```bash
+python 04_D_data/scripts/fetch_lro_track.py
+python 04_D_data/scripts/fetch_crater_dose.py
+python 04_D_data/scripts/fetch_diviner_passes.py
+python 07_G_checks/verify_paper_metrics.py --compare
+```
+
+They write to `04_D_data/rerun/measurements/`. Raw files are kept in `04_D_data/rerun/raw/`, so a second run is fast.
 
 ## Optional fetch and rebuild scripts
 

@@ -2,7 +2,7 @@
 
 Supporting material for *Building and evaluating a hybrid machine-learning approach to lunar space-weather forecasting*.
 
-Start with [Appendix I](09_I_rerun_order/) to set up Python and rerun the studies. All commands in every appendix are run from this folder (`00_Appendices`). Reruns write to a `rerun/` folder inside the relevant appendix and leave the published files unchanged.
+Start with [Appendix I](09_I_rerun_order/). It gives every command in order, what it writes and how to tell that the result matches. All commands in every appendix are run from this folder (`00_Appendices`). Reruns write to a `rerun/` folder inside the relevant appendix and leave the published files unchanged.
 
 ## Studies at a glance
 
@@ -13,25 +13,25 @@ Start with [Appendix I](09_I_rerun_order/) to set up Python and rerun the studie
 | Qualitative comparison | [Appendix B](02_B_qualitative_comparison/) | By reading. There is no script |
 | Mission simulation | [Appendix F](06_F_ablation_and_mission/) | Yes |
 | Input ablation | [Appendix F](06_F_ablation_and_mission/) | Yes |
+| Prototype | [Appendix J](10_J_prototype/) | Yes |
 | Leakage and capability checks | [Appendix G](07_G_checks/) | Yes |
-| April prototype | [Appendix A](01_A_data_tables/) | No. Only recorded rows exist |
 
 ## Terms used in the files
 
-| Term in files | Meaning |
+| Term | Meaning |
 |---|---|
-| `truth` | Evaluation label (target) |
-| `hybrid` | LIPAS forecast |
-| `flagship` | Replica baseline |
-| `persist` | Persistence baseline, which repeats the current value |
-| `nasa_` | Simulated comparison paths in the mission simulation |
-| train-2, `train2` | The second LSTM training run, whose weights are used throughout |
+| `truth` | The answer a forecast is scored against |
+| `lipas` | LIPAS forecast |
+| `network` | The neural network alone |
+| `replica` | Simple comparison model |
+| `persistence` | Today's value repeated |
+| `recurrence27` | The value 27 days before the target day |
 
 ## Appendix A: Data tables
 
-Official RMSE for LIPAS, the replicas, and persistence, plus daily rows, data splits, mission timings, ablation tables, and the April prototype rows.
+Scores and ranges for LIPAS, the network alone, the replicas and persistence, with the daily rows and data splits.
 
-[Overview](01_A_data_tables/) · [Official RMSE](01_A_data_tables/official_rmse.csv) · [Previous RMSE](01_A_data_tables/previous_rmse.csv) · [Window A rows](01_A_data_tables/windowA_rows.csv) · [Window B rows](01_A_data_tables/windowB_rows.csv) · [Data splits](01_A_data_tables/train_val_test_splits.csv)
+[Overview](01_A_data_tables/) · [Window A scores](01_A_data_tables/windowA_scores.csv) · [Window B scores](01_A_data_tables/windowB_scores.csv) · [Window A rows](01_A_data_tables/windowA_rows.csv) · [Window B rows](01_A_data_tables/windowB_rows.csv)
 
 ## Appendix B: Qualitative comparison
 
@@ -47,7 +47,7 @@ The baseline replica code for each hazard and how to rerun it.
 
 ## Appendix D: Data and build scripts
 
-The compressed training and evaluation data and the scripts that fetch and build it.
+The study table, the CRaTER and Diviner measurements, and the scripts that build and fetch them.
 
 [Overview](04_D_data/) · [Data](04_D_data/data/) · [Scripts](04_D_data/scripts/)
 
@@ -59,9 +59,9 @@ The LIPAS forecasting and training code, the current model, and the scoring scri
 
 ## Appendix F: Ablation and mission simulation
 
-Code and stored results for the input ablation and the simulated EVA, both run with the current model.
+Code and stored results for the input ablation and the scripted spacewalk.
 
-[Overview](06_F_ablation_and_mission/) · [Ablation results](06_F_ablation_and_mission/results/ablation_5_18/) · [Mission results](06_F_ablation_and_mission/results/mission_sim/)
+[Overview](06_F_ablation_and_mission/) · [Ablation results](06_F_ablation_and_mission/results/ablation/) · [Mission results](06_F_ablation_and_mission/results/mission/)
 
 ## Appendix G: Checks
 
@@ -73,7 +73,7 @@ Scripts that verify the reported scores, check for leakage between data splits, 
 
 Result plots for both windows, the mission timeline, screenshots of the interface, and a script that redraws the plots.
 
-[Overview](08_H_figures/) · [Result plots](08_H_figures/results/) · [Mission timeline](08_H_figures/mission-timeline.png) · [Interface screenshots](08_H_figures/ui/) · [Plot script](08_H_figures/plot_results.py)
+[Overview](08_H_figures/) · [Result plots](08_H_figures/results/) · [Mission timeline](08_H_figures/results/mission_timeline.png) · [Interface screenshots](08_H_figures/ui/) · [Plot script](08_H_figures/plot_results.py)
 
 ## Appendix I: Rerun order
 
@@ -81,11 +81,16 @@ Step-by-step setup and the order in which to run the studies.
 
 [Overview](09_I_rerun_order/)
 
+## Appendix J: Prototype
+
+The random forest prototype, its scores, and the forecasts for 2 January 2019 to 1 January 2021.
+
+[Overview](10_J_prototype/) · [Scores](10_J_prototype/results/scores.csv)
+
 ## Known gaps
 
 - The manuscript itself is not included here.
-- The April prototype runner is not available ([Appendix A](01_A_data_tables/)).
 - The script that selected the final solar rule was not saved, and earlier candidate rules were compared on Window B. The step that chose the blend and prior settings is also not included ([Appendix E](05_E_lipas_model/)).
 - The original training configuration and the exact original training file are not available ([Appendix E](05_E_lipas_model/)).
-- Some raw source archives are missing, so a full rebuild of the training table will differ. The bundled tables are sufficient for scoring ([Appendix D](04_D_data/)).
+- Some raw source archives are missing, so the original training table cannot be built from raw data. The bundled files are enough for every study ([Appendix D](04_D_data/)).
 - This repository has no license file.

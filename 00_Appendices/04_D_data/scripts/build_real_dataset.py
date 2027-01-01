@@ -123,7 +123,10 @@ def report_ldex_real_density() -> float:
     return mean_density_m3
 EARLIEST_USEFUL_DATE = '1969-01-01'
 def warn_missing_archives():
-    for path in (DONKI_HISTORY_DIR, APOLLO_CATALOG_PATH, CRATER_DOSE_PATH, LDEX_DENSITY_PATH):
+    archives = ROOT / 'data/archives'
+    others = (archives / 'diviner/prp', archives / 'mem3', archives / 'silso_daily_sunspot.csv',
+              archives / 'observed_solar_cycle_indices.json')
+    for path in (DONKI_HISTORY_DIR, APOLLO_CATALOG_PATH, CRATER_DOSE_PATH, LDEX_DENSITY_PATH, *others):
         if not path.exists():
             print(f"WARNING: {path.relative_to(ROOT)} is missing. Fallback values will be used.")
 def main():

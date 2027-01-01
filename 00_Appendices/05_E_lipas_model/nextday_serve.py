@@ -56,7 +56,7 @@ def solar_forecast(obs, history, cfg):
 
 
 # Replace the solar, radiation and temperature outputs.
-def apply(hybrid, cfg, inputs, lat, lon, local_time, day_of_year, extra):
+def apply(hybrid, cfg, inputs, lat, lon, local_time, day_of_year, extra, next_day_of_year=None):
     out = dict(hybrid)
     hist = extra.get('history')
     hist = None if hist is None else np.asarray(hist, dtype=float)
@@ -76,7 +76,7 @@ def apply(hybrid, cfg, inputs, lat, lon, local_time, day_of_year, extra):
     if tmp and None not in (lat, lon, local_time, day_of_year):
         # Physics for tomorrow plus a share of today's offset from physics.
         now = site_temperature(lat, lon, local_time, day_of_year)
-        nxt = site_temperature(lat, lon, float(local_time) + LST_STEP_PER_DAY, int(day_of_year) % 365 + 1)
+        nxt = site_temperature(lat, lon, float(local_time) + LST_STEP_PER_DAY, next_day_of_year or int(day_of_year) + 1)
         t = nxt + float(tmp['bias_carry']) * (float(inputs[2]) - now)
         out['temperature'] = float(np.clip(t, -230.0, 130.0))
     return out

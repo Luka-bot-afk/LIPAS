@@ -1,0 +1,366 @@
+{
+  "site": "Apollo 11 (Mare Tranquillitatis)",
+  "minutes": 457,
+  "limits": {
+    "radiation_caution": 0.095,
+    "radiation_stop": 0.15,
+    "solar_caution": 14.0,
+    "solar_stop": 22.0,
+    "proton_caution": 10.0,
+    "proton_stop": 50.0
+  },
+  "wait_minutes": 30,
+  "start_days": 97,
+  "example_day": "2019-01-13",
+  "example_storm": {
+    "danger_starts": 80,
+    "lipas": {
+      "caution": 55,
+      "stop": 100,
+      "all_clear": 410
+    },
+    "physics": {
+      "caution": 55,
+      "stop": 70,
+      "all_clear": 410
+    },
+    "goes": {
+      "caution": 80,
+      "stop": 105,
+      "all_clear": null
+    },
+    "combined": {
+      "caution": 55,
+      "stop": 70,
+      "all_clear": null
+    }
+  },
+  "example_storm_without_protons": {
+    "danger_starts": null,
+    "lipas": {
+      "caution": 55,
+      "stop": 100,
+      "all_clear": 410
+    },
+    "physics": {
+      "caution": 55,
+      "stop": 70,
+      "all_clear": 410
+    },
+    "goes": {
+      "caution": null,
+      "stop": null,
+      "all_clear": null
+    },
+    "combined": {
+      "caution": 55,
+      "stop": 70,
+      "all_clear": 410
+    }
+  },
+  "example_quiet": {
+    "danger_starts": null,
+    "lipas": {
+      "caution": null,
+      "stop": null,
+      "all_clear": null
+    },
+    "physics": {
+      "caution": null,
+      "stop": null,
+      "all_clear": null
+    },
+    "goes": {
+      "caution": null,
+      "stop": null,
+      "all_clear": null
+    },
+    "combined": {
+      "caution": null,
+      "stop": null,
+      "all_clear": null
+    }
+  },
+  "all_days_storm": {
+    "lipas": {
+      "caution": {
+        "median": 55.0,
+        "min": 55,
+        "max": 55,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "stop": {
+        "median": 100.0,
+        "min": 70,
+        "max": 100,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "all_clear": {
+        "median": 410.0,
+        "min": 410,
+        "max": 410,
+        "days_with_alert": 97,
+        "days": 97
+      }
+    },
+    "physics": {
+      "caution": {
+        "median": 55.0,
+        "min": 55,
+        "max": 55,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "stop": {
+        "median": 70.0,
+        "min": 70,
+        "max": 70,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "all_clear": {
+        "median": 410.0,
+        "min": 410,
+        "max": 410,
+        "days_with_alert": 97,
+        "days": 97
+      }
+    },
+    "goes": {
+      "caution": {
+        "median": 80.0,
+        "min": 80,
+        "max": 80,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "stop": {
+        "median": 105.0,
+        "min": 105,
+        "max": 105,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "all_clear": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      }
+    },
+    "combined": {
+      "caution": {
+        "median": 55.0,
+        "min": 55,
+        "max": 55,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "stop": {
+        "median": 70.0,
+        "min": 70,
+        "max": 70,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "all_clear": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      }
+    }
+  },
+  "all_days_storm_without_protons": {
+    "lipas": {
+      "caution": {
+        "median": 55.0,
+        "min": 55,
+        "max": 55,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "stop": {
+        "median": 100.0,
+        "min": 70,
+        "max": 100,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "all_clear": {
+        "median": 410.0,
+        "min": 410,
+        "max": 410,
+        "days_with_alert": 97,
+        "days": 97
+      }
+    },
+    "physics": {
+      "caution": {
+        "median": 55.0,
+        "min": 55,
+        "max": 55,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "stop": {
+        "median": 70.0,
+        "min": 70,
+        "max": 70,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "all_clear": {
+        "median": 410.0,
+        "min": 410,
+        "max": 410,
+        "days_with_alert": 97,
+        "days": 97
+      }
+    },
+    "goes": {
+      "caution": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "stop": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "all_clear": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      }
+    },
+    "combined": {
+      "caution": {
+        "median": 55.0,
+        "min": 55,
+        "max": 55,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "stop": {
+        "median": 70.0,
+        "min": 70,
+        "max": 70,
+        "days_with_alert": 97,
+        "days": 97
+      },
+      "all_clear": {
+        "median": 410.0,
+        "min": 410,
+        "max": 410,
+        "days_with_alert": 97,
+        "days": 97
+      }
+    }
+  },
+  "all_days_quiet": {
+    "lipas": {
+      "caution": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "stop": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "all_clear": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      }
+    },
+    "physics": {
+      "caution": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "stop": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "all_clear": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      }
+    },
+    "goes": {
+      "caution": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "stop": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "all_clear": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      }
+    },
+    "combined": {
+      "caution": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "stop": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      },
+      "all_clear": {
+        "median": null,
+        "min": null,
+        "max": null,
+        "days_with_alert": 0,
+        "days": 97
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+site,time_utc,local_time_h,truth_diviner,lipas,network,replica,persistence,diviner_mean_2009_2015,table_formula
+Apollo 14 (Fra Mauro),2024-05-01 12:43:56,17.2323,-23.817,-13.1973,,-17.34866,38.45249,-41.07148,-11.57897
+"Chang'e-3 (Mare Imbrium, near side)",2024-05-02 02:37:26,17.5628,-66.65,-63.70688,-115.7334,-64.2363,-1.798192,-54.71194,-63.64715
+Apollo 11 (Mare Tranquillitatis),2024-05-12 01:00:08,4.5331,-177.171,-165.8581,-164.7808,-165.8581,-161.3403,-176.6239,-165.8581
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-12 09:10:24,5.4414,-198.046,-208.67,-216.0829,-207.237,-205.223,-196.0217,-209.3759
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-12 11:07:17,5.4409,-197.299,-208.6675,-216.0829,-207.2345,-205.2203,-196.0217,-209.3734
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-12 13:04:10,5.4435,-197.536,-208.6805,-216.0829,-207.2475,-205.234,-196.0217,-209.3863
+Apollo 16 (Descartes Highlands),2024-05-12 18:35:01,4.5481,-178.698,-165.6093,-162.0769,-163.4597,-162.1579,-178.3491,-166.668
+Apollo 15 (Hadley Rille),2024-05-13 08:01:45,4.2743,-179.074,-170.3914,-162.7993,-169.982,-165.9326,-177.5069,-170.5931
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2024-05-13 14:44:24,16.0706,11.783,24.5504,24.8703,21.8921,49.5477,21.58011,25.70772
+"Chang'e-3 (Mare Imbrium, near side)",2024-05-14 20:56:28,3.9799,-183.015,-179.803,-165.4487,-179.9054,-174.9091,-179.8898,-179.7526
+"Chang'e-3 (Mare Imbrium, near side)",2024-05-14 22:53:22,3.9792,-175.516,-179.7991,-165.4487,-179.9014,-174.9046,-179.8892,-179.7487
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-23 16:09:32,14.6178,-13.777,7.422645,17.2558,2.35426,19.85211,-8.227458,9.786022
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-23 18:06:28,14.6205,-17.501,7.382114,17.2558,2.314011,19.82562,-8.273974,9.74512
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-23 20:03:23,14.6998,-13.742,6.168007,17.2558,1.108382,19.02795,-9.640154,8.51994
+Apollo 17 (Taurus-Littrow),2024-05-25 03:41:59,15.6821,57.315,60.33938,37.56976,57.22114,83.15787,47.45538,61.72615
+Apollo 16 (Descartes Highlands),2024-05-26 02:55:07,15.4325,64.208,70.31727,58.6568,63.08147,92.93526,59.4618,73.57212

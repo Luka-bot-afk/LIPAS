@@ -40,7 +40,7 @@ def slope(x, y):
 
 
 def main():
-    df = pd.read_csv(ROOT.parent / '04_D_data/data/ingested_extended/extended_training_window_B_ready_eval.csv.xz', parse_dates=['date'])
+    df = pd.read_csv(ROOT.parent / '04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz', parse_dates=['date'])
     DST.mkdir(parents=True, exist_ok=True)
     for name in ('model.keras', 'calibration.npz', 'meta.json', 'scaler.npz', 'blend_weights.npy'):
         shutil.copy(SRC / name, DST / name)

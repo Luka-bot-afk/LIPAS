@@ -1,4 +1,10 @@
+from datetime import date as _date, timedelta as _timedelta
+from pathlib import Path
+
 import numpy as np
+
+# Optional archives are read from Appendix D, whatever the current folder is.
+ARCHIVES = Path(__file__).resolve().parents[1] / '04_D_data/data/archives'
 SIGMA_SB = 5.670374419e-8
 SOLAR_CONSTANT_1AU_W_M2 = 1361.0
 SOLAR_CONSTANT_W_M2 = SOLAR_CONSTANT_1AU_W_M2
@@ -106,14 +112,14 @@ def physics_solar_activity(solar_activity=5.0, kp=3.0, imf_bz=-2.0,
     sa_w = float(knobs.get('sa_w', 0.55))
     driven_w = float(knobs.get('driven_w', 0.45))
     out = sa_w * sa + driven_w * driven
-    return float(clamp(out, 0.0, 80.0, sa))
+    return float(clamp(out, 0.0, 150.0, sa))
 def physics_radiation(solar_activity=5.0, kp=3.0, proton_flux=1.0,
                       lat=None, imf_bz=None, solar_wind_speed=None, knobs=None):
     knobs = knobs or {}
     sa = float(solar_activity)
     kp = float(kp)
-    pf_raw = float(proton_flux)
-    pf = normalize_proton_flux(pf_raw) if pf_raw > 4.0 else pf_raw
+    # One log scale at every level, so the dose never falls as protons rise.
+    pf = normalize_proton_flux(proton_flux)
     solar_mod = max(0.55, min(1.45, sa / 8.0))
     gcr = calc_gcr_radiation(solar_mod=solar_mod)
     quiet = float(knobs.get('quiet', 0.018))
@@ -147,27 +153,57 @@ def physics_radiation(solar_activity=5.0, kp=3.0, proton_flux=1.0,
         lat_gain = float(knobs.get('lat_gain', 0.08))
         rad *= (1.0 + lat_gain * abs_lat ** 2)
     return float(clamp(rad, 0.01, 10.0, 0.057))
-_METEOR_SHOWER_PEAKS = (
-    (3, 1.18),
-    (22, 1.12),
-    (125, 1.22),
-    (155, 1.14),
-    (189, 1.08),
-    (216, 1.30),
-    (236, 1.16),
-    (278, 1.20),
-    (304, 1.14),
-    (320, 1.18),
-    (346, 1.28),
-    (356, 1.12),
-)
+# Showers with a listed rate (ZHR) of 10 or more and a true maximum, from Table 5 of the
+# International Meteor Organization 2024 calendar (IMO INFO 2-23).
+# Each entry is the solar longitude of the maximum in degrees (J2000) and the ZHR.
+METEOR_SHOWERS = {
+    'Quadrantids': (283.15, 80),
+    'Lyrids': (32.32, 18),
+    'eta Aquariids': (45.5, 50),
+    'Daytime Arietids': (76.7, 30),
+    'Southern delta Aquariids': (128.0, 25),
+    'Perseids': (140.0, 100),
+    'Orionids': (208.0, 20),
+    'Leonids': (235.27, 10),
+    'Geminids': (262.2, 150),
+    'Ursids': (270.7, 10),
+}
+# Assumption: flux rises in proportion to ZHR, by 30% for the strongest shower.
+SHOWER_GAIN_AT_ZHR_150 = 0.30
+SHOWER_WIDTH_DEG = 3.5
+
+
+# Solar longitude in degrees (J2000) at 12:00 UT, from the low precision Astronomical Almanac formula.
+def solar_longitude(day):
+    n = (day - _date(2000, 1, 1)).days
+    g = np.radians(357.528 + 0.9856003 * n)
+    lon = 280.460 + 0.9856474 * n + 1.915 * np.sin(g) + 0.020 * np.sin(2.0 * g)
+    return float((lon - 0.0139697 * n / 365.25) % 360.0)
+
+
+def shower_multiplier(day):
+    lon = solar_longitude(day)
+    best = 1.0
+    for peak, zhr in METEOR_SHOWERS.values():
+        dist = abs((lon - peak + 180.0) % 360.0 - 180.0)
+        best = max(best, 1.0 + SHOWER_GAIN_AT_ZHR_150 * zhr / 150.0 * np.exp(-0.5 * (dist / SHOWER_WIDTH_DEG) ** 2))
+    return float(best)
+
+
+def as_date(value):
+    return value if type(value) is _date else _date.fromisoformat(str(value)[:10])
+
+
+def days_in_year(year):
+    return 366 if (year % 4 == 0 and year % 100 != 0) or year % 400 == 0 else 365
+
+
 _MEM3_SUMMARY_CACHE = None
-def load_mem3_flux_summary(path: str = 'data/archives/mem3/mem3_flux_summary.json'):
+def load_mem3_flux_summary(path=ARCHIVES / 'mem3/mem3_flux_summary.json'):
     global _MEM3_SUMMARY_CACHE
     if _MEM3_SUMMARY_CACHE is not None:
         return _MEM3_SUMMARY_CACHE
-    from pathlib import Path as _Path
-    p = _Path(path)
+    p = Path(path)
     if not p.exists():
         _MEM3_SUMMARY_CACHE = {}
         return _MEM3_SUMMARY_CACHE
@@ -178,8 +214,7 @@ def load_mem3_flux_summary(path: str = 'data/archives/mem3/mem3_flux_summary.jso
         _MEM3_SUMMARY_CACHE = {}
     return _MEM3_SUMMARY_CACHE
 def physics_micrometeorite_flux(day_of_year=None, shower_factor=1.0, lat=None,
-                                use_mem3: bool = True, include_showers: bool = True):
-    import time as _time
+                                use_mem3: bool = True, include_showers: bool = True, date=None):
     avg = 1.6
     mem3_meta = None
     if use_mem3:
@@ -191,10 +226,15 @@ def physics_micrometeorite_flux(day_of_year=None, shower_factor=1.0, lat=None,
                 mem3_meta = proxy
             except Exception:
                 avg = 1.6
-    if day_of_year is None:
-        day_of_year = int(_time.strftime('%j', _time.gmtime()))
-    doy = float(day_of_year) % 365.0
-    phase = 0.5 + 0.5 * np.sin(2 * np.pi * ((doy - 80.0) / 365.0))
+    # Without a date, a day of the year is read in the current year.
+    if date is not None:
+        day = as_date(date)
+    elif day_of_year is not None:
+        day = _date(_date.today().year, 1, 1) + _timedelta(days=int(day_of_year) - 1)
+    else:
+        day = _date.today()
+    doy = day.timetuple().tm_yday
+    phase = 0.5 + 0.5 * np.sin(2 * np.pi * ((doy - 80.0) / days_in_year(day.year)))
     flux = avg * (1.0 + 0.14 * (phase - 0.5) * 2.0)
     if mem3_meta:
         try:
@@ -203,12 +243,8 @@ def physics_micrometeorite_flux(day_of_year=None, shower_factor=1.0, lat=None,
             flux = lo + (hi - lo) * phase
         except Exception:
             pass
-    shower = 1.0
     if include_showers and float(shower_factor) != 0.0:
-        for peak_doy, factor in _METEOR_SHOWER_PEAKS:
-            dist = min(abs(doy - peak_doy), 365.0 - abs(doy - peak_doy))
-            shower = max(shower, 1.0 + (factor - 1.0) * np.exp(-0.5 * (dist / 3.5) ** 2))
-        flux *= shower * float(shower_factor)
+        flux *= shower_multiplier(day) * float(shower_factor)
     if lat is not None:
         lat_fac = 1.0 + 0.05 * (1.0 - abs(float(lat)) / 90.0)
         if mem3_meta and mem3_meta.get('zenith_hi_flux_1e15') and mem3_meta.get('nadir_hi_flux_1e15'):

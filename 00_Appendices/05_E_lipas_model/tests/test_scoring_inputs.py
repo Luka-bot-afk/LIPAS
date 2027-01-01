@@ -26,3 +26,12 @@ def test_site_rows_come_only_from_the_table():
     assert len(SITES) == 2
     assert list(build_site_rows(df, SITES[1], '2019-01-01', '2019-01-02').temperature_C) == [2.0, 4.0]
     assert build_site_rows(df, 'Site outside the table', '2019-01-01', '2019-01-02').empty
+
+
+def test_model_folder_without_next_day_settings_is_refused(tmp_path):
+    from scripts.run_14day_flagship_study import MODEL_DIR, load_model
+    for name in ('model.keras', 'scaler.npz', 'blend_weights.npy', 'meta.json'):
+        (tmp_path / name).symlink_to(MODEL_DIR / name)
+    with pytest.raises(SystemExit, match='archive_priors'):
+        load_model(tmp_path)
+    load_model()

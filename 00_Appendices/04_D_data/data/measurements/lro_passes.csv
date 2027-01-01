@@ -1,0 +1,882 @@
+site,time_utc,julian_day,track_distance_deg,height_km
+Apollo 17 (Taurus-Littrow),2019-01-02 10:39:35,2458485.944158,0.051379,87.02174
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-01-02 15:23:58,2458486.141638,0.215887,83.201196
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-01-03 00:48:03,2458486.533369,0.371882,52.170493
+Apollo 11 (Mare Tranquillitatis),2019-01-03 02:23:14,2458486.599473,0.100494,71.963587
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-01-03 02:45:14,2458486.614742,0.020653,51.367586
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-01-03 04:42:24,2458486.696114,0.410221,50.588971
+Apollo 16 (Descartes Highlands),2019-01-03 18:03:37,2458487.252513,0.157821,64.090197
+Apollo 15 (Hadley Rille),2019-01-04 11:26:53,2458487.977004,0.059327,91.345497
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-01-04 18:08:46,2458488.256094,0.292591,77.022002
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-01-04 20:05:58,2458488.337475,0.473746,76.382776
+Artemis III candidate - Nobile Rim 1 (south polar),2019-01-05 23:11:15,2458489.466144,0.028553,45.390294
+Artemis III candidate - Nobile Rim 1 (south polar),2019-01-06 01:08:25,2458489.547517,0.0322,44.672941
+"Chang'e-3 (Mare Imbrium, near side)",2019-01-06 02:24:24,2458489.600277,0.271095,109.226202
+Apollo 14 (Fra Mauro),2019-01-06 04:37:02,2458489.692385,0.134885,65.47522
+Apollo 12 (Oceanus Procellarum),2019-01-06 14:22:40,2458490.099072,0.356926,66.214334
+Artemis III candidate - Nobile Rim 1 (south polar),2019-01-09 22:53:59,2458493.454156,0.369244,51.490017
+Artemis III candidate - Nobile Rim 1 (south polar),2019-01-10 22:20:41,2458494.431029,0.002074,50.766457
+Artemis III candidate - Nobile Rim 1 (south polar),2019-01-11 00:17:54,2458494.512434,0.049659,50.33411
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-01-15 02:03:20,2458498.585651,0.444666,48.861786
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-01-15 04:00:33,2458498.667045,0.098225,48.671847
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-01-15 05:57:45,2458498.748436,0.248092,48.40501
+Apollo 17 (Taurus-Littrow),2019-01-16 03:55:12,2458499.663337,0.153656,104.751236
+Apollo 11 (Mare Tranquillitatis),2019-01-16 15:31:51,2458500.147122,0.154502,89.207564
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-01-16 16:45:24,2458500.198199,0.272663,64.872303
+Apollo 16 (Descartes Highlands),2019-01-17 05:08:54,2458500.714513,0.156694,84.451291
+Apollo 15 (Hadley Rille),2019-01-18 06:43:38,2458501.780302,0.061091,111.238833
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-01-18 21:29:59,2458502.395819,0.088684,64.461977
+Apollo 14 (Fra Mauro),2019-01-19 17:43:10,2458503.238306,0.19605,98.411298
+"Chang'e-3 (Mare Imbrium, near side)",2019-01-20 03:44:56,2458503.656208,0.201155,121.846462
+Apollo 12 (Oceanus Procellarum),2019-01-20 05:26:25,2458503.726677,0.188255,100.667264
+Apollo 17 (Taurus-Littrow),2019-01-29 14:56:47,2458513.122764,0.299375,85.46818
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-01-29 19:41:12,2458513.320282,0.49432,87.263718
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-01-29 21:38:23,2458513.401656,0.284585,86.875003
+Apollo 11 (Mare Tranquillitatis),2019-01-30 06:40:25,2458513.778068,0.278297,71.151152
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-01-30 07:02:25,2458513.793345,0.116176,53.132893
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-01-30 08:59:36,2458513.874717,0.274375,52.327123
+Apollo 16 (Descartes Highlands),2019-01-30 22:20:47,2458514.431105,0.21591,63.563017
+Apollo 15 (Hadley Rille),2019-01-31 15:44:04,2458515.155608,0.275401,87.174076
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-02-01 00:23:12,2458515.516109,0.214188,80.878614
+Artemis III candidate - Nobile Rim 1 (south polar),2019-02-01 23:34:05,2458516.482007,0.191315,49.009164
+Artemis III candidate - Nobile Rim 1 (south polar),2019-02-02 05:25:37,2458516.726127,0.002491,46.72607
+"Chang'e-3 (Mare Imbrium, near side)",2019-02-02 06:41:36,2458516.778894,0.010324,107.218537
+Apollo 14 (Fra Mauro),2019-02-02 08:54:13,2458516.87098,0.243825,64.915914
+Apollo 12 (Oceanus Procellarum),2019-02-02 20:37:02,2458517.359046,0.341588,63.28995
+Artemis III candidate - Nobile Rim 1 (south polar),2019-02-05 23:16:38,2458520.469888,0.415856,53.175775
+Artemis III candidate - Nobile Rim 1 (south polar),2019-02-06 22:42:49,2458521.446406,0.077468,52.82623
+Artemis III candidate - Nobile Rim 1 (south polar),2019-02-07 02:37:11,2458521.609153,0.000244,52.8964
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-02-11 08:14:48,2458525.843614,0.219079,50.359406
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-02-11 10:11:58,2458525.924976,0.126813,50.149238
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-02-11 12:09:07,2458526.006334,0.473751,50.447961
+Apollo 17 (Taurus-Littrow),2019-02-12 10:06:08,2458526.920922,0.466969,104.686794
+Apollo 11 (Mare Tranquillitatis),2019-02-12 19:45:22,2458527.323173,0.254302,90.556096
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-02-12 20:58:49,2458527.374182,0.043916,66.021918
+Apollo 16 (Descartes Highlands),2019-02-13 09:22:07,2458527.890362,0.24113,86.695587
+Apollo 15 (Hadley Rille),2019-02-14 10:56:18,2458528.955764,0.316941,111.14405
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-02-15 01:42:15,2458529.571001,0.21496,64.215361
+Apollo 14 (Fra Mauro),2019-02-15 23:52:14,2458530.494601,0.448064,98.993168
+Apollo 12 (Oceanus Procellarum),2019-02-16 09:38:05,2458530.901443,0.227624,101.503528
+"Chang'e-3 (Mare Imbrium, near side)",2019-02-16 09:53:47,2458530.912351,0.248854,120.530293
+Apollo 17 (Taurus-Littrow),2019-02-25 20:58:38,2458540.374055,0.262791,83.334024
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-02-26 01:42:56,2458540.571477,0.048088,86.612274
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-02-26 11:06:31,2458540.962859,0.307654,54.434262
+Apollo 11 (Mare Tranquillitatis),2019-02-26 12:41:37,2458541.028897,0.318208,70.254797
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-02-26 13:03:37,2458541.044174,0.083968,53.647728
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-02-26 15:00:42,2458541.125489,0.472478,52.887441
+Apollo 16 (Descartes Highlands),2019-02-27 04:21:19,2458541.681473,0.362856,61.853592
+Apollo 15 (Hadley Rille),2019-02-27 21:43:53,2458542.405477,0.267411,87.262862
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-02-28 04:25:36,2458542.684446,0.122584,80.884981
+Artemis III candidate - Nobile Rim 1 (south polar),2019-02-28 23:41:18,2458543.487014,0.381823,51.300066
+"Chang'e-3 (Mare Imbrium, near side)",2019-03-01 10:42:41,2458543.946309,0.336048,104.911509
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-01 11:23:53,2458543.974915,0.007545,47.361913
+"Chang'e-3 (Mare Imbrium, near side)",2019-03-01 12:39:48,2458544.027638,0.44598,105.256558
+Apollo 14 (Fra Mauro),2019-03-01 14:52:18,2458544.119648,0.333446,63.951252
+Apollo 12 (Oceanus Procellarum),2019-03-02 00:37:31,2458544.52605,0.164907,63.61736
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-02 01:03:33,2458544.544134,0.379591,45.220141
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-04 23:19:49,2458547.4721,0.451807,54.336025
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-05 22:45:34,2458548.448306,0.123186,55.396468
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-06 06:34:08,2458548.773698,0.005136,54.979469
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-07 00:08:26,2458549.505857,0.453555,53.534626
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-03-10 12:09:08,2458553.006348,0.38214,52.586904
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-03-10 14:06:15,2458553.087672,0.036155,52.448087
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-03-10 16:03:21,2458553.168992,0.309908,52.229285
+Apollo 17 (Taurus-Littrow),2019-03-11 13:59:45,2458554.083158,0.084177,102.267747
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-03-12 00:52:02,2458554.53614,0.489812,65.225483
+Apollo 11 (Mare Tranquillitatis),2019-03-12 01:35:48,2458554.566523,0.23736,89.779979
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-03-12 02:49:06,2458554.617435,0.317191,65.532446
+Apollo 16 (Descartes Highlands),2019-03-12 15:12:08,2458555.133423,0.246702,87.168033
+Apollo 15 (Hadley Rille),2019-03-13 16:45:34,2458556.198308,0.1022,109.683274
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-03-14 07:30:59,2458556.813179,0.104659,65.752688
+Apollo 14 (Fra Mauro),2019-03-15 03:43:17,2458557.655061,0.131319,98.679388
+"Chang'e-3 (Mare Imbrium, near side)",2019-03-15 13:44:33,2458558.0726,0.194656,118.895733
+Apollo 12 (Oceanus Procellarum),2019-03-15 15:25:56,2458558.143015,0.246678,100.371471
+Apollo 17 (Taurus-Littrow),2019-03-25 00:44:36,2458567.53097,0.300817,81.77061
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-03-25 05:28:55,2458567.728417,0.489098,88.691046
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-03-25 07:26:00,2458567.809722,0.289016,88.498572
+Apollo 11 (Mare Tranquillitatis),2019-03-25 16:27:25,2458568.18571,0.299771,69.345085
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-03-25 16:49:27,2458568.201005,0.156517,56.030047
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-03-25 18:46:31,2458568.282308,0.233786,55.252302
+Apollo 16 (Descartes Highlands),2019-03-26 08:07:00,2458568.83819,0.24974,62.723521
+Apollo 15 (Hadley Rille),2019-03-27 01:29:24,2458569.562089,0.28764,84.295748
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-03-27 10:08:13,2458569.922374,0.209777,83.822334
+"Chang'e-3 (Mare Imbrium, near side)",2019-03-28 16:24:59,2458571.184013,0.006966,103.255382
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-28 17:06:10,2458571.212616,0.016626,50.179379
+Apollo 14 (Fra Mauro),2019-03-28 18:37:26,2458571.275994,0.296374,63.842744
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-29 00:54:29,2458571.537832,0.238103,48.057507
+Apollo 12 (Oceanus Procellarum),2019-03-29 06:19:39,2458571.763645,0.283554,63.153101
+Artemis III candidate - Nobile Rim 1 (south polar),2019-03-31 23:10:00,2458574.465281,0.499683,57.148154
+Artemis III candidate - Nobile Rim 1 (south polar),2019-04-01 22:35:31,2458575.441334,0.17057,57.890759
+Artemis III candidate - Nobile Rim 1 (south polar),2019-04-02 10:18:16,2458575.929357,0.003287,57.298676
+Artemis III candidate - Nobile Rim 1 (south polar),2019-04-03 01:55:13,2458576.58001,0.397425,55.411759
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-04-06 17:49:18,2458580.242566,0.230171,54.509461
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-04-06 19:46:23,2458580.323877,0.115566,54.349359
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-04-06 21:43:28,2458580.405186,0.461961,54.116929
+Apollo 17 (Taurus-Littrow),2019-04-07 19:39:43,2458581.319251,0.303093,101.741182
+Apollo 11 (Mare Tranquillitatis),2019-04-08 05:18:36,2458581.721249,0.412439,89.99248
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-04-08 06:31:51,2458581.772113,0.184267,67.904923
+Apollo 16 (Descartes Highlands),2019-04-08 18:54:51,2458582.288085,0.392028,86.065735
+Apollo 15 (Hadley Rille),2019-04-09 20:28:03,2458583.352816,0.483401,109.411509
+Apollo 15 (Hadley Rille),2019-04-09 22:25:09,2458583.434129,0.460495,109.39068
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-04-10 11:13:17,2458583.967556,0.356074,66.461785
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-04-10 13:10:22,2458584.048867,0.381025,66.47157
+Apollo 14 (Fra Mauro),2019-04-11 09:22:36,2458584.89069,0.279339,98.506372
+Apollo 12 (Oceanus Procellarum),2019-04-11 19:08:05,2458585.297277,0.401953,101.520998
+"Chang'e-3 (Mare Imbrium, near side)",2019-04-11 19:23:45,2458585.308165,0.088514,117.091184
+Apollo 17 (Taurus-Littrow),2019-04-21 06:21:21,2458594.764832,0.081589,80.461609
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-04-21 11:05:41,2458594.962285,0.185706,90.282577
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-04-21 20:28:57,2458595.353439,0.412573,58.113735
+Apollo 11 (Mare Tranquillitatis),2019-04-21 22:03:57,2458595.41941,0.107475,69.967173
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-04-21 22:26:00,2458595.434721,0.020299,57.338182
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-04-22 00:23:03,2458595.516004,0.368779,57.1961
+Apollo 16 (Descartes Highlands),2019-04-22 13:43:17,2458596.071728,0.14795,61.812376
+Apollo 15 (Hadley Rille),2019-04-23 07:05:27,2458596.795453,0.087512,83.37962
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-04-23 13:47:09,2458597.074412,0.259958,85.348935
+"Chang'e-3 (Mare Imbrium, near side)",2019-04-24 20:03:23,2458598.335688,0.471122,100.029414
+"Chang'e-3 (Mare Imbrium, near side)",2019-04-24 22:00:27,2458598.416985,0.310193,100.25566
+Artemis III candidate - Nobile Rim 1 (south polar),2019-04-24 22:41:40,2458598.445601,0.026788,51.380272
+Apollo 14 (Fra Mauro),2019-04-25 00:12:52,2458598.508935,0.108581,64.62746
+Artemis III candidate - Nobile Rim 1 (south polar),2019-04-25 00:38:43,2458598.526884,0.083884,50.820341
+Apollo 12 (Oceanus Procellarum),2019-04-25 09:57:51,2458598.915176,0.389881,63.707693
+Artemis III candidate - Nobile Rim 1 (south polar),2019-04-28 22:18:14,2458602.429325,0.231345,60.135619
+Artemis III candidate - Nobile Rim 1 (south polar),2019-04-29 13:55:01,2458603.079868,0.002459,59.686635
+Artemis III candidate - Nobile Rim 1 (south polar),2019-04-30 01:37:35,2458603.567769,0.279921,57.599714
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-03 21:24:24,2458607.39194,0.444906,56.266651
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-03 23:21:26,2458607.473221,0.099068,56.189544
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-04 01:18:29,2458607.554498,0.246509,56.02889
+Apollo 17 (Taurus-Littrow),2019-05-04 23:14:13,2458608.46821,0.382712,101.222323
+Apollo 11 (Mare Tranquillitatis),2019-05-05 10:49:53,2458608.951313,0.063993,89.052877
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-05-05 12:03:01,2458609.002092,0.072437,67.911139
+Apollo 16 (Descartes Highlands),2019-05-06 00:25:47,2458609.51791,0.047138,86.214229
+Apollo 15 (Hadley Rille),2019-05-07 01:58:22,2458610.582204,0.187075,107.412446
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-05-07 16:43:09,2458611.196636,0.130798,67.653053
+Apollo 14 (Fra Mauro),2019-05-08 12:54:58,2458612.038169,0.439836,97.253174
+"Chang'e-3 (Mare Imbrium, near side)",2019-05-08 22:55:52,2458612.455461,0.453023,114.882472
+Apollo 12 (Oceanus Procellarum),2019-05-09 00:37:14,2458612.525857,0.069108,100.947009
+"Chang'e-3 (Mare Imbrium, near side)",2019-05-09 00:52:54,2458612.53673,0.315778,114.744791
+Apollo 17 (Taurus-Littrow),2019-05-18 11:43:00,2458621.988191,0.34642,79.684321
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-05-18 16:27:14,2458622.185576,0.025899,92.143425
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-19 01:50:05,2458622.576442,0.323541,60.022752
+Apollo 11 (Mare Tranquillitatis),2019-05-19 03:24:59,2458622.642352,0.384293,69.019388
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-19 03:47:03,2458622.657673,0.067764,59.297322
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-19 05:44:01,2458622.738904,0.455847,58.598795
+Apollo 16 (Descartes Highlands),2019-05-19 19:03:44,2458623.294256,0.413376,61.943744
+Apollo 15 (Hadley Rille),2019-05-20 12:25:14,2458624.017527,0.337543,81.06761
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-05-20 19:06:46,2458624.296366,0.061312,85.203146
+Artemis III candidate - Nobile Rim 1 (south polar),2019-05-21 22:09:04,2458625.42296,0.152948,55.357379
+"Chang'e-3 (Mare Imbrium, near side)",2019-05-22 01:21:47,2458625.556796,0.272877,98.371087
+Artemis III candidate - Nobile Rim 1 (south polar),2019-05-22 03:59:59,2458625.666656,0.027807,52.609775
+Apollo 14 (Fra Mauro),2019-05-22 05:31:05,2458625.729922,0.366738,62.298587
+Apollo 12 (Oceanus Procellarum),2019-05-22 15:15:42,2458626.135904,0.138376,62.6085
+Artemis III candidate - Nobile Rim 1 (south polar),2019-05-25 23:38:08,2458629.484819,0.267001,61.709653
+Artemis III candidate - Nobile Rim 1 (south polar),2019-05-26 17:11:11,2458630.216098,0.010452,61.204554
+Artemis III candidate - Nobile Rim 1 (south polar),2019-05-27 00:59:11,2458630.541099,0.152941,60.175931
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-31 02:32:23,2458634.605823,0.378583,57.484208
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-31 04:29:20,2458634.687037,0.033225,57.435917
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-05-31 06:26:17,2458634.768247,0.312068,57.30621
+Apollo 17 (Taurus-Littrow),2019-06-01 04:20:57,2458635.681218,0.2545,97.688914
+Apollo 11 (Mare Tranquillitatis),2019-06-01 15:56:03,2458636.163929,0.071654,89.295495
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-06-01 17:09:02,2458636.214607,0.16496,68.998081
+Apollo 16 (Descartes Highlands),2019-06-02 05:31:17,2458636.730058,0.084636,86.168549
+Apollo 15 (Hadley Rille),2019-06-03 07:02:36,2458637.793472,0.087919,104.730158
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-06-03 21:46:35,2458638.407351,0.063109,69.097067
+Apollo 14 (Fra Mauro),2019-06-04 17:57:28,2458639.248245,0.334456,96.747038
+"Chang'e-3 (Mare Imbrium, near side)",2019-06-05 03:57:51,2458639.665177,0.392045,111.86809
+Apollo 12 (Oceanus Procellarum),2019-06-05 05:39:10,2458639.73553,0.031213,99.769772
+"Chang'e-3 (Mare Imbrium, near side)",2019-06-05 05:54:47,2458639.74638,0.376159,111.770974
+Apollo 17 (Taurus-Littrow),2019-06-14 16:35:53,2458649.191583,0.380923,78.945967
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-06-14 21:20:04,2458649.388933,0.059194,92.681364
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-06-15 06:42:35,2458649.779572,0.329067,61.451353
+Apollo 11 (Mare Tranquillitatis),2019-06-15 08:17:24,2458649.845418,0.412317,68.481422
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-06-15 08:39:30,2458649.860762,0.061933,60.758147
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-06-15 10:36:25,2458649.941953,0.449707,60.0936
+Apollo 16 (Descartes Highlands),2019-06-15 23:55:40,2458650.496997,0.434499,62.476499
+Apollo 15 (Hadley Rille),2019-06-16 17:16:39,2458651.2199,0.36514,81.149476
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-06-16 23:58:04,2458651.498662,0.033576,87.102946
+Artemis III candidate - Nobile Rim 1 (south polar),2019-06-17 23:05:42,2458652.462286,0.299733,57.495305
+"Chang'e-3 (Mare Imbrium, near side)",2019-06-18 06:12:06,2458652.7584,0.250461,95.326359
+Artemis III candidate - Nobile Rim 1 (south polar),2019-06-18 08:50:16,2458652.868244,0.010606,55.155501
+Apollo 14 (Fra Mauro),2019-06-18 10:21:16,2458652.931439,0.378049,63.069396
+Apollo 12 (Oceanus Procellarum),2019-06-18 20:05:36,2458653.337217,0.129601,62.772054
+Artemis III candidate - Nobile Rim 1 (south polar),2019-06-19 00:25:37,2458653.517789,0.39733,52.588329
+Artemis III candidate - Nobile Rim 1 (south polar),2019-06-21 22:35:31,2458656.441331,0.322457,62.761967
+Artemis III candidate - Nobile Rim 1 (south polar),2019-06-22 21:59:06,2458657.416042,0.012922,63.124993
+Artemis III candidate - Nobile Rim 1 (south polar),2019-06-23 01:53:01,2458657.578487,0.084623,62.721524
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-06-27 07:24:37,2458661.808766,0.34635,59.36586
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-06-27 09:21:44,2458661.890093,0.00024,59.255494
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-06-27 11:18:50,2458661.971416,0.346136,59.068479
+Apollo 17 (Taurus-Littrow),2019-06-28 09:15:18,2458662.88562,0.222329,97.660061
+Apollo 11 (Mare Tranquillitatis),2019-06-28 20:51:23,2458663.369015,0.12557,87.709448
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-06-28 22:04:27,2458663.41976,0.18855,74.094188
+Apollo 16 (Descartes Highlands),2019-06-29 10:27:45,2458663.935937,0.155186,84.757798
+Apollo 15 (Hadley Rille),2019-06-30 12:01:10,2458665.000808,0.021143,104.015948
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-07-01 02:46:24,2458665.615559,0.011485,73.352727
+Apollo 14 (Fra Mauro),2019-07-01 22:58:59,2458666.457623,0.217215,95.234551
+"Chang'e-3 (Mare Imbrium, near side)",2019-07-02 09:00:09,2458666.875101,0.318146,111.114569
+Apollo 12 (Oceanus Procellarum),2019-07-02 10:41:39,2458666.945585,0.158617,98.312426
+"Chang'e-3 (Mare Imbrium, near side)",2019-07-02 10:57:14,2458666.956417,0.451041,110.934342
+Apollo 17 (Taurus-Littrow),2019-07-11 20:04:06,2458676.336185,0.289194,82.908907
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-07-12 00:48:55,2458676.533975,0.453334,92.173804
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-07-12 02:46:04,2458676.615321,0.325656,93.350273
+Apollo 11 (Mare Tranquillitatis),2019-07-12 11:47:26,2458676.991269,0.303485,74.026719
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-07-12 12:09:39,2458677.006696,0.222874,65.382965
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-07-12 14:06:47,2458677.08804,0.167637,64.576113
+Apollo 16 (Descartes Highlands),2019-07-13 03:27:29,2458677.644089,0.256966,67.784548
+Apollo 15 (Hadley Rille),2019-07-13 20:50:24,2458678.368329,0.240515,85.183257
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-07-14 03:32:40,2458678.647684,0.492386,87.10898
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-07-14 05:29:49,2458678.729039,0.274079,86.683155
+"Chang'e-3 (Mare Imbrium, near side)",2019-07-15 11:47:09,2458679.991081,0.082545,99.252144
+Apollo 14 (Fra Mauro),2019-07-15 13:59:41,2458680.083117,0.268463,69.191149
+Artemis III candidate - Nobile Rim 1 (south polar),2019-07-15 14:25:44,2458680.101201,0.005264,57.897472
+Artemis III candidate - Nobile Rim 1 (south polar),2019-07-16 00:11:25,2458680.50793,0.263978,56.506844
+Apollo 12 (Oceanus Procellarum),2019-07-16 01:42:15,2458680.571012,0.314387,67.262017
+Artemis III candidate - Nobile Rim 1 (south polar),2019-07-18 22:29:09,2458683.436909,0.35972,65.909014
+Artemis III candidate - Nobile Rim 1 (south polar),2019-07-19 23:52:34,2458684.494837,0.000381,66.113016
+Artemis III candidate - Nobile Rim 1 (south polar),2019-07-20 01:49:45,2458684.576214,0.028175,65.80919
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-07-24 11:21:57,2458688.973582,0.467108,61.041649
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-07-24 13:19:08,2458689.054949,0.119993,61.122832
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-07-24 15:16:19,2458689.136337,0.225996,61.150066
+Apollo 17 (Taurus-Littrow),2019-07-25 15:10:58,2458690.132614,0.359982,95.463147
+Apollo 11 (Mare Tranquillitatis),2019-07-26 00:50:25,2458690.535014,0.311833,86.751285
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-07-26 02:03:32,2458690.585786,0.164651,77.381899
+Apollo 16 (Descartes Highlands),2019-07-26 14:27:26,2458691.102385,0.264198,84.673223
+Apollo 15 (Hadley Rille),2019-07-27 16:02:00,2458692.168059,0.403491,102.94629
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-07-28 06:47:55,2458692.783279,0.317372,77.070228
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-07-28 08:45:07,2458692.864667,0.421112,76.301422
+Apollo 14 (Fra Mauro),2019-07-29 04:58:39,2458693.707399,0.443512,95.300591
+Apollo 12 (Oceanus Procellarum),2019-07-29 14:44:41,2458694.11436,0.232676,97.513564
+"Chang'e-3 (Mare Imbrium, near side)",2019-07-29 15:00:15,2458694.125175,0.149379,109.654338
+Apollo 17 (Taurus-Littrow),2019-08-08 02:10:45,2458703.590803,0.403611,85.04849
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-08-08 06:55:43,2458703.788696,0.108496,92.49685
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-08-08 16:19:26,2458704.180164,0.371709,67.894153
+Apollo 11 (Mare Tranquillitatis),2019-08-08 17:54:21,2458704.246073,0.43998,75.693733
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-08-08 18:16:36,2458704.261531,0.01974,67.073762
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-08-08 20:13:46,2458704.342898,0.408009,66.279291
+Apollo 16 (Descartes Highlands),2019-08-09 09:34:40,2458704.899072,0.474756,70.045555
+Apollo 15 (Hadley Rille),2019-08-10 02:57:51,2458705.623503,0.456968,87.272047
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-08-10 09:40:19,2458705.902992,0.072028,87.892027
+"Chang'e-3 (Mare Imbrium, near side)",2019-08-11 15:58:04,2458707.16532,0.128329,99.665508
+Apollo 14 (Fra Mauro),2019-08-11 20:07:50,2458707.338771,0.496647,71.141081
+Artemis III candidate - Nobile Rim 1 (south polar),2019-08-11 20:33:55,2458707.35689,0.015123,59.187352
+Artemis III candidate - Nobile Rim 1 (south polar),2019-08-12 00:28:16,2458707.519625,0.122143,59.038226
+Apollo 12 (Oceanus Procellarum),2019-08-12 05:53:25,2458707.745424,0.000421,69.608448
+Artemis III candidate - Nobile Rim 1 (south polar),2019-08-14 22:47:08,2458710.449397,0.389585,67.649504
+Artemis III candidate - Nobile Rim 1 (south polar),2019-08-15 22:14:05,2458711.426445,0.058552,68.874693
+Artemis III candidate - Nobile Rim 1 (south polar),2019-08-16 02:08:35,2458711.589289,0.003469,68.360921
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-08-20 17:35:48,2458716.23319,0.176395,62.492834
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-08-20 19:33:01,2458716.314596,0.17049,62.434078
+Apollo 17 (Taurus-Littrow),2019-08-21 19:27:58,2458717.311091,0.113145,94.119963
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-08-22 06:20:40,2458717.764353,0.374784,79.639616
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-08-22 08:17:51,2458717.845732,0.433384,80.071568
+Apollo 15 (Hadley Rille),2019-08-23 22:16:53,2458719.428394,0.318305,100.650892
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-08-24 13:02:59,2458720.04374,0.233887,79.150351
+Apollo 14 (Fra Mauro),2019-08-25 09:16:49,2458720.886683,0.216019,94.244882
+Apollo 12 (Oceanus Procellarum),2019-08-25 19:02:59,2458721.293735,0.46094,96.376687
+"Chang'e-3 (Mare Imbrium, near side)",2019-08-25 19:18:32,2458721.304535,0.033849,108.03179
+Apollo 17 (Taurus-Littrow),2019-09-04 06:32:01,2458730.772239,0.225556,85.268016
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-09-04 11:17:07,2458730.970225,0.017903,93.529559
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-09-04 20:40:57,2458731.361768,0.467231,70.019085
+Apollo 11 (Mare Tranquillitatis),2019-09-04 22:15:53,2458731.427691,0.244009,77.88187
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-09-04 22:38:11,2458731.443182,0.075088,69.620347
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-09-05 00:35:25,2458731.524596,0.313882,68.789006
+Apollo 16 (Descartes Highlands),2019-09-05 13:56:45,2458732.081075,0.283372,71.908554
+Apollo 15 (Hadley Rille),2019-09-06 07:20:32,2458732.805923,0.299905,87.61495
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-09-06 14:03:17,2458733.085618,0.035579,89.099433
+"Chang'e-3 (Mare Imbrium, near side)",2019-09-07 20:22:03,2458734.348642,0.233371,100.00232
+Artemis III candidate - Nobile Rim 1 (south polar),2019-09-07 23:00:53,2458734.458942,0.082437,61.908014
+Apollo 14 (Fra Mauro),2019-09-08 00:31:58,2458734.522198,0.322685,72.942115
+Artemis III candidate - Nobile Rim 1 (south polar),2019-09-08 00:58:07,2458734.540356,0.026011,62.135624
+Apollo 12 (Oceanus Procellarum),2019-09-08 10:17:53,2458734.929089,0.168273,71.997277
+Artemis III candidate - Nobile Rim 1 (south polar),2019-09-09 00:25:02,2458735.517382,0.460704,60.700565
+Artemis III candidate - Nobile Rim 1 (south polar),2019-09-10 23:19:17,2458737.471719,0.419428,68.752524
+Artemis III candidate - Nobile Rim 1 (south polar),2019-09-11 22:46:41,2458738.449085,0.093299,70.021392
+Artemis III candidate - Nobile Rim 1 (south polar),2019-09-12 04:38:33,2458738.693435,0.005155,70.068883
+Artemis III candidate - Nobile Rim 1 (south polar),2019-09-13 00:11:24,2458739.507912,0.375585,68.009081
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-09-16 22:05:20,2458743.420365,0.189882,63.607224
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-09-17 00:02:36,2458743.5018,0.157374,63.49447
+Apollo 17 (Taurus-Littrow),2019-09-17 23:58:01,2458744.498622,0.002182,94.699704
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-09-18 10:50:55,2458744.952031,0.474984,82.018261
+Apollo 11 (Mare Tranquillitatis),2019-09-18 11:35:04,2458744.982688,0.401078,85.937284
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-09-18 12:48:09,2458745.033437,0.333687,81.069145
+Apollo 16 (Descartes Highlands),2019-09-19 01:12:32,2458745.550375,0.456479,83.689994
+Apollo 15 (Hadley Rille),2019-09-20 02:47:58,2458746.61664,0.223925,99.492169
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-09-20 17:34:21,2458747.232189,0.148546,80.604144
+Apollo 14 (Fra Mauro),2019-09-21 13:48:37,2458748.075433,0.133242,93.767717
+"Chang'e-3 (Mare Imbrium, near side)",2019-09-21 23:50:30,2458748.493408,0.109955,106.880132
+Apollo 17 (Taurus-Littrow),2019-10-01 11:08:35,2458757.964298,0.19616,87.063904
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-10-01 15:53:51,2458758.162392,0.027337,92.944173
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-10-02 01:17:50,2458758.554056,0.497308,71.583381
+Apollo 11 (Mare Tranquillitatis),2019-10-02 02:52:43,2458758.619947,0.207851,79.244702
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-10-02 03:15:04,2458758.635468,0.104943,71.143377
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-10-02 05:12:18,2458758.716881,0.284234,70.32463
+Apollo 16 (Descartes Highlands),2019-10-02 18:33:35,2458759.273321,0.245512,73.398718
+Apollo 15 (Hadley Rille),2019-10-03 11:57:19,2458759.998141,0.274172,88.232695
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-10-03 18:40:09,2458760.277878,0.044882,89.020423
+Artemis III candidate - Nobile Rim 1 (south polar),2019-10-04 23:43:48,2458761.488754,0.221147,64.666478
+"Chang'e-3 (Mare Imbrium, near side)",2019-10-05 00:59:25,2458761.541266,0.244762,101.225802
+Apollo 14 (Fra Mauro),2019-10-05 05:09:27,2458761.714893,0.292462,73.714437
+Artemis III candidate - Nobile Rim 1 (south polar),2019-10-05 07:32:55,2458761.81453,0.008694,62.516865
+Apollo 12 (Oceanus Procellarum),2019-10-05 14:55:35,2458762.121933,0.195962,73.077875
+Artemis III candidate - Nobile Rim 1 (south polar),2019-10-06 01:08:29,2458762.547562,0.383268,61.661703
+Artemis III candidate - Nobile Rim 1 (south polar),2019-10-07 22:06:24,2458764.421106,0.478006,69.479892
+Artemis III candidate - Nobile Rim 1 (south polar),2019-10-08 23:31:36,2458765.480282,0.128557,71.523694
+Artemis III candidate - Nobile Rim 1 (south polar),2019-10-09 07:20:56,2458765.8062,0.010086,71.351206
+Artemis III candidate - Nobile Rim 1 (south polar),2019-10-10 00:56:52,2458766.539496,0.296901,69.885859
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-10-14 02:47:32,2458770.616347,0.164535,64.562482
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-10-14 04:44:51,2458770.697812,0.182902,64.474807
+Apollo 17 (Taurus-Littrow),2019-10-15 04:40:47,2458771.694988,0.019099,92.429693
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-10-15 15:33:55,2458772.148559,0.470944,83.988545
+Apollo 11 (Mare Tranquillitatis),2019-10-15 16:18:06,2458772.179239,0.428502,85.148901
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-10-15 17:31:12,2458772.229996,0.338055,83.09672
+Apollo 16 (Descartes Highlands),2019-10-16 05:55:53,2458772.747138,0.490822,82.786361
+Apollo 15 (Hadley Rille),2019-10-17 07:31:51,2458773.813788,0.249376,98.619391
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-10-17 22:18:34,2458774.429564,0.159177,82.734184
+Apollo 14 (Fra Mauro),2019-10-18 18:33:18,2458775.27313,0.181603,93.420755
+Apollo 12 (Oceanus Procellarum),2019-10-19 04:19:53,2458775.680471,0.492038,95.167165
+"Chang'e-3 (Mare Imbrium, near side)",2019-10-19 04:35:24,2458775.691244,0.087939,105.901871
+Apollo 17 (Taurus-Littrow),2019-10-28 15:59:50,2458785.166556,0.306354,88.662109
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-10-28 20:45:19,2458785.364804,0.072205,94.135506
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-10-29 06:09:38,2458785.756695,0.472002,73.49601
+Apollo 11 (Mare Tranquillitatis),2019-10-29 07:44:33,2458785.822606,0.326183,80.753657
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-10-29 08:06:57,2458785.838156,0.079482,72.650438
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-10-29 10:04:15,2458785.919619,0.309712,72.184964
+Apollo 16 (Descartes Highlands),2019-10-29 23:25:59,2458786.476378,0.365577,75.657731
+Apollo 15 (Hadley Rille),2019-10-30 16:50:21,2458787.20163,0.399642,89.532791
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-10-30 23:33:28,2458787.481574,0.064512,89.268706
+Artemis III candidate - Nobile Rim 1 (south polar),2019-10-31 22:45:40,2458788.448379,0.421913,67.723773
+"Chang'e-3 (Mare Imbrium, near side)",2019-11-01 05:53:10,2458788.745251,0.134455,101.462056
+Apollo 14 (Fra Mauro),2019-11-01 10:03:15,2458788.918929,0.431748,75.040943
+Artemis III candidate - Nobile Rim 1 (south polar),2019-11-01 12:26:48,2458789.018615,0.001172,63.826993
+Apollo 12 (Oceanus Procellarum),2019-11-01 19:49:31,2458789.326057,0.056684,74.628164
+Artemis III candidate - Nobile Rim 1 (south polar),2019-11-02 00:10:40,2458789.507404,0.270872,62.756035
+Artemis III candidate - Nobile Rim 1 (south polar),2019-11-03 23:06:26,2458791.462799,0.495678,70.005092
+Artemis III candidate - Nobile Rim 1 (south polar),2019-11-04 22:34:36,2458792.4407,0.184366,72.334859
+Artemis III candidate - Nobile Rim 1 (south polar),2019-11-05 10:18:45,2458792.929682,0.014629,72.615803
+Artemis III candidate - Nobile Rim 1 (south polar),2019-11-06 00:00:14,2458793.500157,0.191684,71.943116
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-11-10 05:48:12,2458797.741801,0.436698,65.247861
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-11-10 07:45:34,2458797.823315,0.08812,65.249459
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-11-10 09:42:57,2458797.904825,0.259622,65.190906
+Apollo 17 (Taurus-Littrow),2019-11-11 09:39:39,2458798.902533,0.189289,91.503321
+Apollo 11 (Mare Tranquillitatis),2019-11-11 19:20:01,2458799.305563,0.449102,83.867827
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-11-11 20:33:10,2458799.356368,0.341764,85.312309
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-11-11 22:30:30,2458799.43785,0.467418,85.980771
+Apollo 16 (Descartes Highlands),2019-11-12 08:58:16,2458799.873796,0.368427,82.241331
+Apollo 15 (Hadley Rille),2019-11-13 12:32:26,2458801.022526,0.421793,97.924277
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-11-14 01:22:18,2458801.557155,0.452016,84.892499
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-11-14 03:19:41,2458801.638664,0.287732,85.164317
+Apollo 14 (Fra Mauro),2019-11-14 23:35:05,2458802.482701,0.396998,92.666582
+Apollo 12 (Oceanus Procellarum),2019-11-15 09:21:59,2458802.89027,0.271751,94.138231
+"Chang'e-3 (Mare Imbrium, near side)",2019-11-15 09:37:29,2458802.901028,0.056141,104.851072
+Apollo 17 (Taurus-Littrow),2019-11-24 19:13:11,2458812.300826,0.397733,90.519241
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-11-24 23:58:55,2458812.499252,0.469606,93.450477
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-11-25 01:56:19,2458812.580775,0.311203,94.010012
+Apollo 11 (Mare Tranquillitatis),2019-11-25 10:58:35,2458812.957353,0.436449,83.517063
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-11-25 11:21:03,2458812.972947,0.379635,75.203191
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-11-25 13:18:26,2458813.054467,0.012152,74.353908
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-11-25 15:15:49,2458813.135987,0.40084,73.536786
+Apollo 16 (Descartes Highlands),2019-11-26 02:40:42,2458813.6116,0.383257,78.035215
+Apollo 15 (Hadley Rille),2019-11-26 20:05:47,2458814.337352,0.273012,92.272139
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-11-27 02:49:14,2458814.617528,0.45373,89.732766
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-11-27 04:46:39,2458814.699059,0.314473,89.027697
+"Chang'e-3 (Mare Imbrium, near side)",2019-11-28 11:07:35,2458815.963602,0.125225,103.972199
+Apollo 14 (Fra Mauro),2019-11-28 13:20:29,2458816.055888,0.311744,78.058229
+Artemis III candidate - Nobile Rim 1 (south polar),2019-11-28 17:41:34,2458816.237198,0.003239,65.219626
+Apollo 12 (Oceanus Procellarum),2019-11-29 01:04:34,2458816.544836,0.287439,77.083548
+Artemis III candidate - Nobile Rim 1 (south polar),2019-11-29 01:31:08,2458816.563288,0.188443,64.607861
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-01 23:58:01,2458819.498628,0.206881,73.640269
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-02 13:40:06,2458820.069511,0.013359,74.119842
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-03 01:24:44,2458820.558844,0.158325,73.196853
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-12-07 11:10:40,2458824.965736,0.280701,65.642912
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-12-07 13:08:05,2458825.047279,0.067725,65.401881
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-12-07 15:05:30,2458825.128819,0.415946,65.334419
+Apollo 17 (Taurus-Littrow),2019-12-08 13:05:18,2458826.045351,0.437537,91.156428
+Apollo 11 (Mare Tranquillitatis),2019-12-09 00:43:18,2458826.530069,0.028578,82.858889
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-12-09 01:56:29,2458826.580891,0.037903,87.355631
+Apollo 16 (Descartes Highlands),2019-12-09 14:21:52,2458827.098514,0.054246,81.086047
+Apollo 15 (Hadley Rille),2019-12-10 15:59:14,2458828.166133,0.153435,97.377087
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-12-11 06:46:50,2458828.78252,0.168151,86.805164
+Apollo 14 (Fra Mauro),2019-12-12 03:02:42,2458829.626873,0.223006,91.16872
+"Chang'e-3 (Mare Imbrium, near side)",2019-12-12 13:05:18,2458830.045344,0.412901,104.481445
+Apollo 12 (Oceanus Procellarum),2019-12-12 14:47:13,2458830.116126,0.169295,94.148098
+"Chang'e-3 (Mare Imbrium, near side)",2019-12-12 15:02:42,2458830.126876,0.358351,104.148298
+Apollo 17 (Taurus-Littrow),2019-12-22 00:39:13,2458839.527234,0.028911,91.752732
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2019-12-22 05:24:52,2458839.725598,0.126304,91.594488
+Apollo 11 (Mare Tranquillitatis),2019-12-22 16:24:14,2458840.183491,0.014285,84.410132
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-12-22 16:46:42,2458840.199099,0.236381,74.855578
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2019-12-22 18:44:02,2458840.280584,0.154116,74.267093
+Apollo 16 (Descartes Highlands),2019-12-23 08:05:57,2458840.837462,0.054595,79.540484
+Apollo 15 (Hadley Rille),2019-12-24 01:30:34,2458841.562891,0.140971,93.169988
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2019-12-24 08:13:53,2458841.842978,0.122079,87.014061
+"Chang'e-3 (Mare Imbrium, near side)",2019-12-25 14:34:00,2458843.106945,0.324923,103.882527
+"Chang'e-3 (Mare Imbrium, near side)",2019-12-25 16:31:22,2458843.188444,0.457845,104.529761
+Apollo 14 (Fra Mauro),2019-12-25 18:44:13,2458843.280711,0.127046,78.844768
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-25 23:05:14,2458843.461963,0.002917,64.875826
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-26 01:02:34,2458843.543451,0.047362,64.31018
+Apollo 12 (Oceanus Procellarum),2019-12-26 04:30:40,2458843.687958,0.355134,78.655831
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-27 00:30:46,2458844.521361,0.451056,64.290514
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-28 23:27:33,2458846.477466,0.253891,72.328577
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-29 17:04:03,2458847.211141,0.008205,73.516813
+Artemis III candidate - Nobile Rim 1 (south polar),2019-12-30 00:53:36,2458847.537228,0.108842,73.035615
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-01-03 14:29:32,2458852.103845,0.485564,63.320585
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-01-03 16:26:52,2458852.185324,0.136636,63.381239
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-01-03 18:24:11,2458852.266799,0.211377,63.01092
+Apollo 17 (Taurus-Littrow),2020-01-04 18:20:10,2458853.264006,0.105073,88.497501
+Apollo 11 (Mare Tranquillitatis),2020-01-05 05:57:37,2458853.748341,0.323475,79.249277
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-01-05 07:10:47,2458853.799153,0.214788,88.143815
+Apollo 16 (Descartes Highlands),2020-01-05 19:35:30,2458854.316324,0.399595,78.268336
+Apollo 15 (Hadley Rille),2020-01-06 21:11:36,2458855.383061,0.131029,94.172403
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-01-07 11:58:33,2458855.998998,0.042898,86.626954
+Apollo 14 (Fra Mauro),2020-01-08 08:13:23,2458856.842624,0.092529,88.334924
+"Chang'e-3 (Mare Imbrium, near side)",2020-01-08 18:15:27,2458857.260733,0.203009,102.207338
+Apollo 12 (Oceanus Procellarum),2020-01-08 19:57:20,2458857.331478,0.482135,90.941008
+Apollo 17 (Taurus-Littrow),2020-01-18 05:40:27,2458866.736424,0.258773,93.133488
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-01-18 10:25:59,2458866.934716,0.060173,89.417504
+Apollo 11 (Mare Tranquillitatis),2020-01-18 21:25:07,2458867.39244,0.25078,85.269562
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-01-18 21:47:36,2458867.408052,0.172922,74.144851
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-01-18 23:44:53,2458867.489507,0.216666,73.397832
+Apollo 16 (Descartes Highlands),2020-01-19 13:06:28,2458868.046163,0.280661,79.921785
+Apollo 15 (Hadley Rille),2020-01-20 06:30:41,2458868.771303,0.361857,94.520161
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-01-20 13:13:52,2458869.051292,0.05653,85.038045
+"Chang'e-3 (Mare Imbrium, near side)",2020-01-21 19:33:15,2458870.314763,0.143783,105.432647
+Artemis III candidate - Nobile Rim 1 (south polar),2020-01-21 22:12:26,2458870.425306,0.18172,64.879239
+Apollo 14 (Fra Mauro),2020-01-21 23:43:25,2458870.488481,0.348608,79.998316
+Artemis III candidate - Nobile Rim 1 (south polar),2020-01-22 04:04:20,2458870.669672,0.017991,63.629905
+Apollo 12 (Oceanus Procellarum),2020-01-22 09:29:37,2458870.895572,0.136608,79.551864
+Artemis III candidate - Nobile Rim 1 (south polar),2020-01-23 01:34:34,2458871.565672,0.38288,62.590174
+Artemis III candidate - Nobile Rim 1 (south polar),2020-01-24 22:32:22,2458873.439145,0.303315,70.557525
+Artemis III candidate - Nobile Rim 1 (south polar),2020-01-25 20:02:53,2458874.335335,0.006979,71.685551
+Artemis III candidate - Nobile Rim 1 (south polar),2020-01-26 01:54:51,2458874.579759,0.0833,71.615266
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-01-30 19:23:44,2458879.308153,0.40103,62.091984
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-01-30 21:21:03,2458879.389617,0.052297,61.72756
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-01-30 23:18:21,2458879.471077,0.295763,61.7012
+Apollo 17 (Taurus-Littrow),2020-01-31 23:14:01,2458880.468071,0.054127,87.363633
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-02-01 10:07:17,2458880.921726,0.475263,87.631447
+Apollo 11 (Mare Tranquillitatis),2020-02-01 10:51:21,2458880.952328,0.499763,77.960862
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-02-01 12:04:33,2458881.003158,0.333799,88.242575
+Apollo 16 (Descartes Highlands),2020-02-01 22:31:50,2458881.438771,0.476766,75.782154
+Apollo 15 (Hadley Rille),2020-02-03 02:04:55,2458882.586751,0.270871,92.50119
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-02-03 16:51:46,2458883.202617,0.145405,87.176713
+Apollo 14 (Fra Mauro),2020-02-04 13:06:20,2458884.046064,0.262426,86.755712
+Apollo 12 (Oceanus Procellarum),2020-02-04 22:52:52,2458884.453382,0.411524,88.537823
+"Chang'e-3 (Mare Imbrium, near side)",2020-02-04 23:08:17,2458884.464086,0.100411,101.517944
+Apollo 17 (Taurus-Littrow),2020-02-14 10:25:54,2458893.934654,0.369014,93.766166
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-02-14 15:11:16,2458894.132826,0.150455,88.344965
+Apollo 11 (Mare Tranquillitatis),2020-02-15 02:10:02,2458894.590297,0.35596,85.210641
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-02-15 02:32:30,2458894.605904,0.155364,73.06834
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-02-15 04:29:44,2458894.687312,0.233652,72.338996
+Apollo 16 (Descartes Highlands),2020-02-15 17:50:51,2458895.243646,0.375202,80.270544
+Apollo 15 (Hadley Rille),2020-02-16 11:14:27,2458895.968363,0.458452,94.456648
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-02-16 17:57:24,2458896.248189,0.135687,83.955168
+Artemis III candidate - Nobile Rim 1 (south polar),2020-02-17 23:00:24,2458897.458607,0.319908,64.638087
+"Chang'e-3 (Mare Imbrium, near side)",2020-02-18 00:15:45,2458897.510932,0.065136,106.473508
+Apollo 14 (Fra Mauro),2020-02-18 04:25:46,2458897.684561,0.428149,80.522244
+Artemis III candidate - Nobile Rim 1 (south polar),2020-02-18 10:43:46,2458897.947057,0.011911,61.731326
+Apollo 12 (Oceanus Procellarum),2020-02-18 14:11:38,2458898.091417,0.06005,79.581825
+Artemis III candidate - Nobile Rim 1 (south polar),2020-02-19 00:24:24,2458898.516947,0.27876,61.413364
+Artemis III candidate - Nobile Rim 1 (south polar),2020-02-20 23:18:23,2458900.471095,0.333316,69.158692
+Artemis III candidate - Nobile Rim 1 (south polar),2020-02-21 22:45:39,2458901.448373,0.010307,70.684537
+Artemis III candidate - Nobile Rim 1 (south polar),2020-02-22 00:42:56,2458901.529816,0.018577,70.612326
+Artemis III candidate - Nobile Rim 1 (south polar),2020-02-23 00:10:15,2458902.507121,0.421293,68.894945
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-02-27 00:01:04,2458906.500742,0.365795,60.478974
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-02-27 01:58:20,2458906.582174,0.017073,60.50262
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-02-27 03:55:35,2458906.663603,0.330781,60.465418
+Apollo 17 (Taurus-Littrow),2020-02-28 03:50:41,2458907.6602,0.07586,85.281853
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-02-28 14:43:44,2458908.113707,0.464677,87.94829
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-02-28 16:40:57,2458908.195109,0.343916,88.479223
+Apollo 16 (Descartes Highlands),2020-02-29 03:07:58,2458908.630534,0.445711,74.422637
+Apollo 15 (Hadley Rille),2020-03-01 06:40:25,2458909.778072,0.277489,92.39393
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-03-01 21:26:58,2458910.39373,0.143742,86.86083
+Apollo 14 (Fra Mauro),2020-03-02 17:41:02,2458911.236832,0.279197,85.959417
+Apollo 12 (Oceanus Procellarum),2020-03-03 03:27:21,2458911.643995,0.397032,87.871704
+"Chang'e-3 (Mare Imbrium, near side)",2020-03-03 03:42:45,2458911.654691,0.10997,100.76551
+Apollo 17 (Taurus-Littrow),2020-03-12 15:00:15,2458921.125171,0.391791,94.311243
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-03-12 19:45:36,2458921.323335,0.170877,86.800546
+Apollo 11 (Mare Tranquillitatis),2020-03-13 06:44:24,2458921.780833,0.372584,86.404583
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-03-13 07:06:53,2458921.796442,0.166734,72.443595
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-03-13 09:04:06,2458921.877852,0.222342,71.725341
+Apollo 16 (Descartes Highlands),2020-03-13 22:25:15,2458922.434199,0.388345,80.214852
+Apollo 15 (Hadley Rille),2020-03-14 13:51:37,2458923.077506,0.494642,95.776779
+Apollo 15 (Hadley Rille),2020-03-14 15:48:51,2458923.158927,0.481108,96.173136
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-03-14 22:31:48,2458923.438748,0.155131,82.201366
+Artemis III candidate - Nobile Rim 1 (south polar),2020-03-15 23:40:24,2458924.486386,0.46286,64.869681
+"Chang'e-3 (Mare Imbrium, near side)",2020-03-16 04:50:12,2458924.701525,0.038913,106.934083
+Apollo 14 (Fra Mauro),2020-03-16 09:00:15,2458924.87517,0.441359,80.364592
+Artemis III candidate - Nobile Rim 1 (south polar),2020-03-16 15:18:14,2458925.137668,0.006832,61.077686
+Apollo 12 (Oceanus Procellarum),2020-03-16 18:46:08,2458925.282035,0.046302,79.417407
+Artemis III candidate - Nobile Rim 1 (south polar),2020-03-17 01:04:25,2458925.544736,0.196486,60.490995
+Artemis III candidate - Nobile Rim 1 (south polar),2020-03-18 23:58:24,2458927.49889,0.362818,67.647362
+Artemis III candidate - Nobile Rim 1 (south polar),2020-03-19 23:25:41,2458928.476173,0.045438,69.52961
+Artemis III candidate - Nobile Rim 1 (south polar),2020-03-20 03:20:15,2458928.639062,0.008414,69.811575
+Artemis III candidate - Nobile Rim 1 (south polar),2020-03-21 00:50:19,2458929.534948,0.345833,68.41136
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-03-25 04:35:49,2458933.691542,0.343093,59.550886
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-03-25 06:33:05,2458933.772976,0.005573,59.128378
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-03-25 08:30:21,2458933.854407,0.353542,59.08823
+Apollo 17 (Taurus-Littrow),2020-03-26 08:25:17,2458934.850893,0.083162,85.643489
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-03-26 19:18:15,2458935.304338,0.464013,86.443004
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-03-26 21:15:26,2458935.385722,0.34421,86.962432
+Apollo 16 (Descartes Highlands),2020-03-27 07:42:17,2458935.821028,0.430054,74.302611
+Apollo 15 (Hadley Rille),2020-03-28 11:14:23,2458936.968325,0.274459,92.20539
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-03-29 02:00:48,2458937.583884,0.136086,85.937383
+Apollo 14 (Fra Mauro),2020-03-29 22:14:34,2458938.426781,0.286076,84.684546
+Apollo 12 (Oceanus Procellarum),2020-03-30 08:00:45,2458938.833858,0.391597,86.765279
+"Chang'e-3 (Mare Imbrium, near side)",2020-03-30 08:16:09,2458938.844552,0.124466,101.410738
+Apollo 17 (Taurus-Littrow),2020-04-08 19:30:47,2458948.31304,0.381729,95.149446
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-04-09 00:16:02,2458948.511138,0.165477,86.126784
+Apollo 11 (Mare Tranquillitatis),2020-04-09 11:14:44,2458948.968563,0.351579,86.7352
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-04-09 11:37:11,2458948.98416,0.189171,71.212807
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-04-09 13:34:24,2458949.065552,0.200067,70.499909
+Apollo 16 (Descartes Highlands),2020-04-10 02:55:22,2458949.621787,0.362495,80.110727
+Apollo 15 (Hadley Rille),2020-04-10 20:18:45,2458950.346355,0.462409,96.423962
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-04-11 03:01:34,2458950.626092,0.139699,81.263058
+"Chang'e-3 (Mare Imbrium, near side)",2020-04-12 09:19:36,2458951.888614,0.054234,108.214753
+Apollo 14 (Fra Mauro),2020-04-12 13:29:36,2458952.062227,0.405938,80.807968
+Artemis III candidate - Nobile Rim 1 (south polar),2020-04-12 19:47:30,2458952.324654,0.019752,59.548185
+Apollo 12 (Oceanus Procellarum),2020-04-12 23:15:22,2458952.469003,0.082246,79.650332
+Artemis III candidate - Nobile Rim 1 (south polar),2020-04-13 01:39:08,2458952.568838,0.111981,59.321023
+Artemis III candidate - Nobile Rim 1 (south polar),2020-04-14 22:35:12,2458954.441112,0.410309,65.126045
+Artemis III candidate - Nobile Rim 1 (south polar),2020-04-15 23:59:10,2458955.499426,0.081927,67.415415
+Artemis III candidate - Nobile Rim 1 (south polar),2020-04-16 05:50:49,2458955.743623,0.003885,67.569079
+Artemis III candidate - Nobile Rim 1 (south polar),2020-04-17 01:22:58,2458956.557618,0.285721,66.776048
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-04-21 08:59:33,2458960.874686,0.35569,57.23382
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-04-21 10:56:45,2458960.956075,0.006995,57.248221
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-04-21 12:53:57,2458961.03746,0.340651,57.1954
+Apollo 17 (Taurus-Littrow),2020-04-22 12:48:13,2458962.033483,0.010433,85.105062
+Apollo 11 (Mare Tranquillitatis),2020-04-23 00:24:55,2458962.517302,0.448998,73.984796
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-04-23 01:38:11,2458962.568183,0.264661,85.59922
+Apollo 15 (Hadley Rille),2020-04-24 15:36:19,2458964.150218,0.173539,91.853938
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-04-25 06:22:29,2458964.765618,0.050526,84.570042
+Apollo 14 (Fra Mauro),2020-04-26 02:35:48,2458965.608197,0.17849,83.197603
+"Chang'e-3 (Mare Imbrium, near side)",2020-04-26 12:37:12,2458966.02583,0.221071,101.527184
+Apollo 17 (Taurus-Littrow),2020-05-05 23:41:55,2458975.487444,0.203787,94.632321
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-05-06 04:26:53,2458975.685341,0.030009,83.474238
+Apollo 11 (Mare Tranquillitatis),2020-05-06 15:25:05,2458976.142415,0.142625,84.817911
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-05-06 15:47:30,2458976.157985,0.285198,68.974594
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-05-06 17:44:36,2458976.239309,0.104597,68.253624
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-05-06 19:41:43,2458976.320633,0.490964,67.566835
+Apollo 16 (Descartes Highlands),2020-05-07 07:04:56,2458976.795091,0.144654,79.409819
+Apollo 15 (Hadley Rille),2020-05-08 00:27:15,2458977.518928,0.262492,95.031137
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-05-08 07:09:35,2458977.798325,0.016533,78.775552
+"Chang'e-3 (Mare Imbrium, near side)",2020-05-09 13:25:41,2458979.059505,0.227005,108.132305
+Apollo 14 (Fra Mauro),2020-05-09 17:35:26,2458979.232937,0.146563,79.195566
+Artemis III candidate - Nobile Rim 1 (south polar),2020-05-09 23:52:53,2458979.495059,0.046492,56.5189
+Artemis III candidate - Nobile Rim 1 (south polar),2020-05-10 01:49:58,2458979.576365,0.000936,56.240732
+Apollo 12 (Oceanus Procellarum),2020-05-10 03:20:33,2458979.639272,0.344061,78.627256
+Artemis III candidate - Nobile Rim 1 (south polar),2020-05-11 01:15:01,2458980.552096,0.372263,57.378001
+Artemis III candidate - Nobile Rim 1 (south polar),2020-05-12 22:08:24,2458982.422501,0.150889,64.597076
+Artemis III candidate - Nobile Rim 1 (south polar),2020-05-13 09:51:09,2458982.910519,0.007601,65.496512
+Artemis III candidate - Nobile Rim 1 (south polar),2020-05-14 01:28:10,2458983.561224,0.238577,65.028718
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-05-18 12:54:16,2458988.037685,0.451531,55.033199
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-05-18 14:51:23,2458988.119014,0.102715,55.017358
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-05-18 16:48:29,2458988.200339,0.244831,54.936355
+Apollo 17 (Taurus-Littrow),2020-05-19 16:41:40,2458989.195602,0.36295,83.816136
+Apollo 11 (Mare Tranquillitatis),2020-05-20 04:17:50,2458989.679052,0.081088,73.270915
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-05-20 05:31:06,2458989.72993,0.028197,83.308154
+Apollo 16 (Descartes Highlands),2020-05-20 17:54:14,2458990.245993,0.160892,72.364479
+Apollo 15 (Hadley Rille),2020-05-21 19:27:27,2458991.310729,0.179703,91.520682
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-05-22 10:12:59,2458991.925686,0.238886,83.174349
+Apollo 14 (Fra Mauro),2020-05-23 06:25:21,2458992.767602,0.21699,82.873649
+Apollo 12 (Oceanus Procellarum),2020-05-23 18:07:59,2458993.255549,0.155791,84.869796
+"Chang'e-3 (Mare Imbrium, near side)",2020-05-23 18:23:23,2458993.266242,0.237399,101.522171
+Apollo 17 (Taurus-Littrow),2020-06-02 03:26:09,2459002.643158,0.206539,94.00174
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-06-02 08:11:00,2459002.840973,0.283789,83.169541
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-06-02 10:08:05,2459002.922278,0.494661,83.071137
+Apollo 11 (Mare Tranquillitatis),2020-06-02 19:09:04,2459003.297964,0.313805,84.529196
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-06-02 19:31:28,2459003.31352,0.476403,67.629626
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-06-02 21:28:33,2459003.394823,0.085362,66.896111
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-06-02 23:25:37,2459003.476126,0.302443,66.194499
+Apollo 16 (Descartes Highlands),2020-06-03 10:48:41,2459003.950478,0.312717,78.545058
+Apollo 15 (Hadley Rille),2020-06-04 04:11:05,2459004.674361,0.144229,94.903379
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-06-04 10:53:27,2459004.953785,0.327814,78.885302
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-06-04 12:50:34,2459005.035117,0.437978,78.571048
+"Chang'e-3 (Mare Imbrium, near side)",2020-06-05 19:07:08,2459006.296616,0.235193,107.840839
+Apollo 14 (Fra Mauro),2020-06-05 21:19:48,2459006.388748,0.317038,79.600492
+Artemis III candidate - Nobile Rim 1 (south polar),2020-06-05 23:43:06,2459006.488265,0.194135,56.924061
+Artemis III candidate - Nobile Rim 1 (south polar),2020-06-06 07:31:31,2459006.813557,0.007545,55.478672
+Apollo 12 (Oceanus Procellarum),2020-06-06 09:02:10,2459006.876504,0.271592,77.376455
+Artemis III candidate - Nobile Rim 1 (south polar),2020-06-07 01:05:32,2459007.545514,0.301047,55.556968
+Artemis III candidate - Nobile Rim 1 (south polar),2020-06-08 23:56:36,2459009.497642,0.168429,63.454964
+Artemis III candidate - Nobile Rim 1 (south polar),2020-06-09 11:39:30,2459009.985763,0.00674,64.389968
+Artemis III candidate - Nobile Rim 1 (south polar),2020-06-10 01:19:34,2459010.555255,0.195084,64.460564
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-06-14 18:39:32,2459015.277452,0.214812,54.702194
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-06-14 20:36:41,2459015.358813,0.133271,54.667006
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-06-14 22:33:51,2459015.440171,0.480698,54.567567
+Apollo 17 (Taurus-Littrow),2020-06-15 22:27:38,2459016.43586,0.254065,85.423051
+Apollo 11 (Mare Tranquillitatis),2020-06-16 08:06:58,2459016.838166,0.32358,73.885957
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-06-16 09:20:18,2459016.889096,0.354142,82.964848
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-06-16 11:17:25,2459016.970427,0.452653,83.368245
+Apollo 16 (Descartes Highlands),2020-06-16 21:43:43,2459017.405357,0.231835,72.379902
+Apollo 15 (Hadley Rille),2020-06-18 01:14:45,2459018.551912,0.400554,92.672644
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-06-18 16:00:42,2459019.167148,0.206432,81.987516
+Apollo 14 (Fra Mauro),2020-06-19 12:13:32,2459020.009403,0.454961,83.974192
+Apollo 12 (Oceanus Procellarum),2020-06-19 21:59:21,2459020.416212,0.225954,86.436522
+"Chang'e-3 (Mare Imbrium, near side)",2020-06-19 22:14:46,2459020.42692,0.06072,102.957125
+Apollo 17 (Taurus-Littrow),2020-06-29 07:24:48,2459029.808886,0.495545,95.478421
+Apollo 17 (Taurus-Littrow),2020-06-29 09:21:58,2459029.890255,0.493289,95.426699
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-06-29 12:09:47,2459030.006793,0.496843,82.678908
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-06-29 14:06:56,2459030.088151,0.281198,82.494654
+Apollo 11 (Mare Tranquillitatis),2020-06-30 01:05:29,2459030.54548,0.439651,84.96374
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-06-30 01:27:52,2459030.561017,0.228407,66.534035
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-06-30 03:25:01,2459030.642372,0.160532,65.76686
+Apollo 16 (Descartes Highlands),2020-06-30 16:45:42,2459031.198406,0.431657,78.374986
+Apollo 15 (Hadley Rille),2020-07-01 08:11:27,2459031.841286,0.412104,96.184903
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-07-01 16:51:06,2459032.202152,0.240458,79.083471
+"Chang'e-3 (Mare Imbrium, near side)",2020-07-02 23:08:28,2459033.464207,0.033559,109.498261
+Artemis III candidate - Nobile Rim 1 (south polar),2020-07-02 23:50:13,2459033.493204,0.351118,57.107522
+Apollo 14 (Fra Mauro),2020-07-03 03:18:21,2459033.637745,0.461963,78.415613
+Apollo 12 (Oceanus Procellarum),2020-07-03 13:03:51,2459034.044336,0.027948,78.704045
+Artemis III candidate - Nobile Rim 1 (south polar),2020-07-03 13:30:17,2459034.062698,0.011387,54.645337
+Artemis III candidate - Nobile Rim 1 (south polar),2020-07-04 01:13:15,2459034.550868,0.213966,54.556853
+Artemis III candidate - Nobile Rim 1 (south polar),2020-07-05 22:08:13,2459036.422376,0.23093,62.259614
+Artemis III candidate - Nobile Rim 1 (south polar),2020-07-06 13:45:47,2459037.073458,0.01232,63.230052
+Artemis III candidate - Nobile Rim 1 (south polar),2020-07-07 01:28:59,2459037.561791,0.153937,63.615826
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-07-11 22:45:09,2459042.448026,0.268941,53.983553
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-07-12 00:42:21,2459042.529405,0.079573,53.960126
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-07-12 02:39:31,2459042.61078,0.42722,53.874134
+Apollo 17 (Taurus-Littrow),2020-07-13 02:33:37,2459043.606677,0.011662,86.734756
+Apollo 11 (Mare Tranquillitatis),2020-07-13 14:10:13,2459044.090428,0.497519,76.566577
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-07-13 15:23:35,2459044.141373,0.24517,82.501913
+Apollo 16 (Descartes Highlands),2020-07-14 01:49:58,2459044.576366,0.465879,72.698984
+Apollo 15 (Hadley Rille),2020-07-15 05:21:21,2459045.723156,0.175148,94.766969
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-07-15 20:07:29,2459046.338527,0.016599,80.516737
+Apollo 14 (Fra Mauro),2020-07-16 16:20:33,2459047.180933,0.225176,84.869754
+Apollo 12 (Oceanus Procellarum),2020-07-17 02:06:35,2459047.5879,0.455959,87.14035
+"Chang'e-3 (Mare Imbrium, near side)",2020-07-17 02:22:01,2459047.598625,0.249167,105.559766
+Apollo 17 (Taurus-Littrow),2020-07-26 13:33:41,2459057.065059,0.31906,94.792328
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-07-26 18:18:40,2459057.262961,0.157754,83.086188
+Apollo 11 (Mare Tranquillitatis),2020-07-27 05:17:24,2459057.72042,0.244278,84.130244
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-07-27 05:39:45,2459057.735939,0.324542,65.584033
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-07-27 07:36:56,2459057.817312,0.06495,64.874006
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-07-27 09:34:06,2459057.898686,0.45088,64.162082
+Apollo 16 (Descartes Highlands),2020-07-27 20:57:49,2459058.373485,0.236391,77.650565
+Apollo 15 (Hadley Rille),2020-07-28 14:20:58,2459059.097894,0.398826,96.831158
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-07-28 21:03:28,2459059.377413,0.125859,78.756938
+"Chang'e-3 (Mare Imbrium, near side)",2020-07-30 03:21:17,2459060.639777,0.086314,109.302065
+Apollo 14 (Fra Mauro),2020-07-30 07:31:13,2459060.813343,0.269569,77.295247
+Apollo 12 (Oceanus Procellarum),2020-07-30 17:16:50,2459061.220022,0.216841,77.805748
+Artemis III candidate - Nobile Rim 1 (south polar),2020-07-30 19:40:25,2459061.319737,0.015316,53.693194
+Artemis III candidate - Nobile Rim 1 (south polar),2020-07-31 01:31:58,2459061.563871,0.119439,53.305945
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-01 22:27:28,2459063.435741,0.256474,60.780158
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-02 17:59:39,2459064.249754,0.011673,62.530778
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-03 01:48:33,2459064.575377,0.11691,63.042383
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-04 01:15:14,2459065.552244,0.497466,61.633291
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-08-08 03:00:39,2459069.62545,0.291443,53.929129
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-08-08 04:57:52,2459069.706846,0.057246,53.923726
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-08-08 06:55:04,2459069.788239,0.404889,53.603763
+Apollo 17 (Taurus-Littrow),2020-08-09 06:49:29,2459070.784358,0.135632,88.614103
+Apollo 11 (Mare Tranquillitatis),2020-08-09 18:26:13,2459071.268204,0.3543,77.919866
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-08-09 19:39:36,2459071.319172,0.113305,81.34518
+Apollo 16 (Descartes Highlands),2020-08-10 08:03:17,2459071.835617,0.450261,75.304991
+Apollo 15 (Hadley Rille),2020-08-11 09:38:13,2459072.901545,0.043613,96.817056
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-08-12 00:24:51,2459073.517252,0.09686,80.346797
+Apollo 14 (Fra Mauro),2020-08-12 20:38:32,2459074.360094,0.104804,86.280798
+"Chang'e-3 (Mare Imbrium, near side)",2020-08-13 06:40:15,2459074.777947,0.354587,107.159273
+Apollo 12 (Oceanus Procellarum),2020-08-13 08:22:00,2459074.84861,0.48668,88.370618
+"Chang'e-3 (Mare Imbrium, near side)",2020-08-13 08:37:28,2459074.859356,0.415589,106.81719
+Apollo 17 (Taurus-Littrow),2020-08-22 17:56:01,2459084.247238,0.244969,93.337889
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-08-22 22:41:02,2459084.445164,0.113055,84.669258
+Apollo 11 (Mare Tranquillitatis),2020-08-23 09:40:01,2459084.902791,0.158857,82.639161
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-08-23 10:02:20,2459084.918292,0.377968,64.823389
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-08-23 11:59:33,2459084.999689,0.01178,64.098953
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-08-23 13:56:46,2459085.081087,0.398106,63.408997
+Apollo 16 (Descartes Highlands),2020-08-24 01:20:43,2459085.556051,0.150769,76.43945
+Apollo 15 (Hadley Rille),2020-08-24 18:44:11,2459086.280689,0.335279,94.921084
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-08-25 01:26:46,2459086.560254,0.089287,79.001945
+"Chang'e-3 (Mare Imbrium, near side)",2020-08-26 07:45:11,2459087.82304,0.12534,108.937032
+Apollo 14 (Fra Mauro),2020-08-26 11:55:10,2459087.996646,0.192573,76.157569
+Apollo 12 (Oceanus Procellarum),2020-08-26 21:40:58,2459088.403448,0.291347,77.035645
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-26 22:07:20,2459088.421765,0.055429,53.380897
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-27 00:04:33,2459088.503165,0.014661,53.153433
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-28 22:58:02,2459090.456968,0.273821,59.918494
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-29 20:27:48,2459091.352634,0.008625,61.9235
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-30 00:22:19,2459091.515494,0.060814,62.537508
+Artemis III candidate - Nobile Rim 1 (south polar),2020-08-31 01:46:41,2459092.574091,0.435952,61.767803
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-09-04 07:28:23,2459096.811378,0.278548,54.183013
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-09-04 09:25:38,2459096.892799,0.070333,54.169593
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-09-04 11:22:52,2459096.974216,0.418095,54.09325
+Apollo 17 (Taurus-Littrow),2020-09-05 11:17:45,2459097.970656,0.163613,89.920489
+Apollo 11 (Mare Tranquillitatis),2020-09-05 22:54:41,2459098.454642,0.335146,78.811603
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-09-06 00:08:06,2459098.505625,0.07833,79.298051
+Apollo 16 (Descartes Highlands),2020-09-06 12:32:00,2459099.022223,0.437616,77.4499
+Apollo 15 (Hadley Rille),2020-09-07 14:07:02,2459100.088223,0.019,98.907738
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-09-08 04:53:37,2459100.703895,0.130964,78.450765
+Apollo 14 (Fra Mauro),2020-09-09 01:07:17,2459101.546728,0.092774,88.384777
+"Chang'e-3 (Mare Imbrium, near side)",2020-09-09 11:09:01,2459101.964593,0.383296,108.918401
+Apollo 12 (Oceanus Procellarum),2020-09-09 12:50:44,2459102.035235,0.473789,90.438437
+"Chang'e-3 (Mare Imbrium, near side)",2020-09-09 13:06:14,2459102.046001,0.386861,108.58278
+Apollo 17 (Taurus-Littrow),2020-09-18 22:29:04,2459111.436854,0.273368,92.36087
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-09-19 03:14:08,2459111.634814,0.147953,85.882418
+Apollo 11 (Mare Tranquillitatis),2020-09-19 14:13:22,2459112.092611,0.185337,81.880111
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-09-19 14:35:39,2459112.108092,0.387276,64.262333
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-09-19 16:32:54,2459112.189516,0.002666,63.526126
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-09-19 18:30:09,2459112.27094,0.389031,62.911026
+Apollo 16 (Descartes Highlands),2020-09-20 05:54:21,2459112.746077,0.176753,74.599544
+Apollo 15 (Hadley Rille),2020-09-20 23:18:11,2459113.470963,0.372365,93.946995
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-09-21 06:00:50,2459113.750584,0.129108,80.072122
+"Chang'e-3 (Mare Imbrium, near side)",2020-09-22 12:19:54,2459115.013819,0.085849,109.739501
+Apollo 14 (Fra Mauro),2020-09-22 16:29:57,2459115.187463,0.230938,76.411122
+Artemis III candidate - Nobile Rim 1 (south polar),2020-09-22 22:47:46,2459115.449843,0.167332,53.339781
+Apollo 12 (Oceanus Procellarum),2020-09-23 02:15:56,2459115.594397,0.251859,75.657771
+Artemis III candidate - Nobile Rim 1 (south polar),2020-09-23 06:36:47,2459115.775549,0.001948,52.871006
+Artemis III candidate - Nobile Rim 1 (south polar),2020-09-24 00:12:09,2459116.50844,0.248267,54.424099
+Artemis III candidate - Nobile Rim 1 (south polar),2020-09-25 23:06:49,2459118.463063,0.004724,61.781004
+Artemis III candidate - Nobile Rim 1 (south polar),2020-09-26 01:04:06,2459118.544519,0.032214,62.444782
+Artemis III candidate - Nobile Rim 1 (south polar),2020-09-27 00:31:41,2459119.522008,0.366548,62.429259
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-01 12:07:17,2459124.005057,0.232164,54.987129
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-01 14:04:36,2459124.086527,0.117043,55.080629
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-01 16:01:55,2459124.167993,0.465013,54.994431
+Apollo 17 (Taurus-Littrow),2020-10-02 15:57:41,2459125.165054,0.080266,92.26797
+Apollo 11 (Mare Tranquillitatis),2020-10-03 03:35:02,2459125.649325,0.434295,82.267369
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-10-03 04:48:28,2459125.70033,0.135238,79.542849
+Apollo 15 (Hadley Rille),2020-10-04 18:48:49,2459127.283902,0.110088,99.887208
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-10-05 09:35:54,2459127.899928,0.067877,78.355275
+Apollo 14 (Fra Mauro),2020-10-06 05:50:19,2459128.743278,0.220816,90.56296
+Apollo 12 (Oceanus Procellarum),2020-10-06 15:36:54,2459129.150625,0.456033,92.070486
+"Chang'e-3 (Mare Imbrium, near side)",2020-10-06 15:52:26,2459129.161413,0.304937,110.488941
+"Chang'e-3 (Mare Imbrium, near side)",2020-10-06 17:49:44,2459129.242869,0.465656,110.109527
+Apollo 17 (Taurus-Littrow),2020-10-16 03:16:27,2459138.636429,0.439729,91.516869
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-10-16 06:04:20,2459138.753004,0.486906,88.006767
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-10-16 08:01:39,2459138.834481,0.291551,87.553327
+Apollo 11 (Mare Tranquillitatis),2020-10-16 19:01:19,2459139.292576,0.363025,80.320116
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-16 19:23:35,2459139.308038,0.34283,64.211352
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-16 21:20:54,2459139.389512,0.046922,63.441095
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-16 23:18:13,2459139.470986,0.43301,62.899486
+Apollo 16 (Descartes Highlands),2020-10-17 10:42:52,2459139.946437,0.353905,73.97576
+Apollo 15 (Hadley Rille),2020-10-18 02:10:02,2459140.590303,0.424343,92.339186
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-10-18 08:52:54,2459140.870065,0.486519,82.336621
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-10-18 10:50:14,2459140.951549,0.279615,83.435674
+"Chang'e-3 (Mare Imbrium, near side)",2020-10-19 17:10:28,2459142.2156,0.071193,107.912441
+Apollo 14 (Fra Mauro),2020-10-19 21:20:38,2459142.389326,0.435602,74.234321
+Artemis III candidate - Nobile Rim 1 (south polar),2020-10-19 23:44:00,2459142.488891,0.276511,55.29926
+Apollo 12 (Oceanus Procellarum),2020-10-20 07:06:58,2459142.796509,0.046587,74.252205
+Artemis III candidate - Nobile Rim 1 (south polar),2020-10-20 11:27:57,2459142.977747,0.008676,53.418324
+Artemis III candidate - Nobile Rim 1 (south polar),2020-10-21 01:09:18,2459143.548121,0.191885,54.582929
+Artemis III candidate - Nobile Rim 1 (south polar),2020-10-22 22:08:16,2459145.422406,0.051039,62.589233
+Artemis III candidate - Nobile Rim 1 (south polar),2020-10-23 02:03:00,2459145.585414,0.004585,62.333182
+Artemis III candidate - Nobile Rim 1 (south polar),2020-10-24 01:31:26,2459146.5635,0.337791,63.730701
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-28 15:09:50,2459151.131832,0.47224,57.198995
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-28 17:07:14,2459151.213356,0.121647,57.207815
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-10-28 19:04:37,2459151.294875,0.227255,57.136074
+Apollo 17 (Taurus-Littrow),2020-10-29 20:58:44,2459152.374121,0.197486,95.003708
+Apollo 11 (Mare Tranquillitatis),2020-10-30 06:39:08,2459152.777175,0.329082,84.795885
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-10-30 07:52:36,2459152.82819,0.458972,79.180895
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-10-30 09:49:56,2459152.909681,0.349016,79.947502
+Apollo 16 (Descartes Highlands),2020-10-30 20:17:27,2459153.345457,0.20042,81.673637
+Apollo 15 (Hadley Rille),2020-10-31 23:51:48,2459154.494307,0.383677,102.625744
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-11-01 14:39:22,2459155.110667,0.139675,77.284938
+Apollo 12 (Oceanus Procellarum),2020-11-02 20:41:33,2459156.362184,0.118802,95.719423
+"Chang'e-3 (Mare Imbrium, near side)",2020-11-02 20:57:07,2459156.373,0.078373,112.680777
+Apollo 17 (Taurus-Littrow),2020-11-12 06:33:40,2459165.773384,0.137728,90.695107
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-11-12 11:19:00,2459165.971529,0.150912,90.795655
+Apollo 11 (Mare Tranquillitatis),2020-11-12 22:18:56,2459166.42982,0.266481,80.35939
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-11-13 00:38:35,2459166.526793,0.204567,64.606022
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-11-13 02:35:57,2459166.608304,0.184037,63.804053
+Apollo 16 (Descartes Highlands),2020-11-13 14:00:56,2459167.083978,0.266918,73.244322
+Apollo 15 (Hadley Rille),2020-11-14 07:25:55,2459167.809667,0.003223,92.748128
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-11-14 14:08:57,2459168.08955,0.146865,84.446649
+"Chang'e-3 (Mare Imbrium, near side)",2020-11-15 20:30:02,2459169.354187,0.362285,105.680379
+"Chang'e-3 (Mare Imbrium, near side)",2020-11-15 22:27:25,2459169.435712,0.420841,106.596201
+Artemis III candidate - Nobile Rim 1 (south polar),2020-11-15 23:08:58,2459169.46456,0.433904,56.884775
+Apollo 14 (Fra Mauro),2020-11-16 00:40:17,2459169.527973,0.181628,72.714878
+Apollo 12 (Oceanus Procellarum),2020-11-16 12:24:17,2459170.01686,0.419368,71.667323
+Artemis III candidate - Nobile Rim 1 (south polar),2020-11-16 16:45:22,2459170.19817,0.010785,55.204483
+Artemis III candidate - Nobile Rim 1 (south polar),2020-11-17 00:34:55,2459170.524244,0.110805,54.746157
+Artemis III candidate - Nobile Rim 1 (south polar),2020-11-18 23:32:28,2459172.480874,0.07239,63.486291
+Artemis III candidate - Nobile Rim 1 (south polar),2020-11-19 05:24:43,2459172.725493,0.011115,63.791912
+Artemis III candidate - Nobile Rim 1 (south polar),2020-11-20 00:58:56,2459173.540929,0.285082,64.888928
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-11-24 20:30:44,2459178.354671,0.289009,58.534038
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-11-24 22:28:06,2459178.436183,0.060455,58.59226
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-11-25 00:25:29,2459178.517692,0.408823,58.452589
+Apollo 17 (Taurus-Littrow),2020-11-26 00:22:07,2459179.51536,0.355056,97.883904
+Apollo 11 (Mare Tranquillitatis),2020-11-26 11:59:48,2459179.999862,0.165545,85.884704
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-11-26 13:13:11,2459180.05082,0.1002,77.298499
+Apollo 16 (Descartes Highlands),2020-11-27 01:38:01,2459180.568069,0.291877,84.805379
+Apollo 15 (Hadley Rille),2020-11-28 03:14:51,2459181.63531,0.135957,104.160031
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-11-28 18:02:14,2459182.251548,0.277278,76.064541
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-11-28 19:59:36,2459182.333056,0.463338,76.414804
+Apollo 14 (Fra Mauro),2020-11-29 14:17:24,2459183.095413,0.012367,95.669371
+Apollo 12 (Oceanus Procellarum),2020-11-30 02:01:38,2459183.584471,0.37384,97.985767
+"Chang'e-3 (Mare Imbrium, near side)",2020-11-30 02:17:14,2459183.595307,0.25725,113.45677
+Apollo 17 (Taurus-Littrow),2020-12-09 11:49:12,2459192.992495,0.303878,86.465401
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-12-09 16:34:23,2459193.190541,0.205218,92.482818
+Apollo 11 (Mare Tranquillitatis),2020-12-10 03:34:01,2459193.648625,0.199023,75.723789
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-12-10 03:56:14,2459193.664053,0.451431,64.781293
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-12-10 05:53:33,2459193.745526,0.061288,63.916763
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-12-10 07:50:53,2459193.827001,0.325504,63.088813
+Apollo 16 (Descartes Highlands),2020-12-10 19:15:30,2459194.302426,0.183591,69.397603
+Apollo 15 (Hadley Rille),2020-12-11 12:39:42,2459195.027569,0.422418,88.853437
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-12-11 19:22:24,2459195.307218,0.193312,86.787726
+"Chang'e-3 (Mare Imbrium, near side)",2020-12-13 01:42:05,2459196.570889,0.02517,102.446914
+Apollo 14 (Fra Mauro),2020-12-13 05:52:06,2459196.744509,0.261503,69.001261
+Apollo 12 (Oceanus Procellarum),2020-12-13 15:38:15,2459197.151559,0.221047,68.462642
+Artemis III candidate - Nobile Rim 1 (south polar),2020-12-13 23:53:41,2459197.495616,0.014307,54.709486
+Artemis III candidate - Nobile Rim 1 (south polar),2020-12-14 01:50:59,2459197.577071,0.04521,54.396666
+Artemis III candidate - Nobile Rim 1 (south polar),2020-12-15 22:48:58,2459199.450671,0.117084,62.280442
+Artemis III candidate - Nobile Rim 1 (south polar),2020-12-16 06:38:15,2459199.776566,0.011348,63.937564
+Artemis III candidate - Nobile Rim 1 (south polar),2020-12-17 00:14:13,2459200.509877,0.231894,65.494248
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-12-22 01:33:02,2459205.564602,0.150971,59.773164
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2020-12-22 03:30:21,2459205.646073,0.197793,59.672063
+Apollo 17 (Taurus-Littrow),2020-12-23 05:23:38,2459206.724749,0.038441,97.624715
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2020-12-23 18:14:14,2459207.259885,0.13989,76.410612
+Apollo 16 (Descartes Highlands),2020-12-24 04:41:29,2459207.695473,0.425018,85.166104
+Apollo 15 (Hadley Rille),2020-12-25 08:14:51,2459208.843651,0.142951,104.755254
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2020-12-25 23:01:43,2459209.459527,0.070429,75.598444
+Apollo 14 (Fra Mauro),2020-12-26 19:16:21,2459210.303017,0.307299,97.14326
+Apollo 12 (Oceanus Procellarum),2020-12-27 05:02:56,2459210.710374,0.370527,98.66742
+"Chang'e-3 (Mare Imbrium, near side)",2020-12-27 05:18:33,2459210.721217,0.305996,113.177806
+"Chang'e-3 (Mare Imbrium, near side)",2020-12-27 07:15:51,2459210.802676,0.464418,112.890801
+Apollo 14 (Fra Mauro),2024-05-01 12:43:56,2460432.030504,0.326291,81.641387
+Apollo 12 (Oceanus Procellarum),2024-05-02 00:25:23,2460432.517628,0.009619,83.671089
+"Chang'e-3 (Mare Imbrium, near side)",2024-05-02 02:37:26,2460432.609327,0.179728,75.177555
+Apollo 17 (Taurus-Littrow),2024-05-11 09:18:53,2460441.888116,0.236304,78.701249
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2024-05-11 12:07:29,2460442.005199,0.092613,104.824793
+Apollo 11 (Mare Tranquillitatis),2024-05-12 01:00:08,2460442.541756,0.340239,80.472066
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-12 09:10:24,2460442.882228,0.361132,93.17306
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-12 11:07:17,2460442.963394,0.012493,92.692402
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-12 13:04:10,2460443.044561,0.380599,92.304087
+Apollo 16 (Descartes Highlands),2024-05-12 18:35:01,2460443.274317,0.469121,79.083812
+Apollo 15 (Hadley Rille),2024-05-13 08:01:45,2460443.834548,0.471443,76.377367
+Apollo 15 (Hadley Rille),2024-05-13 09:58:39,2460443.915727,0.499191,76.395198
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2024-05-13 14:44:24,2460444.114161,0.017159,103.193638
+"Chang'e-3 (Mare Imbrium, near side)",2024-05-14 20:56:28,2460445.372548,0.304877,79.419064
+"Chang'e-3 (Mare Imbrium, near side)",2024-05-14 22:53:22,2460445.453729,0.47149,79.507324
+Apollo 14 (Fra Mauro),2024-05-15 03:02:25,2460445.626681,0.406175,74.562565
+Apollo 12 (Oceanus Procellarum),2024-05-15 14:43:24,2460446.113475,0.194809,73.39164
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-23 16:09:32,2460454.173291,0.294473,83.380673
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-23 18:06:28,2460454.254488,0.061116,83.304712
+"Statio Shiv Shakti (Chandrayaan-3 Vikram lander, high southern latitude)",2024-05-23 20:03:23,2460454.335683,0.414199,83.181904
+Apollo 17 (Taurus-Littrow),2024-05-25 03:41:59,2460455.654149,0.250167,68.40816
+Apollo 11 (Mare Tranquillitatis),2024-05-25 13:20:06,2460456.055628,0.344515,68.540497
+"Chang'e-6 (Apollo basin, far side, sample-return site)",2024-05-25 18:25:55,2460456.267996,0.277511,106.864679
+Apollo 16 (Descartes Highlands),2024-05-26 02:55:07,2460456.621605,0.000652,72.74387
+Apollo 15 (Hadley Rille),2024-05-27 06:22:30,2460457.76562,0.205448,74.435108
+"Chang'e-4 / Statio Tianhe (Von Kármán crater, South Pole-Aitken basin, far side)",2024-05-27 23:02:25,2460458.460012,0.087136,104.949723
+Apollo 14 (Fra Mauro),2024-05-28 15:19:57,2460459.138853,0.443863,81.384451
+Apollo 12 (Oceanus Procellarum),2024-05-29 03:01:24,2460459.625968,0.109579,83.453862
+"Chang'e-3 (Mare Imbrium, near side)",2024-05-29 05:13:27,2460459.717668,0.286711,75.751511
+"Chang'e-3 (Mare Imbrium, near side)",2024-05-29 07:10:20,2460459.798846,0.478025,75.617736
+Apollo 11 (Mare Tranquillitatis),2025-01-11 02:52:09,2460686.619547,0.485593,69.86942
+Apollo 11 (Mare Tranquillitatis),2025-01-24 15:04:54,2460700.128399,0.48107,78.179804
+Apollo 11 (Mare Tranquillitatis),2025-02-07 05:14:13,2460713.718212,0.397397,68.402257
+Apollo 11 (Mare Tranquillitatis),2025-02-20 17:27:29,2460727.227417,0.410819,79.487686
+Apollo 11 (Mare Tranquillitatis),2025-03-06 07:36:31,2460740.817025,0.334682,66.856483
+Apollo 11 (Mare Tranquillitatis),2025-03-19 19:49:24,2460754.325974,0.359143,80.574905
+Apollo 11 (Mare Tranquillitatis),2025-04-02 09:57:54,2460767.915206,0.289461,65.399268
+Apollo 11 (Mare Tranquillitatis),2025-04-15 22:10:24,2460781.423885,0.320464,81.415445
+Apollo 11 (Mare Tranquillitatis),2025-04-29 12:18:25,2460795.012786,0.259796,64.73729
+Apollo 11 (Mare Tranquillitatis),2025-05-13 00:30:46,2460808.521364,0.295158,82.045521
+Apollo 11 (Mare Tranquillitatis),2025-05-26 14:39:22,2460822.110668,0.255627,64.414027
+Apollo 11 (Mare Tranquillitatis),2025-06-09 02:54:18,2460835.621047,0.315406,82.131598
+Apollo 11 (Mare Tranquillitatis),2025-06-22 17:04:33,2460849.211498,0.310023,64.096968
+Apollo 11 (Mare Tranquillitatis),2025-07-06 05:18:35,2460862.721238,0.36335,81.909982
+Apollo 11 (Mare Tranquillitatis),2025-07-19 19:25:34,2460876.309427,0.35114,63.964267
+Apollo 11 (Mare Tranquillitatis),2025-08-02 07:37:34,2460889.817752,0.389317,81.171563
+Apollo 11 (Mare Tranquillitatis),2025-08-15 21:44:35,2460903.405961,0.402861,64.632233
+Apollo 11 (Mare Tranquillitatis),2025-08-29 09:56:58,2460916.914561,0.449284,80.433242
+Apollo 11 (Mare Tranquillitatis),2025-09-12 00:04:20,2460930.503015,0.494083,65.972956
+Apollo 11 (Mare Tranquillitatis),2025-10-09 00:28:06,2460957.519513,0.446618,67.960466
+Apollo 11 (Mare Tranquillitatis),2025-10-22 12:41:19,2460971.028689,0.379009,76.545564
+Apollo 11 (Mare Tranquillitatis),2025-11-05 02:49:10,2460984.617474,0.287172,69.429605
+Apollo 11 (Mare Tranquillitatis),2025-11-18 15:02:35,2460998.126798,0.216059,75.03858
+Apollo 11 (Mare Tranquillitatis),2025-12-02 05:10:34,2461011.715667,0.10617,70.507755
+Apollo 11 (Mare Tranquillitatis),2025-12-15 17:24:09,2461025.225103,0.030164,72.833823
+Apollo 11 (Mare Tranquillitatis),2025-12-29 07:38:12,2461038.818198,0.145097,73.527034
