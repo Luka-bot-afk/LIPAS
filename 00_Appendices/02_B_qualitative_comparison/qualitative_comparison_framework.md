@@ -2,6 +2,8 @@
 
 This appendix compares LIPAS with six public systems on nine criteria. Each rating is an ordinal judgment. The ratings are not converted to numbers and are not summed.
 
+The nine criteria were chosen because a planner needs more than accuracy. Coverage, fusion, forecasting, and spatial coverage show whether one system can judge several lunar hazards together. Real-time use, robustness, and validation show whether the system can be trusted during a mission. Usability and openness show whether a planner can use it without specialist setup. Each level is defined so that a system covering one measured hazard is not scored the same as a system covering six hazards in one interface.
+
 Compact forms in Table B.1: VH = Very High, H = High, M = Moderate, L = Low, VL = Very Low, N = None.
 
 Systems compared:
