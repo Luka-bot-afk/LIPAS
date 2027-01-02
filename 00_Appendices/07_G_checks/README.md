@@ -22,7 +22,7 @@ This script checks that:
 - the prototype scores equal the errors of its forecasts against the next-day evaluation targets;
 - every line of the result tables in Appendices A, F and J is what the stored files give.
 
-`--compare` also compares every file in the `rerun/` folders with its copy used in the paper and allows a difference of 0.1%. `python 07_G_checks/result_tables.py` prints the result tables from the stored files.
+`--compare` checks the rerun files from the window scores, the ablation, the mission simulation, and the prototype. Each required file must be present. Each number may differ from the copy used in the paper by 0.1%. A missing file makes the check fail. `python 07_G_checks/result_tables.py` prints the result tables from the stored files.
 
 ## Leakage audit
 
@@ -38,4 +38,4 @@ Every day of Window A (731) and Window B (28) falls in the test split of the net
 python 07_G_checks/verify_train2_capability.py
 ```
 
-This scores the network alone on the test split and compares the result with the values recorded at training time (4.97 against 13.66 for persistence, tolerance 0.05). It uses every seventh 72 day window, as in training. This check scores the network alone. The paper scores LIPAS, which also uses the formulas and the corrections. The result is in [`capability_report.json`](capability_report.json).
+This scores the network alone on the test split. The score is RMSE, pooled over the six hazards. The recorded values are 4.97 for the network and 13.66 for persistence. The check passes when each new value is within 0.05 of the recorded value. It uses every seventh 72-day window, as in training. This check scores the network alone. The paper scores LIPAS, which also uses the formulas and the corrections. The result is in [`capability_report.json`](capability_report.json).

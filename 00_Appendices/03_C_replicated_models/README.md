@@ -6,7 +6,9 @@ The replicas are simple models written by the author after public methods. They 
 
 Every replica forecasts the next day. Where a formula needs a date or local time, it uses those of the next day. Space weather values are those of today.
 
-Table C.1. Replica RMSE against the table at the two main sites.
+Kp is the planetary geomagnetic index. Bz is the north-south part of the magnetic field carried by the solar wind. A larger Kp, or a Bz below zero, means stronger space weather.
+
+Table C.1. The table below shows the replica RMSE against the evaluation target at the two main sites.
 
 | Hazard | Column | Window A | Window B |
 |---|---|---:|---:|

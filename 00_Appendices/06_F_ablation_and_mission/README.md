@@ -8,7 +8,7 @@ Both studies use the network used in the paper and the study data. The rules wer
 
 The period is 1 June 2009 to 31 December 2012, 1,310 days at the two main sites. The solar and radiation inputs change daily in this period.
 
-Table F.1. Single inputs. RMSE against the table, and the change from the full model.
+Table F.1. The table below shows the single-input setups. Solar RMSE and radiation RMSE are scored against the evaluation target. The score uses both main sites together. Change is the percent change from the full model.
 
 | Setup | Solar RMSE | Change | Radiation RMSE | Change |
 |---|---:|---:|---:|---:|
@@ -26,7 +26,7 @@ All setups are in [`results/ablation/`](results/ablation/).
 
 ## Mission simulation
 
-`run_mission_simulation.py` runs a scripted spacewalk of 457 minutes at Apollo 11 in steps of 5 minutes, with a last step at T+457. This is the length of the second spacewalk of Apollo 17. The storm is made up. Lunar time moves at its true speed. The run starts on each of the 97 days in Windows A and B on which the local time is between 7 and 10 hours, so the whole spacewalk is in daylight. Temperature limits are not tested.
+`run_mission_simulation.py` runs a scripted spacewalk of 457 minutes at Apollo 11 in steps of 5 minutes, with a last step at T+457. This is the length of the second spacewalk of Apollo 17. The storm is made up. Lunar time moves at its true speed. The run starts on each of the 97 days in Windows A and B on which the local time is between 7 and 10 hours, so the whole spacewalk is in daylight. Temperature limits are not tested. A path is at go when it is below its caution limit. Caution means the value has reached the caution limit. Stop means the value has reached the stop limit.
 
 Table F.2. Scripted storm. The first changed step is given because the course starts just before it.
 
@@ -75,7 +75,7 @@ Table F.5. All 97 start days and three scripts.
 | Quiet | GOES proton path | 0 of 97 | never | 0 of 97 | never | none |
 | Quiet | Combined path | 0 of 97 | never | 0 of 97 | never | none |
 
-In the example, LIPAS returns to go from T+320 to T+330 and then to caution. The LIPAS stop comes at T+100 on the 93 start days of Window A and at T+70 on the 4 days of Window B. With a radiation stop limit from 0.10 to 0.20 mSv/h, the median LIPAS stop moves from T+85 to T+110.
+In the example, LIPAS returns to go, the state below caution, from T+320 to T+330, and then returns to caution. The LIPAS stop comes at T+100 on the 93 start days of Window A and at T+70 on the 4 days of Window B. With a radiation stop limit from 0.10 to 0.20 mSv/h, the median LIPAS stop moves from T+85 to T+110.
 
 Files in [`results/mission/`](results/mission/): `example_storm.csv`, `example_storm_without_protons.csv`, `example_quiet.csv`, `alerts_by_start_day.csv`, `stop_limit_check.csv` and `events.json`.
 

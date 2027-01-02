@@ -4,7 +4,7 @@ The prototype is a random forest. It uses machine learning only. It forecasts si
 
 ## Setup
 
-The prototype is scored from 2 January 2019 to 1 January 2021 at Apollo 11 and the point near Nobile Rim. That is 1,462 site-days. The model is trained on days before 1 January 2019. Each site is run on its own file, because the script keeps one row per date.
+The prototype forecasts the next day. The scored dates are the dates of the evaluation targets, from 2 January 2019 to 1 January 2021, at Apollo 11 and the point near Nobile Rim. That is 1,462 site-days. These target dates are one day after the Window A forecast days, 1 January 2019 to 31 December 2020. The model is trained on days before 1 January 2019. Each site is run on its own file, because the script keeps one row per date.
 
 The inputs are the six hazards, the month, the day of week, the day of year, five earlier days, and the mean of those five days. Each forecast is compared with the next-day evaluation target in the study data. Radiation is also scored against the CRaTER dose. The prototype gives one daily temperature, and the score does not use Diviner measurements.
 
@@ -48,4 +48,4 @@ Run this from the `00_Appendices` folder.
 python 10_J_prototype/score_prototype.py
 ```
 
-The forest also prints its own check for each site. The scores in the paper are the ones in the tables above. The last line must start with `PASS`.
+The forest also prints its own check for each site. The scores in the paper are the ones in the tables above. The last line must start with `PASS: prototype scores written`. That line means the score files were written. To check that the scores match the paper, run `python 07_G_checks/verify_paper_metrics.py --compare`.

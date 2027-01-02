@@ -1,6 +1,6 @@
 # Dust replica
 
-The replica is `physics_dust` in `lunar_physics.py`, worked out for the next day. It starts at 1.5 and changes with the micrometeorite flux with showers, latitude, distance from sunrise or sunset, and regolith depth. The LDEX factor is held at 1.
+The replica is `physics_dust` in `lunar_physics.py`, worked out for the next day. It starts at 1.5. The value then changes with the micrometeorite flux, including meteor showers, with latitude, with distance from sunrise or sunset, and with regolith depth. LDEX is the dust instrument on the LADEE spacecraft. The replica keeps the LDEX factor at 1, so that factor does not change the result.
 
 The code is in [`replica.py`](replica.py). The evaluation target is `target_dust_g_cm3` in the study data, the value on the next day.
 

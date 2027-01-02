@@ -2,7 +2,7 @@
 
 This appendix holds the scores for Window A (1 January 2019 to 31 December 2020) and Window B (1 to 28 May 2024). The score is RMSE. RMSE is the typical size of the error between a forecast and the evaluation target. A lower RMSE is better.
 
-Each forecast is for the next day. The evaluation target is the value on that next day. The paper explains how each evaluation target was made.
+Each forecast is for the next day. The evaluation target is the value on that next day. An evaluation target is the value a forecast is compared with. Some evaluation targets are formulas, because a continuous measurement does not exist for every hazard. A measurement is a separate check.
 
 - **LIPAS**: the LIPAS forecast for the next day.
 - **Network alone**: the neural network without formulas or corrections.
@@ -26,7 +26,7 @@ Table A.1. The table below shows the evaluation target used for each score.
 | Micrometeorites, evaluation target | Formula that follows the season | Formula | Stored scale, base 1.6 |
 | Dust, evaluation target | Formula that follows the micrometeorite value | Formula | Stored scale, base 1.5 |
 
-Radiation is scored twice against the CRaTER measurements. In the first run, the input is the radiation evaluation target of that day. In the second run, the input is today's CRaTER dose.
+Radiation is scored twice against the CRaTER measurements. In the first run, the input is today's stored radiation value. In the second run, the input is today's CRaTER dose.
 
 ## Window A
 

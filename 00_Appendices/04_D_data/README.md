@@ -87,13 +87,13 @@ The studies also compare some forecasts with measurements. These measurements ar
 
 The counter sometimes drops by one full 16 bit range, 1.31072 rad, and jumps back up some days later. Both days are corrected by that amount and marked in the `note` column. A large rise without an earlier drop is a real storm and is kept. A few days have no value. The dosimeter paper gives about 20% uncertainty, the total is stored in steps of 0.001 to 0.005 rad, and one value stands for the whole Moon.
 
-**Diviner.** Diviner is the temperature instrument on the same orbiter. A pass counts when the orbiter track comes within 0.5 degrees of a site. For the point near Nobile Rim only the closest pass of a day is used, because the orbiter passes the pole many times a day. `fetch_diviner_passes.py` reads the footprints within 0.5 degrees with an emission angle below 15 degrees and clean flags, and needs at least 100 values in each of channels 6 to 9. `reduce_diviner.py` turns the channels into one temperature following Paige et al. (2010). Shackleton has no pass, and the point near Nobile Rim has none in Window B or 2025. For 2025 only the two main sites are included.
+**Diviner.** Diviner is the temperature instrument on the same orbiter. A pass counts when the orbiter track comes within 0.5 degrees of a site. For the point near Nobile Rim only the closest pass of a day is used, because the orbiter passes the pole many times a day. `fetch_diviner_passes.py` reads the footprints within 0.5 degrees with an emission angle below 15 degrees and clean flags, and needs at least 100 values in each of channels 6 to 9. The fetch script then calls `reduce_diviner.py`, which turns the channels into one temperature following Paige et al. (2010). There is no separate command for that step. Shackleton has no pass, and the point near Nobile Rim has none in Window B or 2025. For 2025 only the two main sites are included.
 
 References: Mazur et al., 2011, Space Weather 9, S07002, https://doi.org/10.1029/2010SW000641. Schwadron et al., 2012, Journal of Geophysical Research: Planets 117, E00H13, https://doi.org/10.1029/2011JE003978. Zhang et al., 2020, Science Advances 6, eaaz1334, https://doi.org/10.1126/sciadv.aaz1334. Paige et al., 2010, Science 330, 479 to 482, https://doi.org/10.1126/science.1187726.
 
 ## Rebuild
 
-Run from the `00_Appendices` folder. The first command takes about 35 seconds and ends with `PASS` when the result matches the bundled table.
+Run from the `00_Appendices` folder. The first command takes about 35 seconds. The last line must be `PASS: matches the bundled study table`.
 
 ```bash
 python 04_D_data/scripts/build_study_table.py

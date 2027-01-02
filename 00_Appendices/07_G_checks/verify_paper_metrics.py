@@ -177,27 +177,49 @@ def same_values(a, b):
     return a == b
 
 
-# Compare each file made by a rerun with its stored copy. Numbers may differ by 0.1%.
+# Compare each required rerun file with its stored copy. Numbers may differ by 0.1%.
+# A missing required file is a failure. Measurement downloads are checked only if that rerun folder exists.
+REQUIRED = {
+    APP / '05_E_lipas_model/rerun': [
+        'windowA_scores.csv', 'windowA_rows.csv', 'windowA_rows_12_sites.csv.xz', 'windowA_diviner_passes.csv', 'windowA_solar_rule.json',
+        'windowB_scores.csv', 'windowB_rows.csv', 'windowB_rows_12_sites.csv.xz', 'windowB_diviner_passes.csv', 'windowB_solar_rule.json',
+    ],
+    STUDIES / 'rerun/ablation': ['ablation_all_setups.csv', 'summary.json'],
+    STUDIES / 'rerun/mission': [
+        'alerts_by_start_day.csv', 'events.json', 'example_quiet.csv', 'example_storm.csv',
+        'example_storm_without_protons.csv', 'stop_limit_check.csv',
+    ],
+    PROTOTYPE / 'rerun': ['forecasts.csv', 'scores.csv'],
+}
+STORED = {
+    APP / '05_E_lipas_model/rerun': TABLES,
+    STUDIES / 'rerun/ablation': STUDIES / 'results/ablation',
+    STUDIES / 'rerun/mission': STUDIES / 'results/mission',
+    PROTOTYPE / 'rerun': PROTOTYPE / 'results',
+}
+
+def compare_one(stored, twin):
+    if stored.suffix == '.json':
+        return same_values(json.loads(stored.read_text()), json.loads(twin.read_text()))
+    a, b = pd.read_csv(stored), pd.read_csv(twin)
+    return list(a.columns) == list(b.columns) and len(a) == len(b) and all(
+        np.allclose(a[c], b[c], rtol=1e-3, atol=2e-6, equal_nan=True) if pd.api.types.is_numeric_dtype(a[c]) and pd.api.types.is_numeric_dtype(b[c])
+        else a[c].equals(b[c]) for c in a)
+
 def compare_reruns():
-    pairs = [(APP / '05_E_lipas_model/rerun', TABLES), (STUDIES / 'rerun/ablation', STUDIES / 'results/ablation'),
-             (STUDIES / 'rerun/mission', STUDIES / 'results/mission'), (APP / '04_D_data/rerun/measurements', MEASURED),
-             (PROTOTYPE / 'rerun', PROTOTYPE / 'results')]
-    found = 0
-    for new, old in pairs:
-        for path in sorted(old.iterdir()):
-            twin = new / path.name
-            if not path.is_file() or not twin.exists():
-                continue
-            found += 1
-            if path.suffix == '.json':
-                ok = same_values(json.loads(path.read_text()), json.loads(twin.read_text()))
-            else:
-                a, b = pd.read_csv(path), pd.read_csv(twin)
-                ok = list(a.columns) == list(b.columns) and len(a) == len(b) and all(
-                    np.allclose(a[c], b[c], rtol=1e-3, atol=2e-6, equal_nan=True) if pd.api.types.is_numeric_dtype(a[c]) and pd.api.types.is_numeric_dtype(b[c])
-                    else a[c].equals(b[c]) for c in a)
-            check(f'rerun of {path.name}', ok)
-    check('rerun files found', found > 0, str(found))
+    for new, names in REQUIRED.items():
+        old = STORED[new]
+        for name in names:
+            twin = new / name
+            check(f'rerun file {name} is present', twin.exists(), str(twin))
+            if twin.exists():
+                check(f'rerun of {name}', compare_one(old / name, twin))
+    measured = APP / '04_D_data/rerun/measurements'
+    if measured.exists():
+        for path in sorted(MEASURED.iterdir()):
+            twin = measured / path.name
+            if path.is_file() and twin.exists():
+                check(f'rerun of {path.name}', compare_one(path, twin))
 
 
 def main():

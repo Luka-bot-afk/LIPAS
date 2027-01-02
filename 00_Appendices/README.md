@@ -2,7 +2,7 @@
 
 Supporting material for *Building and evaluating a hybrid machine-learning approach to lunar space-weather forecasting*.
 
-Start with [Appendix I](09_I_rerun_order/). It gives every command in order, what it writes and how to tell that the result matches. All commands in every appendix are run from this folder (`00_Appendices`). Reruns write to a `rerun/` folder inside the relevant appendix and leave the files used in the paper unchanged.
+Start with [Appendix I](09_I_rerun_order/). It gives every command in order, what it writes, and how to tell that the result matches. After you clone the repository, go into the folder `00_Appendices`. Every command in every appendix is run from that folder. A rerun writes to a `rerun/` folder inside the relevant appendix and leaves the files used in the paper unchanged.
 
 ## Studies at a glance
 
