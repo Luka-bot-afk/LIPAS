@@ -1,13 +1,13 @@
 # Appendix D: Data and build scripts
 
-The bundled files are all that is needed to reproduce the reported results. Every study reads the study table. Paths are relative to `04_D_data` unless they start with a folder of another appendix.
+The bundled files are all that is needed to reproduce the reported results. Every study reads the stored study data. Paths are relative to `04_D_data` unless they start with a folder of another appendix.
 
 Table D.1. Bundled data files.
 
 | File | Rows | Contents |
 |---|---:|---|
 | `data/study/lipas_study_table.csv.xz` | 252,192 | Daily table for 12 sites, 1969-01-01 to 2026-07-16. Used for every study |
-| `data/ingested_extended/extended_training_window_B_ready.csv.xz` | 252,192 | The training table with the old shared clock. Unchanged. Used for the data splits, the leakage audit and the network check, and as the input of the study table |
+| `data/ingested_extended/extended_training_window_B_ready.csv.xz` | 252,192 | The training table with the old shared clock. Unchanged. Used for the data splits, the leakage audit and the network check, and as the input of the stored study data |
 | `data/archives/omni2_daily.csv.xz` | 21,184 | Daily means of NASA OMNI2 data from 1969-01-01 |
 | `data/measurements/crater_daily_dose.csv` | 1,127 | Daily radiation dose from CRaTER for both windows and 2025 |
 | `data/measurements/diviner_passes.csv` | 679 | Surface temperature from Diviner at each pass of the orbiter over a site |
@@ -19,7 +19,7 @@ In the OMNI2 file, Kp, Ap and F10.7 end on 24 November 2026, wind speed and dens
 
 An earlier table with 228 added formula rows after 16 July 2026 was removed, because no study needs it. It is in the repository at commit `507f4cf`.
 
-## How the study table is made
+## How the stored study data is made
 
 Temperature, micrometeorite flux, dust and the lunar clock in the training table follow simple formulas on every row. The largest gap is below 0.000001. `scripts/build_study_table.py` proves this first and then makes these changes:
 

@@ -6,7 +6,7 @@ The prototype is a random forest. It uses machine learning only. It forecasts si
 
 The scored answers run from 2 January 2019 to 1 January 2021 at Apollo 11 and the point near Nobile Rim. That is 1,462 site days. The model is trained on days before 1 January 2019. Each site is run on its own file, because the script keeps one row per date.
 
-The inputs are the six hazards, the month, the day of week, the day of year, five earlier days, and the mean of those five days. The answers are the next day values in the study table. Radiation is also scored against the CRaTER dose. The prototype gives one daily temperature, and the score does not use Diviner passes.
+The inputs are the six hazards, the month, the day of week, the day of year, five earlier days, and the mean of those five days. The answers are the next day evaluation targets in the stored study data. Radiation is also scored against the CRaTER dose. The prototype gives one daily temperature, and the score does not use Diviner measurements.
 
 The replicas are the same formulas used in the other studies.
 
@@ -15,7 +15,7 @@ The replicas are the same formulas used in the other studies.
 | File | Role |
 |---|---|
 | `prototype_random_forest.py` | Trains the forest and writes the next day forecasts |
-| `score_prototype.py` | Builds the two site files from the study table and scores both sites |
+| `score_prototype.py` | Builds the two site files from the stored study data and scores both sites |
 | `results/forecasts.csv` | Prototype forecasts for both sites |
 | `results/scores.csv` | RMSE for the prototype, the replica, LIPAS and persistence |
 
@@ -38,7 +38,7 @@ RMSE at the two sites. Lower is better.
 | Replica | 1446 | 0.0119 |
 | LIPAS | 1446 | 0.0705 |
 
-The prototype has a lower error than the replica on the six hazards. Persistence has a lower error on solar activity and radiation. The prototype and persistence have the same moonquake error. The prototype has the lower error on temperature, micrometeorites and dust. The moonquake, micrometeorite and dust errors of the prototype are near zero because those answers barely change. Against the CRaTER dose, the replica has the lower error.
+The prototype has a lower error than the replica on the six hazards. Persistence has a lower error on solar activity and radiation. The prototype and persistence have the same moonquake error. The prototype has the lower error on temperature, micrometeorites and dust. The moonquake, micrometeorite and dust errors of the prototype are near zero because those evaluation targets barely change. Against the CRaTER dose, the replica has the lower error.
 
 ## Run it again
 

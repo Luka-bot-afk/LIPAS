@@ -14,9 +14,9 @@ This script checks that:
 
 - the network weights, the blend and the next day settings are the published ones;
 - both windows lie in the test split;
-- every target in the study table is the value on the next day, for all six hazards, all 12 sites and all days;
+- every target in the stored study data is the value on the next day, for all six hazards, all 12 sites and all days;
 - the site clocks agree with JPL Horizons, and temperature, micrometeorites and dust follow their stated formulas;
-- the answers in the daily rows equal the study table, the CRaTER file and the Diviner file on the next day, and persistence equals today's value;
+- the answers in the daily rows equal the stored study data, the CRaTER file and the Diviner file on the next day, and persistence equals today's value;
 - every stored RMSE, and the ranges of the main sites, are found again from the daily rows;
 - the ablation and mission files agree with their summaries;
 - the prototype scores equal the errors of its forecasts against the next day answers;

@@ -69,7 +69,7 @@ The LIPAS forecast raises the flux near ten meteor showers. Their dates come fro
 
 ### Training data
 
-The network was not trained again after the study table was corrected. Its training data end on 12 April 2009 and use one shared clock for all sites. The original training file is missing.
+The network was not trained again after the stored study data was corrected. Its training data end on 12 April 2009 and use one shared clock for all sites. The original training file is missing.
 
 ## Evaluation sites
 
@@ -89,7 +89,7 @@ python 05_E_lipas_model/lipas_score_window.py --window-label B
 python 05_E_lipas_model/lipas_score_window.py --window-label A
 ```
 
-Each run prints a table of RMSE for the two main sites and writes five files to `05_E_lipas_model/rerun/`: the scores, the rows of the main sites, the rows of all 12 sites, the Diviner passes and the count of days changed by the solar rule. [Appendix A](../01_A_data_tables/) explains the scores. `--out-dir` changes the folder.
+Each run prints a table of RMSE for the two main sites and writes five files to `05_E_lipas_model/rerun/`: the scores, the rows of the main sites, the rows of all 12 sites, the Diviner measurements and the count of days changed by the solar rule. [Appendix A](../01_A_data_tables/) explains the scores. `--out-dir` changes the folder.
 
 To compare your files with the published ones:
 

@@ -26,13 +26,13 @@ python 07_G_checks/verify_train2_capability.py
 
 Each command must end with a line that starts with `PASS`.
 
-## Step 3. Rebuild the study table
+## Step 3. Rebuild the stored study data
 
 ```bash
 python 04_D_data/scripts/build_study_table.py
 ```
 
-The last line must be `PASS: matches the bundled study table`.
+The last line must be `PASS: matches the bundled stored study data`.
 
 ## Step 4. Score both windows
 
@@ -50,7 +50,7 @@ python 06_F_ablation_and_mission/run_mission_simulation.py
 
 ## Step 6. Run the prototype study
 
-The script builds one file for each main site from the study table, runs the random forest, and scores the next day answers. The published scores are in `10_J_prototype/results/scores.csv`.
+The script builds one file for each main site from the stored study data, runs the random forest, and scores the next day answers. The published scores are in `10_J_prototype/results/scores.csv`.
 
 ```bash
 python 10_J_prototype/score_prototype.py

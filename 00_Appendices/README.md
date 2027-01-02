@@ -20,7 +20,7 @@ Start with [Appendix I](09_I_rerun_order/). It gives every command in order, wha
 
 | Term | Meaning |
 |---|---|
-| `truth` | The answer a forecast is scored against |
+| `truth` | The evaluation target a forecast is scored against |
 | `lipas` | LIPAS forecast |
 | `network` | The neural network alone |
 | `replica` | Simple comparison model |
@@ -47,7 +47,7 @@ The baseline replica code for each hazard and how to rerun it.
 
 ## Appendix D: Data and build scripts
 
-The study table, the CRaTER and Diviner measurements, and the scripts that build and fetch them.
+The stored study data, the CRaTER and Diviner measurements, and the scripts that build and fetch them.
 
 [Overview](04_D_data/) · [Data](04_D_data/data/) · [Scripts](04_D_data/scripts/)
 

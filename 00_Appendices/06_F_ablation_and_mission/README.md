@@ -1,6 +1,6 @@
 # Appendix F: Ablation and mission simulation
 
-Both studies use the published network and the study table. The rules were fixed before the runs.
+Both studies use the published network and the stored study data. The rules were fixed before the runs.
 
 ## Ablation
 
