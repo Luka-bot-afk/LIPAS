@@ -12,17 +12,17 @@ python 07_G_checks/verify_paper_metrics.py
 
 This script checks that:
 
-- the network weights, the blend and the next day settings are the published ones;
+- the network weights, the blend, and the next-day settings are the same files used in the paper;
 - both windows lie in the test split;
-- every target in the stored study data is the value on the next day, for all six hazards, all 12 sites and all days;
+- every target in the study data is the value on the next day, for all six hazards, all 12 sites and all days;
 - the site clocks agree with JPL Horizons, and temperature, micrometeorites and dust follow their stated formulas;
-- the answers in the daily rows equal the stored study data, the CRaTER file and the Diviner file on the next day, and persistence equals today's value;
+- the evaluation targets in the daily rows equal the study data, the CRaTER file, and the Diviner file on the next day, and persistence equals today's value;
 - every stored RMSE, and the ranges of the main sites, are found again from the daily rows;
 - the ablation and mission files agree with their summaries;
-- the prototype scores equal the errors of its forecasts against the next day answers;
+- the prototype scores equal the errors of its forecasts against the next-day evaluation targets;
 - every line of the result tables in Appendices A, F and J is what the stored files give.
 
-`--compare` also compares every file in the `rerun/` folders with its published copy and allows a difference of 0.1%. `python 07_G_checks/result_tables.py` prints the result tables from the stored files.
+`--compare` also compares every file in the `rerun/` folders with its copy used in the paper and allows a difference of 0.1%. `python 07_G_checks/result_tables.py` prints the result tables from the stored files.
 
 ## Leakage audit
 
@@ -38,4 +38,4 @@ Every day of Window A (731) and Window B (28) falls in the test split of the net
 python 07_G_checks/verify_train2_capability.py
 ```
 
-This scores the network alone on the test split and compares the result with the values recorded at training time (4.97 against 13.66 for persistence, tolerance 0.05). It uses every seventh 72 day window, as in training. It is not a score of LIPAS. The result is in [`capability_report.json`](capability_report.json).
+This scores the network alone on the test split and compares the result with the values recorded at training time (4.97 against 13.66 for persistence, tolerance 0.05). It uses every seventh 72 day window, as in training. This check scores the network alone. The paper scores LIPAS, which also uses the formulas and the corrections. The result is in [`capability_report.json`](capability_report.json).

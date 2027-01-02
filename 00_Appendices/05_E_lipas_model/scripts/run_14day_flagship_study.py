@@ -26,7 +26,7 @@ from space_weather_model import (
 TABLE = ROOT.parent / '04_D_data/data/study/lipas_study_table.csv.xz'
 MODEL_DIR = ROOT / 'models' / 'chosen7'
 # The two main sites. The second name is the original data key. Its place is a point near
-# Nobile Rim at 85.3 S, 31.1 E, not the published centre of the Nobile Rim 1 region.
+# The study site is 85.3 S, 31.1 E, a point near Nobile Rim.
 SITES = [
     'Apollo 11 (Mare Tranquillitatis)',
     'Artemis III candidate - Nobile Rim 1 (south polar)',

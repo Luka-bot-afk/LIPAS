@@ -7,6 +7,7 @@ SEED = 20261231
 BLOCK_DAYS = {'A': 27, 'B': 7, 'prototype': 27}
 
 
+# RMSE is the typical size of the error. Missing pairs are left out.
 def rmse(a, b):
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     m = np.isfinite(a) & np.isfinite(b)

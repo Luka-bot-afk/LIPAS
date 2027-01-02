@@ -69,7 +69,7 @@ The LIPAS forecast raises the flux near ten meteor showers. Their dates come fro
 
 ### Training data
 
-The network was not trained again after the stored study data was corrected. Its training data end on 12 April 2009 and use one shared clock for all sites. The original training file is missing.
+The network was not trained again after the study data was corrected. Its training data end on 12 April 2009 and use one shared clock for all sites. The original training file is missing.
 
 ## Evaluation sites
 
@@ -91,7 +91,7 @@ python 05_E_lipas_model/lipas_score_window.py --window-label A
 
 Each run prints a table of RMSE for the two main sites and writes five files to `05_E_lipas_model/rerun/`: the scores, the rows of the main sites, the rows of all 12 sites, the Diviner measurements and the count of days changed by the solar rule. [Appendix A](../01_A_data_tables/) explains the scores. `--out-dir` changes the folder.
 
-To compare your files with the published ones:
+To compare your files with the files used in the paper:
 
 ```bash
 python 07_G_checks/verify_paper_metrics.py --compare
@@ -122,7 +122,7 @@ Table E.4. Solar RMSE of the final rule at Apollo 11 outside both windows, compu
 
 ## Training
 
-Retraining is optional and is not needed to reproduce the scores. A new training run will not reproduce the released weights exactly. The original training configuration file and the exact original training CSV named in `meta.json` are not available, so the command uses the script defaults (60 epochs, batch size 64) and the bundled table. The defaults build the same layers as the published network. A new folder also needs the file `archive_priors.json` from `models/chosen7`, or scoring stops.
+Retraining is optional and is not needed to reproduce the scores. A new training run will not reproduce the released weights exactly. The original training configuration file and the exact original training CSV named in `meta.json` are not available, so the command uses the script defaults (60 epochs, batch size 64) and the bundled table. The defaults build the same layers as the network used in the paper. A new folder also needs the file `archive_priors.json` from `models/chosen7`, or scoring stops.
 
 ```bash
 CSV=04_D_data/data/ingested_extended/extended_training_window_B_ready.csv.xz
@@ -145,6 +145,16 @@ python 05_E_lipas_model/scripts/backtest.py --csv $CSV
 `evaluate.py` prints its report. Its `ml_rmse` should be about 4.96. Its `hybrid_rmse` uses default weights, not those of the current model. Add `--out 05_E_lipas_model/rerun/evaluate.json` to save it. `backtest.py` writes `05_E_lipas_model/rerun/backtest_results.json`.
 
 `promote_if_better.py`, `train_full.py`, and `train_ensemble.py` are kept for reference. No reported result depends on them.
+
+## Live website
+
+The public website is [lipas.netlify.app](https://lipas.netlify.app). It lacks some of the predictive capabilities used in the studies.
+
+The studies forecast the next day with the trained network, the physics formulas, and the next-day corrections in this appendix. Those steps need the model files in `models/chosen7` and the 72 days before the forecast day.
+
+The public website does not run that study model. It shows values from NOAA space-weather data and from lunar geometry. A request for 30 days returned only the current hour. A request for many hours stopped at 7 days. Over those hours, solar activity and moonquakes stayed the same. Temperature, radiation, micrometeorites, and dust did change from hour to hour.
+
+The website is a public view of the Moon and of current conditions. The scores in the paper come from the study code in this appendix.
 
 ## Unit tests
 

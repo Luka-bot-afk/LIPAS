@@ -1,8 +1,8 @@
 # Micrometeorite replica
 
-The replica is a constant flux of 1.6, worked out for the next day. The code would read a base value from a MEM 3 summary file, but none is bundled, so 1.6 is used. It is not a MEM 3 run.
+The replica forecasts a constant micrometeorite flux of 1.6 for the next day. The code can read a base value from a MEM 3 summary file, but that file is not included, so the replica uses 1.6. This replica does not run the MEM 3 model.
 
-The code is in [`replica.py`](replica.py). The answer is `target_meteor_flux_1e15` in the stored study data, the value on the next day.
+The code is in [`replica.py`](replica.py). The evaluation target is `target_meteor_flux_1e15` in the study data, the value on the next day.
 
 ```bash
 python 03_C_replicated_models/micrometeorites/replica.py --window-label A

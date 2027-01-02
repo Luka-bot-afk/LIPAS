@@ -1,13 +1,19 @@
 # Appendix D: Data and build scripts
 
-The bundled files are all that is needed to reproduce the reported results. Every study reads the stored study data. Paths are relative to `04_D_data` unless they start with a folder of another appendix.
+This appendix explains the files the studies read. You do not need to download new data to repeat the reported results. The files already in this folder are enough.
 
-Table D.1. Bundled data files.
+A study needs one row for each site on each day. That row holds the six hazards, the site, the local time, and the space-weather values. The paper calls the next-day value that a forecast is compared with the evaluation target.
+
+The studies use a corrected copy of an older training table. The older table is kept because the network was trained on it. The corrected copy is the study data. Every score in the paper uses the study data.
+
+Paths below start in this folder, `04_D_data`, unless they name another appendix.
+
+Table D.1. The table below shows the files kept in this appendix.
 
 | File | Rows | Contents |
 |---|---:|---|
 | `data/study/lipas_study_table.csv.xz` | 252,192 | Daily table for 12 sites, 1969-01-01 to 2026-07-16. Used for every study |
-| `data/ingested_extended/extended_training_window_B_ready.csv.xz` | 252,192 | The training table with the old shared clock. Unchanged. Used for the data splits, the leakage audit and the network check, and as the input of the stored study data |
+| `data/ingested_extended/extended_training_window_B_ready.csv.xz` | 252,192 | The training table with the old shared clock. Unchanged. Used for the data splits, the leakage audit and the network check, and as the input of the study data |
 | `data/archives/omni2_daily.csv.xz` | 21,184 | Daily means of NASA OMNI2 data from 1969-01-01 |
 | `data/measurements/crater_daily_dose.csv` | 1,127 | Daily radiation dose from CRaTER for both windows and 2025 |
 | `data/measurements/diviner_passes.csv` | 679 | Surface temperature from Diviner at each pass of the orbiter over a site |
@@ -17,30 +23,32 @@ Table D.1. Bundled data files.
 
 In the OMNI2 file, Kp, Ap and F10.7 end on 24 November 2026, wind speed and density on 23 November, and Bz on 12 November. The later rows keep their dates, and 25 November also has one Dst value. Kp is missing on 37 rows.
 
-An earlier table with 228 added formula rows after 16 July 2026 was removed, because no study needs it. It is in the repository at commit `507f4cf`.
+## How the study data is made
 
-## How the stored study data is made
+The older training table gave every site the same local time. Local time matters, because temperature on the Moon depends on whether the Sun is up at that site. The script `scripts/build_study_table.py` first checks that temperature, micrometeorites, dust, and the clock in the older table follow fixed formulas. The check passes when the largest difference is below 0.000001. Then it writes the study data.
 
-Temperature, micrometeorite flux, dust and the lunar clock in the training table follow simple formulas on every row. The largest gap is below 0.000001. `scripts/build_study_table.py` proves this first and then makes these changes:
+The table below shows each change, in the order the script makes it.
 
-1. **Clock.** The training table gives all sites one local time. Each site now has its own: the shared time plus longitude divided by 15, in hours. It agrees with JPL Horizons to within 0.62 hours. The shared clock stands for a time near the middle of the day, while Horizons is read at 00:00 UT.
-2. **Temperature.** The same formula at the new local time: solar constant 1361 W/m², albedo 0.07, emissivity 0.95, and a night curve. The night curve starts at minus 20 °C at sunset.
-3. **Micrometeorites and dust.** Flux is 1.6 × (1 + 0.18 × (0.5 + 0.5 × sin(2π × day of year / days in the year))). Dust is 1.5 + 0.08 × (flux minus 1.6).
-4. **Site values.** Regolith depth and thermal inertia come from `lunar_sites.py`. The values of the polar sites are placeholders.
-5. **Space weather.** Kp, Bz, wind speed and density come from OMNI2. Days without a value keep the old one and have `drivers_filled` = 1. There are 2,873 such days.
-6. **Targets.** Each `target_` column is the value on the next day. The last day has none.
+1. **Clock.** Each site gets its own local time. The new time is the old shared time plus the site longitude divided by 15. The result is in hours. A check against JPL Horizons agrees to within 0.62 hours. The shared clock is a time near the middle of the day. Horizons is read at 00:00 UT, so the two clocks are not the same kind of time.
+2. **Temperature.** Temperature is calculated again at the new local time. The formula uses a solar constant of 1361 W/m², an albedo of 0.07, and an emissivity of 0.95. After sunset it uses a night curve that starts at minus 20 °C.
+3. **Micrometeorites and dust.** The micrometeorite value is 1.6 × (1 + 0.18 × (0.5 + 0.5 × sin(2π × day of year / days in the year))). Dust is 1.5 + 0.08 × (the micrometeorite value minus 1.6).
+4. **Site values.** Regolith depth and thermal inertia are read from `lunar_sites.py`. The polar site values are placeholders. They are not measured depths.
+5. **Space weather.** Kp, Bz, wind speed, and density are taken from OMNI2 when OMNI2 has a value. If a day has no value, the old value stays and `drivers_filled` is 1. This happens on 2,873 days.
+6. **Evaluation targets.** Each column that starts with `target_` is the value on the next day. The last day has no next day, so it has no evaluation target.
 
-Solar activity, radiation and moonquakes are not changed. The network was trained on the training table and not on this one ([Appendix E](../05_E_lipas_model/#training-data)).
+Solar activity, radiation, and moonquakes are left as they were. The network was trained on the older table, not on the study data. [Appendix E](../05_E_lipas_model/#training-data) says this again.
 
 ## Columns
 
-Each row is one site on one day (`date`, `site`).
+Each row is one site on one day. The columns `date` and `site` say which day and which site.
+
+The model reads 18 numbers from each row. The table below shows those 18 columns.
 
 Table D.2. The 18 input features.
 
 | Column | Meaning |
 |---|---|
-| `solar_activity`, `radiation_mSv`, `temperature_C`, `moonquakes_per_day`, `meteor_flux_1e15`, `dust_g_cm3` | The six hazards on that day. Units are listed in [Appendix A](../01_A_data_tables/#answers). |
+| `solar_activity`, `radiation_mSv`, `temperature_C`, `moonquakes_per_day`, `meteor_flux_1e15`, `dust_g_cm3` | The six hazards on that day. Units are listed in [Appendix A](../01_A_data_tables/#evaluation-targets). |
 | `lat`, `lon` | Site latitude and longitude in degrees |
 | `local_solar_time` | Local solar time in hours (0 to 24) |
 | `hour_of_day` | Same value as `local_solar_time` |
@@ -56,6 +64,8 @@ Three more columns mark filled values: `drivers_filled`, `defaults_filled` (6 Ju
 
 ## Where the values come from
 
+The table below shows where each hazard value in the study data comes from. A formula value is a calculated value.
+
 | Column | Origin |
 |---|---|
 | Solar activity | A count of solar flares above a monthly floor. |
@@ -67,7 +77,9 @@ The CRaTER and Diviner files hold the measurements. The run that made the traini
 
 ## Measurements
 
-**CRaTER.** The instrument carries a small dosimeter that adds up dose all day. `fetch_crater_dose.py` reads the total at the start of each day from the housekeeping files at the [Planetary Data System](https://pds-ppi.igpp.ucla.edu/data/LRO-L-CRAT-3_4-DDR-PROCESSED-V1.0/DATA/). The daily change is scaled to 24 hours and then:
+The studies also compare some forecasts with measurements. These measurements are separate from the evaluation targets.
+
+**CRaTER.** CRaTER is the radiation instrument on the Lunar Reconnaissance Orbiter. It carries a small dosimeter that adds up dose all day. `fetch_crater_dose.py` reads the total at the start of each day from the housekeeping files at the [Planetary Data System](https://pds-ppi.igpp.ucla.edu/data/LRO-L-CRAT-3_4-DDR-PROCESSED-V1.0/DATA/). The daily change is scaled to 24 hours and then:
 
 - multiplied by 13.6 / 20, because the measured step of the dosimeter is 13.6 microrad and the archive uses 20 (Mazur et al., 2011);
 - moved to the surface with 1 / (1 + √(1 minus (R / (R + h))²)), where h is the orbiter height (Schwadron et al., 2012);
@@ -75,7 +87,7 @@ The CRaTER and Diviner files hold the measurements. The run that made the traini
 
 The counter sometimes drops by one full 16 bit range, 1.31072 rad, and jumps back up some days later. Both days are corrected by that amount and marked in the `note` column. A large rise without an earlier drop is a real storm and is kept. A few days have no value. The dosimeter paper gives about 20% uncertainty, the total is stored in steps of 0.001 to 0.005 rad, and one value stands for the whole Moon.
 
-**Diviner.** A pass counts when the orbiter track comes within 0.5 degrees of a site. For the point near Nobile Rim only the closest pass of a day is used, because the orbiter passes the pole many times a day. `fetch_diviner_passes.py` reads the footprints within 0.5 degrees with an emission angle below 15 degrees and clean flags, and needs at least 100 values in each of channels 6 to 9. `reduce_diviner.py` turns the channels into one temperature following Paige et al. (2010). Shackleton has no pass, and the point near Nobile Rim has none in Window B or 2025. For 2025 only the two main sites are included.
+**Diviner.** Diviner is the temperature instrument on the same orbiter. A pass counts when the orbiter track comes within 0.5 degrees of a site. For the point near Nobile Rim only the closest pass of a day is used, because the orbiter passes the pole many times a day. `fetch_diviner_passes.py` reads the footprints within 0.5 degrees with an emission angle below 15 degrees and clean flags, and needs at least 100 values in each of channels 6 to 9. `reduce_diviner.py` turns the channels into one temperature following Paige et al. (2010). Shackleton has no pass, and the point near Nobile Rim has none in Window B or 2025. For 2025 only the two main sites are included.
 
 References: Mazur et al., 2011, Space Weather 9, S07002, https://doi.org/10.1029/2010SW000641. Schwadron et al., 2012, Journal of Geophysical Research: Planets 117, E00H13, https://doi.org/10.1029/2011JE003978. Zhang et al., 2020, Science Advances 6, eaaz1334, https://doi.org/10.1126/sciadv.aaz1334. Paige et al., 2010, Science 330, 479 to 482, https://doi.org/10.1126/science.1187726.
 

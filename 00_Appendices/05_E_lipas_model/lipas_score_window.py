@@ -24,6 +24,7 @@ from scripts.run_14day_flagship_study import (
     load_table, predict, replica_vector, row_to_inputs,
 )
 
+# CRaTER and Diviner measurements, kept apart from the evaluation targets.
 MEASURED = APP / '04_D_data/data/measurements'
 BIAS_CARRY = json.loads((MODEL_DIR / 'archive_priors.json').read_text())['nextday_serve']['temperature']['bias_carry']
 SHARED = ('solar_activity', 'radiation_mSv')

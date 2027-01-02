@@ -2,7 +2,7 @@
 
 Supporting material for *Building and evaluating a hybrid machine-learning approach to lunar space-weather forecasting*.
 
-Start with [Appendix I](09_I_rerun_order/). It gives every command in order, what it writes and how to tell that the result matches. All commands in every appendix are run from this folder (`00_Appendices`). Reruns write to a `rerun/` folder inside the relevant appendix and leave the published files unchanged.
+Start with [Appendix I](09_I_rerun_order/). It gives every command in order, what it writes and how to tell that the result matches. All commands in every appendix are run from this folder (`00_Appendices`). Reruns write to a `rerun/` folder inside the relevant appendix and leave the files used in the paper unchanged.
 
 ## Studies at a glance
 
@@ -47,7 +47,7 @@ The baseline replica code for each hazard and how to rerun it.
 
 ## Appendix D: Data and build scripts
 
-The stored study data, the CRaTER and Diviner measurements, and the scripts that build and fetch them.
+The study data, the CRaTER and Diviner measurements, and the scripts that build and fetch them.
 
 [Overview](04_D_data/) · [Data](04_D_data/data/) · [Scripts](04_D_data/scripts/)
 
@@ -89,7 +89,7 @@ The random forest prototype, its scores, and the forecasts for 2 January 2019 to
 
 ## Known gaps
 
-- The manuscript itself is not included here.
+- The paper PDF is included in this repository for now.
 - The script that selected the final solar rule was not saved, and earlier candidate rules were compared on Window B. The step that chose the blend and prior settings is also not included ([Appendix E](05_E_lipas_model/)).
 - The original training configuration and the exact original training file are not available ([Appendix E](05_E_lipas_model/)).
 - Some raw source archives are missing, so the original training table cannot be built from raw data. The bundled files are enough for every study ([Appendix D](04_D_data/)).

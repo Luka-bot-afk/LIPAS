@@ -9,15 +9,15 @@ APP = Path(__file__).resolve().parents[1]
 TABLES = APP / '01_A_data_tables'
 STUDIES = APP / '06_F_ablation_and_mission/results'
 NAMES = {
-    ('table', 'solar_activity'): 'Solar activity, table',
-    ('CRaTER, table input', 'radiation_mSv'): 'Radiation, CRaTER dose, table input',
+    ('table', 'solar_activity'): 'Solar activity, evaluation target',
+    ('CRaTER, table input', 'radiation_mSv'): 'Radiation, CRaTER dose, evaluation target as input',
     ('CRaTER, CRaTER input', 'radiation_mSv'): 'Radiation, CRaTER dose, CRaTER input',
-    ('table', 'radiation_mSv'): 'Radiation, table',
-    ('Diviner', 'temperature_C'): 'Temperature, Diviner passes',
-    ('table', 'temperature_C'): 'Temperature, table',
-    ('table', 'moonquakes_per_day'): 'Moonquakes, table',
-    ('table', 'meteor_flux_1e15'): 'Micrometeorites, table',
-    ('table', 'dust_g_cm3'): 'Dust, table',
+    ('table', 'radiation_mSv'): 'Radiation, evaluation target',
+    ('Diviner', 'temperature_C'): 'Temperature, Diviner measurements',
+    ('table', 'temperature_C'): 'Temperature, evaluation target',
+    ('table', 'moonquakes_per_day'): 'Moonquakes, evaluation target',
+    ('table', 'meteor_flux_1e15'): 'Micrometeorites, evaluation target',
+    ('table', 'dust_g_cm3'): 'Dust, evaluation target',
 }
 MAIN = ('lipas', 'network', 'replica', 'persistence')
 
@@ -45,7 +45,7 @@ def load_scores(w):
 def score_table(w, sites='main sites'):
     s = load_scores(w)
     s = s[s.sites == sites]
-    out = ['| Hazard and answer | Rows | Days | LIPAS | Network alone | Replica | Persistence |', '|---|---:|---:|---:|---:|---:|---:|']
+    out = ['| Hazard and evaluation target | Rows | Days | LIPAS | Network alone | Replica | Persistence |', '|---|---:|---:|---:|---:|---:|---:|']
     for (answer, hazard), name in NAMES.items():
         g = s[(s.answer == answer) & (s.hazard == hazard)].set_index('forecast')
         if len(g):
@@ -57,7 +57,7 @@ def score_table(w, sites='main sites'):
 def range_table(w, sites='main sites'):
     s = load_scores(w)
     s = s[(s.sites == sites) & (s.forecast == 'lipas')].set_index(['answer', 'hazard'])
-    out = ['| Hazard and answer | LIPAS RMSE range | LIPAS minus persistence | Range of the difference |', '|---|---|---:|---|']
+    out = ['| Hazard and evaluation target | LIPAS RMSE range | LIPAS minus persistence | Range of the difference |', '|---|---|---:|---|']
     for key, name in NAMES.items():
         if key in s.index:
             r = s.loc[key]
@@ -69,7 +69,7 @@ def reference_table(w, sites='main sites'):
     s = load_scores(w)
     s = s[s.sites == sites]
     extra = {'recurrence27': 'Value 27 days earlier', 'diviner_mean_2009_2015': 'Diviner mean 2009 to 2015', 'table_formula': 'Table formula'}
-    out = ['| Hazard and answer | Reference | RMSE | Rows |', '|---|---|---:|---:|']
+    out = ['| Hazard and evaluation target | Reference | RMSE | Rows |', '|---|---|---:|---:|']
     for (answer, hazard), name in NAMES.items():
         for key, label in extra.items():
             g = s[(s.answer == answer) & (s.hazard == hazard) & (s.forecast == key)]
@@ -81,7 +81,7 @@ def reference_table(w, sites='main sites'):
 # LIPAS and persistence for each main site and for all 12 sites.
 def site_table(w):
     s = load_scores(w)
-    out = ['| Hazard and answer | Sites | LIPAS | Network alone | Replica | Persistence | Diviner mean | Range of LIPAS minus persistence | Rows |',
+    out = ['| Hazard and evaluation target | Sites | LIPAS | Network alone | Replica | Persistence | Diviner mean | Range of LIPAS minus persistence | Rows |',
            '|---|---|---:|---:|---:|---:|---:|---|---:|']
     labels = {'Apollo 11 (Mare Tranquillitatis)': 'Apollo 11', 'Artemis III candidate - Nobile Rim 1 (south polar)': 'point near Nobile Rim',
               'all 12 sites': 'all 12 sites'}

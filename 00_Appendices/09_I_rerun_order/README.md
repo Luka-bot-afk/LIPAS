@@ -2,21 +2,21 @@
 
 Follow the steps in order. Run every command from the `00_Appendices` folder. The commands are for a Linux or macOS shell. They were tested with Python 3.12 and the package versions in `requirements.txt`. No graphics card is needed, and TensorFlow warnings about missing drivers can be ignored.
 
-The bundled files are enough for every step. Reruns write only to `rerun/` folders and never change the published files.
+The bundled files are enough for every step. Reruns write only to `rerun/` folders and never change the files used in the paper.
 
 ## Step 1. Set up
 
 ```bash
-git clone --branch cursor/lipas-study-fixes-a8c9 https://github.com/Luka-bot-afk/LIPAS.git
+git clone https://github.com/Luka-bot-afk/LIPAS.git
 cd LIPAS/00_Appendices
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The main branch still holds the old scores, so clone the branch above. On Windows, activate with `.venv\Scripts\activate`. On Debian or Ubuntu, `python3 -m venv` may first need `sudo apt install python3-venv`.
+On Windows, activate with `.venv\Scripts\activate`. On Debian or Ubuntu, `python3 -m venv` may first need `sudo apt install python3-venv`.
 
-## Step 2. Check the published files
+## Step 2. Check the files used in the paper
 
 ```bash
 python 07_G_checks/audit_split_leakage.py
@@ -26,13 +26,13 @@ python 07_G_checks/verify_train2_capability.py
 
 Each command must end with a line that starts with `PASS`.
 
-## Step 3. Rebuild the stored study data
+## Step 3. Rebuild the study data
 
 ```bash
 python 04_D_data/scripts/build_study_table.py
 ```
 
-The last line must be `PASS: matches the bundled stored study data`.
+The last line must be `PASS: matches the bundled study data`.
 
 ## Step 4. Score both windows
 
@@ -50,7 +50,7 @@ python 06_F_ablation_and_mission/run_mission_simulation.py
 
 ## Step 6. Run the prototype study
 
-The script builds one file for each main site from the stored study data, runs the random forest, and scores the next day answers. The published scores are in `10_J_prototype/results/scores.csv`.
+The script builds one file for each main site from the study data, runs the random forest, and scores the next-day evaluation targets. The scores in the paper are in `10_J_prototype/results/scores.csv`.
 
 ```bash
 python 10_J_prototype/score_prototype.py
@@ -58,13 +58,13 @@ python 10_J_prototype/score_prototype.py
 
 The last line must start with `PASS`.
 
-## Step 7. Compare your results with the published ones
+## Step 7. Compare your results with the files used in the paper
 
 ```bash
 python 07_G_checks/verify_paper_metrics.py --compare
 ```
 
-This finds every file made in steps 4, 5 and 6, compares each number with the published copy, and allows a difference of 0.1%. Each file has its own line, and the last line must start with `PASS`. If a line starts with `FAIL`, it names the file that differs.
+This finds every file made in steps 4, 5 and 6, compares each number with the copy used in the paper, and allows a difference of 0.1%. Each file has its own line, and the last line must start with `PASS`. If a line starts with `FAIL`, it names the file that differs.
 
 ## Step 8. Draw the figures
 
@@ -108,10 +108,10 @@ done
 
 **Download the measurements again.** See [Appendix D](../04_D_data/#rebuild).
 
-**Train a network again.** See [Appendix E](../05_E_lipas_model/#training). A new training run does not give the published weights.
+**Train a network again.** See [Appendix E](../05_E_lipas_model/#training). A new training run does not give the weights used in the paper.
 
 ## What cannot be repeated
 
-- The training of the published network. Its original training file and settings are missing.
+- The training of the network used in the paper. Its original training file and settings are missing.
 - The choice of the solar rule, the blend and the next day settings. Those scripts were not saved.
 - The build of the original training table.

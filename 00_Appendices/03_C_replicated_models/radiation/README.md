@@ -2,7 +2,7 @@
 
 The replica is `physics_radiation` in `lunar_physics.py`, worked out for the next day. It adds a cosmic ray background to storm terms that rise with solar activity, Kp, southward Bz and wind speed. The proton level is held at 1, the quiet value, because the table has no proton column. The background falls when solar activity rises.
 
-The code is in [`replica.py`](replica.py). The answer is `target_radiation_mSv` in the stored study data, the value on the next day.
+The code is in [`replica.py`](replica.py). The evaluation target is `target_radiation_mSv` in the study data, the value on the next day.
 
 ```bash
 python 03_C_replicated_models/radiation/replica.py --window-label A

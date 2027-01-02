@@ -43,9 +43,9 @@ def check(name, ok, detail=''):
 
 
 def check_model():
-    check('model weights are the published ones', hashlib.md5((MODEL / 'model.keras').read_bytes()).hexdigest() == WEIGHTS_MD5)
-    check('blend weights are the published ones', np.allclose(np.load(MODEL / 'blend_weights.npy'), BLEND))
-    check('next day settings are the published ones', hashlib.md5((MODEL / 'archive_priors.json').read_bytes()).hexdigest() == PRIORS_MD5)
+    check('model weights are the files used in the paper', hashlib.md5((MODEL / 'model.keras').read_bytes()).hexdigest() == WEIGHTS_MD5)
+    check('blend weights are the files used in the paper', np.allclose(np.load(MODEL / 'blend_weights.npy'), BLEND))
+    check('next day settings are the files used in the paper', hashlib.md5((MODEL / 'archive_priors.json').read_bytes()).hexdigest() == PRIORS_MD5)
 
 
 def check_study_table(t):
@@ -111,7 +111,7 @@ def check_studies():
     s = json.loads((STUDIES / 'results/ablation/summary.json').read_text())
     a = pd.read_csv(STUDIES / 'results/ablation/ablation_all_setups.csv')
     check('ablation period starts after training', s['window'] == {'start': '2009-06-01', 'end': '2012-12-31'} and s['site_days'] == 2620)
-    check('ablation has 22 setups and the published model', len(a) == 22 and s['model'] == 'chosen7')
+    check('ablation has 22 setups and the model used in the paper', len(a) == 22 and s['model'] == 'chosen7')
     check('ablation summary names the largest changes', all(
         np.isclose(s[f'{k}_largest_rise_single'][f'{k}_change'], a[a.removed_inputs == 1][f'{k}_change'].max(), atol=1e-7)
         and np.isclose(s[f'{k}_largest_fall_single'][f'{k}_change'], a[a.removed_inputs == 1][f'{k}_change'].min(), atol=1e-7) for k in ('solar', 'radiation')))
