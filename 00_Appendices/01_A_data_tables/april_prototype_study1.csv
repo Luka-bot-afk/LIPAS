@@ -1,0 +1,91 @@
+hazard,flagship_source,date,lipas,flagship,observed,lipas_error_reported,flagship_error_reported
+temperature,Diviner,2026-04-05,-60,-64.40,-68,8.0,3.6
+temperature,Diviner,2026-04-06,18,14.40,11,7.0,3.4
+temperature,Diviner,2026-04-07,57,54.10,51,6.0,3.1
+temperature,Diviner,2026-04-08,84,80.10,77,7.0,3.1
+temperature,Diviner,2026-04-09,101,98.10,95,6.0,3.1
+temperature,Diviner,2026-04-10,113,109.9,107,6.0,2.9
+temperature,Diviner,2026-04-11,119,116.8,115,4.0,1.8
+temperature,Diviner,2026-04-12,121,119.0,122,1.0,3.0
+temperature,Diviner,2026-04-13,118,116.8,119,1.0,2.2
+temperature,Diviner,2026-04-14,112,109.9,111,1.0,1.1
+temperature,Diviner,2026-04-15,100,98.10,97,3.0,1.1
+temperature,Diviner,2026-04-16,82,80.10,79,3.0,1.1
+temperature,Diviner,2026-04-17,56,54.10,52,4.0,2.1
+temperature,Diviner,2026-04-18,16,14.40,12,4.0,2.4
+temperature,Diviner,2026-04-19,-62,-64.40,-68,6.0,3.6
+radiation,GOES-18,2026-04-05,0.061,0.058,0.057,0.002,0.000
+radiation,GOES-18,2026-04-06,0.062,0.059,0.058,0.001,0.001
+radiation,GOES-18,2026-04-07,0.064,0.060,0.059,0.001,0.002
+radiation,GOES-18,2026-04-08,0.089,0.078,0.061,0.001,0.004
+radiation,GOES-18,2026-04-09,0.095,0.082,0.066,0.001,0.009
+radiation,GOES-18,2026-04-10,0.072,0.065,0.068,0.001,0.011
+radiation,GOES-18,2026-04-11,0.068,0.063,0.069,0.002,0.012
+radiation,GOES-18,2026-04-12,0.066,0.062,0.082,0.001,0.025
+radiation,GOES-18,2026-04-13,0.065,0.061,0.064,0.001,0.007
+radiation,GOES-18,2026-04-14,0.064,0.060,0.062,0.001,0.005
+radiation,GOES-18,2026-04-15,0.063,0.059,0.091,0.001,0.034
+radiation,GOES-18,2026-04-16,0.062,0.058,0.164,0.009,0.107
+radiation,GOES-18,2026-04-17,0.061,0.057,0.098,0.003,0.041
+radiation,GOES-18,2026-04-18,0.060,0.057,0.070,0.001,0.013
+radiation,GOES-18,2026-04-19,0.059,0.056,0.065,0.001,0.008
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-05,1.630,1.610,1.612,0.003,0.002
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-06,1.640,1.620,1.619,0.003,0.001
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-07,1.660,1.630,1.626,0.003,0.004
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-08,1.680,1.640,1.637,0.003,0.003
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-09,1.720,1.650,1.645,0.002,0.005
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-10,1.680,1.650,1.650,0.002,0.000
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-11,1.670,1.640,1.643,0.003,0.003
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-12,1.670,1.640,1.651,0.002,0.011
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-13,1.680,1.650,1.659,0.002,0.009
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-14,1.680,1.650,1.656,0.002,0.006
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-15,1.690,1.660,1.663,0.002,0.003
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-16,1.710,1.670,1.671,0.002,0.001
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-17,1.730,1.680,1.682,0.002,0.002
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-18,1.740,1.690,1.693,0.002,0.003
+micrometeorites (e-15 /m2/s),MEM 3,2026-04-19,1.760,1.700,1.712,0.002,0.012
+moonquakes,PSE catalog,2026-04-05,28,26,26,1,0
+moonquakes,PSE catalog,2026-04-06,29,27,27,0,0
+moonquakes,PSE catalog,2026-04-07,30,27,27,0,0
+moonquakes,PSE catalog,2026-04-08,32,28,27,1,1
+moonquakes,PSE catalog,2026-04-09,31,28,28,0,0
+moonquakes,PSE catalog,2026-04-10,30,28,28,0,0
+moonquakes,PSE catalog,2026-04-11,29,28,27,0,1
+moonquakes,PSE catalog,2026-04-12,28,27,28,0,1
+moonquakes,PSE catalog,2026-04-13,29,27,27,0,0
+moonquakes,PSE catalog,2026-04-14,30,28,28,0,0
+moonquakes,PSE catalog,2026-04-15,30,28,28,0,0
+moonquakes,PSE catalog,2026-04-16,29,28,27,0,1
+moonquakes,PSE catalog,2026-04-17,28,27,28,0,1
+moonquakes,PSE catalog,2026-04-18,28,27,27,0,0
+moonquakes,PSE catalog,2026-04-19,27,26,26,0,0
+dust density,LDEX,2026-04-05,1.550,1.520,1.522,0.005,0.002
+dust density,LDEX,2026-04-06,1.580,1.540,1.531,0.004,0.009
+dust density,LDEX,2026-04-07,1.600,1.550,1.543,0.005,0.007
+dust density,LDEX,2026-04-08,1.640,1.570,1.562,0.004,0.008
+dust density,LDEX,2026-04-09,1.680,1.590,1.578,0.003,0.012
+dust density,LDEX,2026-04-10,1.700,1.600,1.594,0.003,0.006
+dust density,LDEX,2026-04-11,1.730,1.620,1.609,0.002,0.011
+dust density,LDEX,2026-04-12,1.740,1.630,1.625,0.002,0.005
+dust density,LDEX,2026-04-13,1.720,1.620,1.618,0.002,0.002
+dust density,LDEX,2026-04-14,1.710,1.610,1.607,0.002,0.003
+dust density,LDEX,2026-04-15,1.680,1.600,1.598,0.002,0.002
+dust density,LDEX,2026-04-16,1.650,1.580,1.583,0.002,0.003
+dust density,LDEX,2026-04-17,1.620,1.560,1.561,0.002,0.001
+dust density,LDEX,2026-04-18,1.590,1.540,1.542,0.002,0.002
+dust density,LDEX,2026-04-19,1.560,1.520,1.524,0.002,0.004
+solar activity,NOAA Kp,2026-04-05,4.500,4.200,3.1,0.1,0.1
+solar activity,NOAA Kp,2026-04-06,4.800,4.500,3.3,0.1,0.1
+solar activity,NOAA Kp,2026-04-07,5.100,4.800,3.4,0.1,0.1
+solar activity,NOAA Kp,2026-04-08,8.900,8.200,3.5,0.0,0.0
+solar activity,NOAA Kp,2026-04-09,9.400,8.700,4.0,0.0,0.0
+solar activity,NOAA Kp,2026-04-10,5.700,5.300,4.1,0.0,0.0
+solar activity,NOAA Kp,2026-04-11,4.900,4.600,4.2,0.1,0.1
+solar activity,NOAA Kp,2026-04-12,4.400,4.100,5.1,0.1,0.1
+solar activity,NOAA Kp,2026-04-13,4.100,3.800,3.9,0.1,0.1
+solar activity,NOAA Kp,2026-04-14,4.000,3.700,3.8,0.0,0.0
+solar activity,NOAA Kp,2026-04-15,3.900,3.600,5.5,0.0,0.0
+solar activity,NOAA Kp,2026-04-16,3.800,3.500,8.3,0.7,0.7
+solar activity,NOAA Kp,2026-04-17,3.700,3.400,6.2,0.1,0.1
+solar activity,NOAA Kp,2026-04-18,3.600,3.300,3.7,0.0,0.0
+solar activity,NOAA Kp,2026-04-19,3.500,3.200,3.8,0.0,0.0
